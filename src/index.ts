@@ -1,0 +1,109 @@
+// index.ts — 开局框架扩展入口（指南 二）
+//
+// 运行环境：酒馆主页面（manifest.json 声明 dist/index.js + dist/index.css，由酒馆注入）。
+// 入口只负责生命周期：singleton guard → DOM 就绪 → 挂窗口 + 悬浮按钮 → 注册 Slash 命令 → 事件接线。
+// 业务逻辑在 store / fill / schedule / chat / dialogue / ui 各模块。
+import { initWindow, destroyWindow, toggleWindowVisibility } from './window/window';
+import { createToggle, destroyToggle } from './window/toggle';
+import { EventManager } from './core/event-manager';
+import { registerSlashCommands, unregisterSlashCommands } from './core/slash';
+import { eventOn, tavern_events, bridgeAvailable } from './bridge/tavern';
+import { startAutoFill, stopAutoFill, resetFloorCount } from './schedule/trigger';
+import { loadSettings as loadBusinessSettings } from './store/settings';
+import { mountApp, refreshCurrent } from './ui/app';
+
+const INSTANCE_KEY = '__OPENING_FRAMEWORK_INSTANCE__';
+const VERSION = '1.0.0';
+
+let isInitialized = false;
+let isDestroying = false;
+const eventManager = new EventManager();
+
+// ── 初始化 ──
+async function doInitialize(): Promise<void> {
+  // 1. 环境检查（TavernHelper 提供变量/生成 API；缺失则只提示，UI 仍可用）
+  if (!bridgeAvailable()) {
+    console.error('[开局框架] TavernHelper API 不可用（需先安装并启用酒馆助手/TavernHelper），变量与生成功能将不可用');
+    toastr?.error?.('开局框架：TavernHelper 不可用，请确认已启用酒馆助手插件');
+  }
+
+  // 2. 挂载窗口 + 面板 + 悬浮按钮
+  const win = initWindow();
+  const contentEl = win.querySelector('#of-content') as HTMLElement;
+  mountApp(contentEl);
+  createToggle({
+    onToggle: () => {
+      const shown = toggleWindowVisibility();
+      if (shown) refreshCurrent(); // 打开时刷新当前页数据
+    },
+  });
+
+  // 3. 注册 Slash 命令（失败不影响其他功能）
+  void registerSlashCommands();
+
+  // 4. 注册事件监听（统一登记，destroy 时清理）
+  eventManager.addDisposer(eventOn(tavern_events.CHAT_CHANGED, () => {
+    resetFloorCount(); // 楼层计数是内存态；对话状态存 chat 变量，天然按聊天隔离
+  }).stop);
+
+  // 5. 启动自动填表（按设置）
+  const settings = loadBusinessSettings();
+  if (settings.autoFillEnabled) startAutoFill();
+
+  const inst = (window as any)[INSTANCE_KEY];
+  if (inst) inst.status = 'ready';
+  console.info(`[开局框架] v${VERSION} 初始化完成（点 🎬 悬浮按钮或 /opening 打开窗口）`);
+}
+
+function ensureInitialized(): void {
+  if (isInitialized || isDestroying) return;
+  isInitialized = true;
+  doInitialize().catch((e) => {
+    console.error('[开局框架] 初始化失败：', e);
+    isInitialized = false; // 允许重试（如酒馆助手晚于本扩展就绪）
+    toastr?.error?.('开局框架初始化失败：' + (e as Error).message);
+  });
+}
+
+// ── 销毁 ──
+function destroy(): void {
+  if (isDestroying) return;
+  isDestroying = true;
+
+  // 1. 注销 Slash 命令
+  unregisterSlashCommands();
+
+  // 2. 停止自动填表 + 清理事件监听器
+  stopAutoFill();
+  eventManager.dispose();
+
+  // 3. 移除 DOM（根容器含窗口 + 悬浮按钮）
+  destroyWindow();
+  destroyToggle();
+
+  // 4. 释放 singleton
+  delete (window as any)[INSTANCE_KEY];
+
+  isDestroying = false;
+  isInitialized = false;
+}
+
+// ── 启动 ──
+(function init() {
+  const host = window as any;
+  if (host[INSTANCE_KEY]) {
+    console.warn('[开局框架] 已存在活跃实例，跳过重复初始化');
+    return;
+  }
+  host[INSTANCE_KEY] = { version: VERSION, source: 'extension', status: 'initializing', destroy };
+
+  const onReady = () => { try { ensureInitialized(); } catch (e) { console.error('[开局框架] 启动异常：', e); } };
+  // 扩展由酒馆注入，readyState 可能已是 interactive/complete，此时 setTimeout 兜底执行
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onReady, { once: true });
+  } else {
+    setTimeout(onReady, 100);
+  }
+})();
+
+// 调试句柄：控制台可 __OPENING_FRAMEWORK_INSTANCE__.destroy() 触发完整销毁（见上方 init IIFE）

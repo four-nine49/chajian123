@@ -1,0 +1,200 @@
+// store/types.ts — 数据结构定义（zod）
+//
+// 所有运行时数据 / 设置 / 表模板 / 填表返回都用 zod 定义，校验 + 类型一体。
+// zod 显式 import 由 esbuild 打进 bundle（不依赖主页面全局 z）。
+import { z } from 'zod';
+
+// ──────────────────────────────────────────────
+// 1. 单表填表参数（单表粒度，可被面板逐表修改）
+// ──────────────────────────────────────────────
+
+export const UpdateConfig = z.object({
+  enabled: z.boolean().default(true),            // 是否参与自动填表
+  contextDepth: z.number().int().default(6),     // 本表填表时取最近 N 层正文
+  updateFrequency: z.number().int().default(1),  // 每 N 层 AI 楼触发一次
+  batchSize: z.number().int().default(2),        // 一次请求处理几层
+  skipFloors: z.number().int().default(0),       // 跳过最近 N 层（刚发的还没展开）
+  sendLatestRows: z.number().int().default(-1),  // 只发最近 N 行（-1 = 全发）
+  sendRowsTemplate: z.string().default(''),      // 自定义行渲染模板（含 {{row}}/{{cells}}/{{col_i}}）
+  // 正文提取/排除：边界字符串匹配（同 ACU applyContextTagFilters）
+  extractTags: z.string().default(''),           // 兼容简写："开始标签|结束标签" 多对用换行
+  extractRules: z.array(z.object({ start: z.string(), end: z.string() })).default([]),
+  excludeTags: z.string().default(''),
+  excludeRules: z.array(z.object({ start: z.string(), end: z.string() })).default([]),
+});
+export type UpdateConfig = z.infer<typeof UpdateConfig>;
+
+export const DEFAULT_UPDATE_CONFIG: UpdateConfig = UpdateConfig.parse({});
+
+// ──────────────────────────────────────────────
+// 2. 表源数据（给维护 AI 的说明书，可被面板修改）
+// ──────────────────────────────────────────────
+
+export const SheetSourceData = z.object({
+  note: z.string().default(''),                  // 列定义 + 维护规则
+  insertRule: z.string().default(''),            // 何时插入
+  updateRule: z.string().default(''),
+  deleteRule: z.string().default(''),
+});
+export type SheetSourceData = z.infer<typeof SheetSourceData>;
+
+// ──────────────────────────────────────────────
+// 3. 单张表运行时数据
+// ──────────────────────────────────────────────
+
+export const Sheet = z.object({
+  uid: z.string(),                               // 表唯一标识
+  name: z.string(),                              // 表名（给 AI 看）
+  headers: z.array(z.string()),                  // 列名（不含 row_id 列；row_id = 行索引+1）
+  rows: z.array(z.array(z.union([z.string(), z.null()]))), // 数据行
+  sourceData: SheetSourceData,
+  updateConfig: UpdateConfig,
+});
+export type Sheet = z.infer<typeof Sheet>;
+
+// ──────────────────────────────────────────────
+// 4. 整个聊天一份的表格存储
+// ──────────────────────────────────────────────
+
+export const TableStore = z.object({
+  version: z.literal(1),
+  sheets: z.record(z.string(), Sheet),           // key = `sheet_${uid}`
+});
+export type TableStore = z.infer<typeof TableStore>;
+
+export function emptyStore(): TableStore {
+  return { version: 1, sheets: {} };
+}
+
+// ──────────────────────────────────────────────
+// 5. 表模板（无 rows，用于初始化；随脚本打包的 tables/*.json）
+// ──────────────────────────────────────────────
+
+export const TableDef = z.object({
+  uid: z.string(),
+  name: z.string(),
+  headers: z.array(z.string()),
+  sourceData: SheetSourceData,
+  updateConfig: z.object({}).catchall(z.any()).default({}), // Partial<UpdateConfig>，导入时与默认合并
+});
+export type TableDef = z.infer<typeof TableDef>;
+
+// ──────────────────────────────────────────────
+// 6. 填表 API 配置（独立 API，与正文模型/温度解耦）
+// ──────────────────────────────────────────────
+
+export const FillApiConfig = z.object({
+  proxyPreset: z.string().default(''),           // 酒馆代理预设名（优先）
+  apiUrl: z.string().default(''),                // 自定义 API 地址（proxyPreset 为空时用）
+  apiKey: z.string().default(''),
+  model: z.string().default(''),
+  source: z.string().default('openai'),          // API 源
+  temperature: z.number().default(0.6),          // 填表常需更高温度
+  maxTokens: z.union([z.number(), z.literal('same_as_preset'), z.literal('unset')]).default(2048),
+  topP: z.union([z.number(), z.literal('same_as_preset'), z.literal('unset')]).default('unset'),
+});
+export type FillApiConfig = z.infer<typeof FillApiConfig>;
+
+// ──────────────────────────────────────────────
+// 7. 全局默认（单表未设置时的兜底；可被面板修改）
+// ──────────────────────────────────────────────
+
+export const GlobalDefaults = z.object({
+  contextDepth: z.number().int().default(6),
+  updateFrequency: z.number().int().default(1),
+  batchSize: z.number().int().default(2),
+  skipFloors: z.number().int().default(0),
+  extractTags: z.string().default(''),
+  excludeTags: z.string().default(''),
+});
+export type GlobalDefaults = z.infer<typeof GlobalDefaults>;
+
+// ──────────────────────────────────────────────
+// 8. 提示词模板（占位符，用户可自定义；面板可编辑）
+//    一段 = 一个 message；占位符在 prompt-builder 里替换为实际内容。
+// ──────────────────────────────────────────────
+
+export const PromptSegment = z.object({
+  role: z.enum(['system', 'user', 'assistant']),
+  content: z.string(),                           // 含占位符，如 {{table_data}} {{messages}} ...
+  enabled: z.boolean().default(true),            // 面板可临时关闭某段
+  note: z.string().default(''),                  // 面板里给用户看的备注
+});
+export type PromptSegment = z.infer<typeof PromptSegment>;
+
+// 可用占位符清单（面板可据此提示用户）
+export const PROMPT_PLACEHOLDERS = [
+  '{{instructions}}',          // 填表指令（含输出格式要求）
+  '{{table_data}}',            // 本次目标表的渲染文本
+  '{{messages}}',              // 正文（取层 + 标签过滤后）
+  '{{worldbook}}',             // 世界书内容
+  '{{char_description}}',      // 角色描述
+  '{{persona_description}}',   // 用户设定
+  '{{target_tables}}',         // 本次要更新的表名清单
+  '{{floor_info}}',            // 当前层数/上次填表层数等元信息
+] as const;
+
+export const PromptTemplate = z.object({
+  segments: z.array(PromptSegment),
+  instructions: z.string().default(''),          // {{instructions}} 的内容（输出格式要求等，独立可编辑）
+});
+export type PromptTemplate = z.infer<typeof PromptTemplate>;
+
+// ──────────────────────────────────────────────
+// 9. 业务设置（存 extensionSettings，见 core/settings.ts）
+// ──────────────────────────────────────────────
+
+export const FrameworkSettings = z.object({
+  fillApi: FillApiConfig,
+  globalDefaults: GlobalDefaults,
+  promptTemplate: PromptTemplate,
+  autoFillEnabled: z.boolean().default(true),    // 自动填表总开关
+  maxRetries: z.number().int().default(1),       // 填表失败重试次数
+});
+export type FrameworkSettings = z.infer<typeof FrameworkSettings>;
+
+// ──────────────────────────────────────────────
+// 10. 填表返回（strict JSON，json_schema 强制）
+// ──────────────────────────────────────────────
+
+export const FillOperation = z.object({
+  type: z.enum(['insert', 'update', 'delete']),
+  sheet: z.string(),                             // 表名或 uid
+  rowId: z.number().int().optional(),            // update/delete 必填（1 基）；insert 可省（追加）
+  cells: z.array(z.union([z.string(), z.null()])).optional(), // insert/update 必填
+});
+export type FillOperation = z.infer<typeof FillOperation>;
+
+export const FillOpsResult = z.object({
+  operations: z.array(FillOperation),
+});
+export type FillOpsResult = z.infer<typeof FillOpsResult>;
+
+// 给 generateRaw 的 json_schema 用（纯 JSON Schema 对象，不含 zod 专属字段）
+export const FILL_OPS_JSON_SCHEMA = {
+  name: 'table_fill_ops',
+  description: '表格维护操作列表',
+  value: {
+    type: 'object',
+    properties: {
+      operations: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            type: { type: 'string', enum: ['insert', 'update', 'delete'] },
+            sheet: { type: 'string', description: '表名或 uid' },
+            rowId: { type: 'integer', description: 'update/delete 必填，1 基行号；insert 可省' },
+            cells: {
+              type: 'array',
+              items: { type: ['string', 'null'] },
+              description: 'insert/update 的单元格值，按表头顺序',
+            },
+          },
+          required: ['type', 'sheet'],
+        },
+      },
+    },
+    required: ['operations'],
+  },
+} as const;

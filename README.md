@@ -1,0 +1,134 @@
+# 开局框架 · SillyTavern 扩展（窗口 + 悬浮窗版）
+
+> 按《酒馆扩展窗口悬浮窗编写指南》整体重写的原生 SillyTavern 扩展。
+> 旧版（`开局框架-归档`）以"酒馆助手引导加载器注入主页面"方式运行，卡在 bundle 顶层崩溃；
+> 本版改为 **manifest.json 声明的标准扩展**，由酒馆直接把 `dist/index.js` / `dist/index.css`
+> 注入主页面，从结构上消除了那类问题。
+
+## 功能
+
+- **数据表格**：聊天级表格存储（chat 变量，随聊天文件持久化），zod 校验，可视化 CRUD
+- **AI 填表**：`generateRaw` + `custom_api`（独立模型/温度）+ `json_schema` 强制 strict JSON；
+  单表粒度 contextDepth / updateFrequency / 标签过滤，自动 + 手动调度
+- **AI 对话引导**：七步开局引导（规则表随 bundle 打包），generateRaw 完全自控上下文，
+  结算块解析 → 校验 → 自动落地为表格初始数据
+- **窗口**：可拖拽（标题栏）、可缩放（右/下/斜角手柄）、可开关，位置尺寸持久化
+- **悬浮按钮**：🎬 圆钮，拖拽移动 / 点击开关窗口（5px + 300ms 阈值区分），位置持久化、可隐藏
+- **Slash 命令**：`/opening`（别名 `/开局`）开关窗口
+
+## 目录结构
+
+```
+开局框架-扩展/
+├── manifest.json            # 扩展声明（js/css 指向 dist 产物）
+├── build.mjs                # esbuild 打包 → dist/index.js (ESM) + dist/index.css
+├── package.json             # 依赖仅 zod（打进 bundle）+ esbuild + typescript
+├── tsconfig.json            # pnpm run check = tsc --noEmit
+├── smoke.mjs                # Node 冒烟测试（最小 DOM shim 跑通 init/destroy）
+├── dist/                    # 构建产物（酒馆实际加载的文件）
+└── src/
+    ├── index.ts             # 入口：singleton guard → DOM 就绪 → 窗口/悬浮窗/命令/事件
+    ├── core/                # 按《编写指南》实现的基础设施
+    │   ├── context.ts       # getContext()（指南 6.1）
+    │   ├── settings.ts      # extensionSettings 持久化 + zod 校验（指南 五）
+    │   ├── event-manager.ts # 统一监听器管理（指南 7.1）
+    │   ├── geometry.ts      # clamp / constrainPosition（指南 3.4）
+    │   └── slash.ts         # Slash 命令注册（指南 6.3，动态 import，失败可降级）
+    ├── window/
+    │   ├── window.ts        # 窗口容器 + 拖拽 + 缩放 + 开关（指南 三）
+    │   └── toggle.ts        # 悬浮按钮：拖拽/点击区分（指南 四）
+    ├── bridge/tavern.ts     # TavernHelper / SillyTavern API 桥（变量/楼层/生成/事件）
+    ├── store/               # 数据存储层（chat 变量 __of_tables__，zod）
+    ├── fill/                # 填表层（prompt 组装 / 表渲染 / 标签过滤 / API 调用 / 解析）
+    ├── schedule/trigger.ts  # 自动/手动填表调度
+    ├── chat/                # 对话适配器（native + guided 引擎）
+    ├── dialogue/            # 规则文本 / 七步状态机 / 结算块解析 / 落地
+    ├── tables/standard.json # 标准表模板（7 张，随 bundle 打包）
+    └── ui/                  # 面板壳 + 7 个页面（原生 DOM，styles 提取为 dist/index.css）
+```
+
+## 构建与安装
+
+```bash
+# 构建（在本目录）
+pnpm install --ignore-workspace   # 仓库根有 workspace，这里需独立安装
+node build.mjs                    # 或 pnpm run build；--dev / --watch 可选
+pnpm run check                    # tsc --noEmit 类型检查
+node smoke.mjs                    # Node 冒烟测试（无酒馆环境跑通生命周期）
+pnpm run loader                   # 生成酒馆助手脚本版 json（见下节）
+```
+
+## 两种发行形态（照抄玉子手机）
+
+一套源码、一份 `dist/` 产物，两种加载通道：
+
+| 形态 | 加载方式 | 更新 |
+|---|---|---|
+| **扩展版** | 把整个目录放进 `SillyTavern/public/scripts/extensions/third-party/`，扩展管理器经 `manifest.json` 加载 dist | 手动（或仓库开 auto_update） |
+| **酒馆助手版** | 把 `酒馆助手脚本-开局.json` 导入酒馆助手并启用，加载器每次从 jsdelivr CDN 拉取**同一份 dist 产物**注入主页面 | **自动**（GitHub API 查最新 tag） |
+
+两版**运行时互斥**：bundle 会在主页面 window 上设 `__OPENING_FRAMEWORK_INSTANCE__`，
+脚本版加载器检测到它就弹窗阻止——和玉子一样，**请勿同时启用扩展版和脚本版**。
+
+### 发布脚本版（一次性）
+
+脚本版加载器从 CDN 拉代码，所以需要先把项目发布到 GitHub：
+
+1. 把 `开局框架-扩展/` 推到 GitHub 仓库（**dist/ 一起提交**，CDN 靠它）
+2. 打版本 tag：`git tag v1.0.0 && git push --tags`（tag 必须是 `v<manifest.version>` 格式）
+3. 改 `package-loader.mjs` 顶部的 `REPO_OWNER` / `REPO_NAME` 为实际仓库
+4. 运行 `node package-loader.mjs` 重新生成 `酒馆助手脚本-开局.json`（自带 23 项契约自检，
+   对照玉子 `check-script-loader-contract.cjs`：实例 key 与 bundle 一致、tags API 回退、
+   注入 id 稳定、查重顺序、不顶层 return、不自动 destroy 等）
+5. 把 json 导入酒馆助手，启用即可
+
+以后更新：改代码 → `node build.mjs` → 提交并打新 tag → 两个版都自动/手动更新，加载器无需重新生成（除非换仓库）。
+
+### 安装扩展版
+
+把整个 `开局框架-扩展/` 目录复制到
+`SillyTavern/public/scripts/extensions/third-party/` 下（或通过扩展管理器从 git URL 安装），
+在扩展面板启用即可。**依赖酒馆助手（TavernHelper）扩展**（manifest `requires` 已声明）——
+未启用时窗口/面板仍可打开，但变量与生成功能不可用。
+
+## 设置持久化（指南 五）
+
+全部设置存 `getContext().extensionSettings['opening-framework']`，经 `saveSettingsDebounced()`
+防抖落盘，zod 校验兜底：
+
+| 键 | 说明 |
+|---|---|
+| `windowX/Y/Width/Height` | 窗口位置与尺寸（拖拽/缩放结束持久化） |
+| `toggleX/Y/Size` | 悬浮按钮位置与尺寸 |
+| `floatingToggleEnabled` | 是否显示悬浮按钮（设置页可切） |
+| `autoFillEnabled` / `maxRetries` | 自动填表开关 / 失败重试次数 |
+| `fillApi` | 填表独立 API（proxyPreset/apiUrl/key/model/temperature/…） |
+| `globalDefaults` | 单表未配置时的填表默认值 |
+| `promptTemplate` | 填表提示词模板（占位符段，设置页可编辑） |
+
+聊天级数据（表格 `__of_tables__`、引导对话状态 `__of_dialogue__`）仍走 TavernHelper 的
+**chat 变量**，随聊天文件持久化、按聊天天然隔离。
+
+## 与归档版的关键差异
+
+| 项 | 归档版 | 本版 |
+|---|---|---|
+| 运行形态 | 酒馆助手引导加载器注入 IIFE（卡顶层崩溃） | manifest 标准扩展，酒馆 import() 加载 ESM |
+| 窗口 | 固定 right/bottom 面板，不可拖拽缩放 | 可拖拽/可缩放/可开关，位置持久化（指南 三） |
+| 悬浮按钮 | 单纯 click，不可移动 | 拖拽/点击区分（5px+300ms），位置持久化（指南 四） |
+| 业务设置 | TavernHelper script 变量（扩展环境无 script_id，不可靠） | extensionSettings + saveSettingsDebounced |
+| zod | 依赖全局 `z` | 显式 import，打进 bundle |
+| 模块顶层读全局 API | 有（崩溃根源） | 无——页面直接 import 模块函数 |
+| 样式 | 运行时注入 `<style>` | dist/index.css 由 manifest 注入 |
+| 生命周期 | destroy 残缺、监听器分散 | EventManager 统一登记，destroy 全量清理 |
+| 切聊天时 | `resetDialogue()` 会清掉新聊天的引导进度（隐患） | 只重置内存楼层计数；对话状态按聊天隔离保留 |
+| Slash 命令 | 无 | `/opening` / `/开局`，动态 import 失败仅降级 |
+| z-index | 99999/99998（盖过酒馆全屏 UI） | 窗口 9999、悬浮窗 10000（指南 八分层） |
+| 表模板导入 | `import('?raw')` 动态 + 无校验 | 静态 raw 打包 + `TableDef` zod 校验（坏模板跳过并告警） |
+
+## 已知限制 / 后续
+
+- 结算契约、settlement→表行映射仍内置（针对自定义开局规则包）；换规则包时外置进包
+- 填表的世界书 / 角色描述段默认关闭，尚未接 `getWorldbook` 预取
+- 对话页仅支持重 roll 最后一条 AI 消息（酒馆 regenerate 语义）
+- `smoke.mjs` 是无酒馆环境的最小生命周期验证，完整功能仍需在酒馆里人工验收

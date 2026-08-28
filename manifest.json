@@ -1,0 +1,13 @@
+{
+    "display_name": "开局框架",
+    "loading_order": 102,
+    "requires": ["TavernHelper"],
+    "optional": [],
+    "js": "dist/index.js",
+    "css": "dist/index.css",
+    "author": "opening-framework",
+    "version": "1.0.0",
+    "homePage": "https://github.com/four-nine49/chajian123",
+    "auto_update": false,
+    "description": "开局框架：数据存储 + AI 填表 + 对话引导 + 可视化面板。右下角 🎬 悬浮按钮打开窗口，/opening 或 /开局 切换。"
+}
