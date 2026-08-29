@@ -1,4 +1,4 @@
-// ui/pages/sheet-config.ts — 表结构/配置（元信息/源数据/填表参数 三 tab）
+// ui/pages/sheet-config.ts — 表结构/配置（元信息/源数据/填表参数 三 tab，全字段带中文解释）
 import { refreshCurrent } from '../app';
 import { loadStore, getAllSheets, updateSheetMeta, updateSheetSourceData, updateSheetConfig, removeSheet, importTemplate } from '../../store/table-store';
 import standardTemplateRaw from '../../tables/standard.json?raw';
@@ -15,7 +15,7 @@ export function renderSheetConfigPage(el: HTMLElement): void {
 
   function renderList() {
     let html = sheets.map(s =>
-      `<button class="of-sidelist-btn${`sheet_${s.uid}` === activeKey ? ' active' : ''}" data-key="sheet_${s.uid}">${s.name}</button>`
+      `<button class="of-sidelist-btn${`sheet_${s.uid}` === activeKey ? ' active' : ''}" data-key="sheet_${s.uid}">${s.name}${s.updateConfig.group ? `<span style="color:#6c7086">（${s.updateConfig.group}）</span>` : ''}</button>`
     ).join('');
     html += '<div style="border-top:1px solid #313244;margin-top:8px;padding-top:8px"><div class="of-sidelist-add" id="of-cfg-import">导入样例模板</div></div>';
     listEl.innerHTML = html;
@@ -39,7 +39,9 @@ export function renderSheetConfigPage(el: HTMLElement): void {
     if (tab === 'meta') {
       body.innerHTML = `<div style="max-width:520px">
         <label class="of-label">表名</label><input class="of-input" id="of-m-name" value="${s.name}">
-        <label class="of-label" style="margin-top:8px">列名（逗号分隔）</label><input class="of-input" id="of-m-headers" value="${s.headers.join(', ')}">
+        <div class="of-hint">显示在左侧列表和发给 AI 的表数据里，用中文。</div>
+        <label class="of-label" style="margin-top:12px">列名（逗号分隔）</label><input class="of-input" id="of-m-headers" value="${s.headers.join(', ')}">
+        <div class="of-hint">这张表有哪些列。改列数后已有行会自动对齐（多截少补空）。</div>
         <button class="of-btn" id="of-m-save" style="margin-top:12px">保存</button>
       </div>`;
       body.querySelector('#of-m-save')!.addEventListener('click', () => {
@@ -51,10 +53,13 @@ export function renderSheetConfigPage(el: HTMLElement): void {
     } else if (tab === 'source') {
       const sd = s.sourceData;
       body.innerHTML = `<div style="max-width:640px">
-        <label class="of-label">Note（列定义+维护规则）</label><textarea class="of-textarea" id="of-s-note" rows="5">${sd.note || ''}</textarea>
-        <label class="of-label" style="margin-top:8px">Insert 触发</label><textarea class="of-textarea" id="of-s-insert" rows="3">${sd.insertRule || ''}</textarea>
-        <label class="of-label" style="margin-top:8px">Update 触发</label><textarea class="of-textarea" id="of-s-update" rows="3">${sd.updateRule || ''}</textarea>
-        <label class="of-label" style="margin-top:8px">Delete 触发</label><textarea class="of-textarea" id="of-s-delete" rows="3">${sd.deleteRule || ''}</textarea>
+        <div class="of-hint" style="margin-bottom:8px">这一页全是写给填表 AI 看的说明书，每次填表都会随表数据一起发给它。</div>
+        <label class="of-label">Note（列定义 + 维护规则）</label><textarea class="of-textarea" id="of-s-note" rows="5">${sd.note || ''}</textarea>
+        <div class="of-hint">每列填什么、格式/取值范围是什么。写清楚 AI 才不会乱填。</div>
+        <label class="of-label" style="margin-top:12px">Insert 触发（什么时候加一行）</label><textarea class="of-textarea" id="of-s-insert" rows="3">${sd.insertRule || ''}</textarea>
+        <label class="of-label" style="margin-top:12px">Update 触发（什么时候改一行）</label><textarea class="of-textarea" id="of-s-update" rows="3">${sd.updateRule || ''}</textarea>
+        <label class="of-label" style="margin-top:12px">Delete 触发（什么时候删一行）</label><textarea class="of-textarea" id="of-s-delete" rows="3">${sd.deleteRule || ''}</textarea>
+        <div class="of-hint">不想让 AI 做某类操作就写「禁止。」</div>
         <button class="of-btn" id="of-s-save" style="margin-top:12px">保存</button>
       </div>`;
       body.querySelector('#of-s-save')!.addEventListener('click', () => {
@@ -68,24 +73,41 @@ export function renderSheetConfigPage(el: HTMLElement): void {
       });
     } else {
       const c = s.updateConfig;
-      body.innerHTML = `<div style="max-width:520px;font-size:13px">
+      body.innerHTML = `<div style="max-width:560px;font-size:13px">
         <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="of-c-enabled" ${c.enabled ? 'checked' : ''}> 参与自动填表</label>
-        <div class="of-grid2" style="margin-top:8px">
-          <div><label class="of-label">上下文层数 contextDepth</label><input class="of-input" type="number" id="of-c-depth" value="${c.contextDepth}"></div>
-          <div><label class="of-label">触发频率 updateFrequency</label><input class="of-input" type="number" id="of-c-freq" value="${c.updateFrequency}"></div>
-          <div><label class="of-label">跳过最近 skipFloors</label><input class="of-input" type="number" id="of-c-skip" value="${c.skipFloors}"></div>
-          <div><label class="of-label">只发最近 sendLatestRows（-1=全发）</label><input class="of-input" type="number" id="of-c-latest" value="${c.sendLatestRows}"></div>
-        </div>
-        <label class="of-label" style="margin-top:8px">自定义行渲染模板 sendRowsTemplate</label><textarea class="of-textarea" id="of-c-tpl" rows="2">${c.sendRowsTemplate || ''}</textarea>
-        <div class="of-muted" style="font-size:11px">支持 {{row_id}} {{col_0}} {{cells}} {{列名}}</div>
-        <label class="of-label" style="margin-top:8px">正文提取标签 extractTags（开始|结束，多对换行）</label><textarea class="of-textarea" id="of-c-ex" rows="2">${c.extractTags || ''}</textarea>
-        <label class="of-label" style="margin-top:8px">正文排除标签 excludeTags</label><textarea class="of-textarea" id="of-c-exc" rows="2">${c.excludeTags || ''}</textarea>
-        <button class="of-btn" id="of-c-save" style="margin-top:12px">保存</button>
+        <div class="of-hint">关掉后这张表不参与自动填表（表格数据页仍可手动编辑）。</div>
+
+        <label class="of-label" style="margin-top:14px">填表分组</label><input class="of-input" id="of-c-group" value="${(c.group || '').replace(/"/g, '&quot;')}" placeholder="留空 = 默认组">
+        <div class="of-hint">组名相同的表会合并成<b>一次</b>请求，由同一个 AI 一起填；不同组名的表各自单独发一次请求。重要/复杂的表（如纪要表）单独起个组名，就能不和别的表混在一起。</div>
+
+        <label class="of-label" style="margin-top:14px">读取对话轮数</label><input class="of-input" type="number" id="of-c-rounds" value="${c.contextRounds}">
+        <div class="of-hint">AI 填这张表时能往回看几轮对话。1 轮 = 你发一句 + AI 回一句。</div>
+
+        <label class="of-label" style="margin-top:14px">填表频率（每 N 条 AI 回复填一次）</label><input class="of-input" type="number" id="of-c-freq" value="${c.updateFrequency}">
+        <div class="of-hint">填 1 = 每条 AI 回复都填；填 2 = 隔一条填一次；填 999 = 基本不自动填。</div>
+
+        <label class="of-label" style="margin-top:14px">跳过最近楼层</label><input class="of-input" type="number" id="of-c-skip" value="${c.skipFloors}">
+        <div class="of-hint">最近 N 条消息不参与本次填表（比如刚生成还没读完）。</div>
+
+        <label class="of-label" style="margin-top:14px">只发最近 N 行（-1 = 全部行）</label><input class="of-input" type="number" id="of-c-latest" value="${c.sendLatestRows}">
+        <div class="of-hint">行数很多的表（如纪要表）可以只发最近 10 行，省 token。</div>
+
+        <label class="of-label" style="margin-top:14px">自定义行渲染模板（高级，可留空）</label><textarea class="of-textarea" id="of-c-tpl" rows="2">${c.sendRowsTemplate || ''}</textarea>
+        <div class="of-hint">留空用默认格式（行号 + 逗号分隔）。可用变量：{{row_id}} {{cells}} {{col_0}} {{列名}}。</div>
+
+        <label class="of-label" style="margin-top:14px">正文提取标签</label><textarea class="of-textarea" id="of-c-ex" rows="2">${c.extractTags || ''}</textarea>
+        <div class="of-hint">只把「开始|结束」之间的正文发给这张表，一对写一行。留空 = 全部正文。例：<code>【正文|【/正文】</code></div>
+
+        <label class="of-label" style="margin-top:14px">正文排除标签</label><textarea class="of-textarea" id="of-c-exc" rows="2">${c.excludeTags || ''}</textarea>
+        <div class="of-hint">把「开始|结束」之间的内容从正文里删掉再发（如思考过程、OOC）。</div>
+
+        <button class="of-btn" id="of-c-save" style="margin-top:14px">保存</button>
       </div>`;
       body.querySelector('#of-c-save')!.addEventListener('click', () => {
         updateSheetConfig(activeKey, {
           enabled: (body.querySelector('#of-c-enabled') as HTMLInputElement).checked,
-          contextDepth: parseInt((body.querySelector('#of-c-depth') as HTMLInputElement).value, 10),
+          group: (body.querySelector('#of-c-group') as HTMLInputElement).value.trim(),
+          contextRounds: parseInt((body.querySelector('#of-c-rounds') as HTMLInputElement).value, 10),
           updateFrequency: parseInt((body.querySelector('#of-c-freq') as HTMLInputElement).value, 10),
           skipFloors: parseInt((body.querySelector('#of-c-skip') as HTMLInputElement).value, 10),
           sendLatestRows: parseInt((body.querySelector('#of-c-latest') as HTMLInputElement).value, 10),
@@ -94,6 +116,7 @@ export function renderSheetConfigPage(el: HTMLElement): void {
           excludeTags: (body.querySelector('#of-c-exc') as HTMLTextAreaElement).value,
         });
         toastr?.success?.('已保存');
+        renderList();
       });
     }
   }

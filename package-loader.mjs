@@ -121,6 +121,7 @@ if (initialBlockReason) {
       script.type = 'module';
       script.src = \`\${base}/dist/index.js\`;
       script.onerror = function () {
+        script.remove(); // 失败残留会挡住重试注入，移除后重跑加载器即可重试
         console.error('[开局框架] 从 CDN 拉取 bundle 失败：', script.src);
         try { root.alert('开局框架加载失败：无法从 CDN 拉取 bundle。请检查仓库是否已发布（含 dist/）且打了 tag，以及网络。'); } catch {}
       };

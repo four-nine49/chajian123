@@ -10,10 +10,10 @@ import { z } from 'zod';
 
 export const UpdateConfig = z.object({
   enabled: z.boolean().default(true),            // 是否参与自动填表
-  contextDepth: z.number().int().default(6),     // 本表填表时取最近 N 层正文
-  updateFrequency: z.number().int().default(1),  // 每 N 层 AI 楼触发一次
-  batchSize: z.number().int().default(2),        // 一次请求处理几层
-  skipFloors: z.number().int().default(0),       // 跳过最近 N 层（刚发的还没展开）
+  contextRounds: z.number().int().default(3),    // 读取最近几轮对话（1 轮 = 用户发送 + AI 回复）
+  group: z.string().default(''),                 // 填表分组：同组名的表合并为一次请求；空 = 默认组
+  updateFrequency: z.number().int().default(1),  // 每 N 条 AI 回复触发一次这张表
+  skipFloors: z.number().int().default(0),       // 跳过最近 N 楼（刚发的还没展开）
   sendLatestRows: z.number().int().default(-1),  // 只发最近 N 行（-1 = 全发）
   sendRowsTemplate: z.string().default(''),      // 自定义行渲染模板（含 {{row}}/{{cells}}/{{col_i}}）
   // 正文提取/排除：边界字符串匹配（同 ACU applyContextTagFilters）
@@ -100,9 +100,8 @@ export type FillApiConfig = z.infer<typeof FillApiConfig>;
 // ──────────────────────────────────────────────
 
 export const GlobalDefaults = z.object({
-  contextDepth: z.number().int().default(6),
+  contextRounds: z.number().int().default(3),    // 读取最近几轮对话（1 轮 = 用户发送 + AI 回复）
   updateFrequency: z.number().int().default(1),
-  batchSize: z.number().int().default(2),
   skipFloors: z.number().int().default(0),
   extractTags: z.string().default(''),
   excludeTags: z.string().default(''),
@@ -133,6 +132,18 @@ export const PROMPT_PLACEHOLDERS = [
   '{{target_tables}}',         // 本次要更新的表名清单
   '{{floor_info}}',            // 当前层数/上次填表层数等元信息
 ] as const;
+
+// 可用占位符清单 + 中文说明（提示词模板页展示）
+export const PROMPT_PLACEHOLDER_DOCS: ReadonlyArray<{ name: string; desc: string }> = [
+  { name: '{{instructions}}', desc: '填表指令正文（本页下方"填表指令"输入框的内容会替换到这里）' },
+  { name: '{{target_tables}}', desc: '本次要更新的表名清单（自动生成，不用手填）' },
+  { name: '{{table_data}}', desc: '表数据：列定义、维护规则、当前所有行（自动渲染）' },
+  { name: '{{messages}}', desc: '最近对话正文（按表的"读取对话轮数"截取，已做标签过滤）' },
+  { name: '{{floor_info}}', desc: '楼层元信息（AI 回复计数、分组、读取轮数等）' },
+  { name: '{{worldbook}}', desc: '世界书内容（在下方段里开启才会发送，当前版本内容为空）' },
+  { name: '{{char_description}}', desc: '角色卡描述（在下方段里开启才会发送，当前版本内容为空）' },
+  { name: '{{persona_description}}', desc: '用户设定 / 个人描述（在下方段里开启才会发送，当前版本内容为空）' },
+];
 
 export const PromptTemplate = z.object({
   segments: z.array(PromptSegment),

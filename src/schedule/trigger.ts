@@ -9,7 +9,7 @@ import { eventOn, tavern_events } from '../bridge/tavern';
 
 import { loadStore, getSheet, getAllSheets, saveStore, applyOperations } from '../store/table-store';
 import { loadSettings } from '../store/settings';
-import { buildRequests } from '../fill/prompt-builder';
+import { buildRequests, groupLabel } from '../fill/prompt-builder';
 import { callFillApi } from '../fill/api-call';
 import { applyFillResponse, parseFillResponse, preflightOperations } from '../fill/response-parser';
 import { FillOperation } from '../store/types';
@@ -57,7 +57,7 @@ export async function runFill(opts: RunFillOptions = {}): Promise<{ ok: boolean;
   const genId = `of_fill_${Date.now()}`;
 
   try {
-    const floorInfo = `AI 楼计数=${aiFloorCount}，上次填表=${lastFillFloor}`;
+    const floorInfo = `AI 回复计数=${aiFloorCount}，上次填表=${lastFillFloor}`;
     const requests = buildRequests({
       sheets: targets,
       settings,
@@ -69,33 +69,39 @@ export async function runFill(opts: RunFillOptions = {}): Promise<{ ok: boolean;
     });
 
     for (const req of requests) {
+      const gLabel = groupLabel(req.group);
+      const gTag = encodeURIComponent(req.group || '_');
       const apiOut = await callFillApi({
         orderedPrompts: req.orderedPrompts,
         settings,
-        generationId: `${genId}_d${req.depth}`,
+        generationId: `${genId}_g${gTag}`,
       });
       if (!apiOut.ok || !apiOut.text) {
-        errors.push(`depth=${req.depth}: ${apiOut.error}`);
+        errors.push(`分组[${gLabel}]: ${apiOut.error}`);
         // 重试
         if (settings.maxRetries > 0) {
           const retry = await callFillApi({
             orderedPrompts: req.orderedPrompts,
             settings,
-            generationId: `${genId}_d${req.depth}_r`,
+            generationId: `${genId}_g${gTag}_r`,
           });
           if (retry.ok && retry.text) {
             const applied = applyFillResponse(retry.text);
             if (applied.ok) totalApplied += applied.applied;
-            else errors.push(`depth=${req.depth} 重试后应用失败: ${applied.error}`);
+            else errors.push(`分组[${gLabel}] 重试后应用失败: ${applied.error}`);
           } else {
-            errors.push(`depth=${req.depth} 重试失败: ${retry.error}`);
+            errors.push(`分组[${gLabel}] 重试失败: ${retry.error}`);
           }
         }
         continue;
       }
       const applied = applyFillResponse(apiOut.text);
-      if (applied.ok) totalApplied += applied.applied;
-      else errors.push(`depth=${req.depth} 应用失败: ${applied.error}`);
+      if (applied.ok) {
+        totalApplied += applied.applied;
+        console.info(`[开局框架] 分组[${gLabel}] 完成（${req.sheets.length} 张表，读取 ${req.contextRounds} 轮）`);
+      } else {
+        errors.push(`分组[${gLabel}] 应用失败: ${applied.error}`);
+      }
     }
 
     lastFillFloor = aiFloorCount;

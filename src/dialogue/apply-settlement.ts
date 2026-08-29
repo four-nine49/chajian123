@@ -25,7 +25,7 @@ export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
       updateRule: '按 角色 定位更新状态/属性/资金。',
       deleteRule: '禁止。角色离场仅更新状态。',
     },
-    updateConfig: { enabled: true, contextDepth: 6, updateFrequency: 1 },
+    updateConfig: { enabled: true, contextRounds: 3, updateFrequency: 1 },
   },
   {
     uid: 'skills', name: '技能',
@@ -36,7 +36,7 @@ export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
       updateRule: '技能提升时更新阶段与效果，每次一阶。',
       deleteRule: '遗忘/废弃时删除。',
     },
-    updateConfig: { enabled: true, contextDepth: 6, updateFrequency: 1 },
+    updateConfig: { enabled: true, contextRounds: 3, updateFrequency: 1 },
   },
   {
     uid: 'chronicle', name: '纪要表',
@@ -47,7 +47,7 @@ export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
       updateRule: '禁止。',
       deleteRule: '禁止。',
     },
-    updateConfig: { enabled: true, contextDepth: 6, updateFrequency: 1, sendLatestRows: 10 },
+    updateConfig: { enabled: true, contextRounds: 3, updateFrequency: 1, sendLatestRows: 10 },
   },
   {
     uid: 'assets', name: '资产',
@@ -58,7 +58,7 @@ export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
       updateRule: '资产状态变化时更新。',
       deleteRule: '失去资产时删除。',
     },
-    updateConfig: { enabled: true, contextDepth: 4, updateFrequency: 2 },
+    updateConfig: { enabled: true, contextRounds: 2, updateFrequency: 2 },
   },
   {
     uid: 'region', name: '地区',
@@ -69,7 +69,7 @@ export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
       updateRule: '地区状态重大变化时更新。',
       deleteRule: '禁止。',
     },
-    updateConfig: { enabled: false, contextDepth: 0, updateFrequency: 999 },
+    updateConfig: { enabled: false, contextRounds: 0, updateFrequency: 999 },
   },
   {
     uid: 'network', name: '系统网络',
@@ -80,7 +80,7 @@ export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
       updateRule: '状态下变化时更新。',
       deleteRule: '断开连接时删除。',
     },
-    updateConfig: { enabled: true, contextDepth: 4, updateFrequency: 2 },
+    updateConfig: { enabled: true, contextRounds: 2, updateFrequency: 2 },
   },
   {
     uid: 'overview', name: '系统总览',
@@ -91,7 +91,7 @@ export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
       updateRule: '总览变化时更新。',
       deleteRule: '禁止。',
     },
-    updateConfig: { enabled: true, contextDepth: 3, updateFrequency: 1 },
+    updateConfig: { enabled: true, contextRounds: 2, updateFrequency: 1 },
   },
 ];
 

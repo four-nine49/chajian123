@@ -1,4 +1,4 @@
-// ui/pages/settings.ts — 设置页：界面（悬浮按钮）+ 填表API + 全局默认 + 调度
+// ui/pages/settings.ts — 设置页：界面（悬浮按钮）+ 填表API + 全局默认 + 调度（全字段带中文解释）
 import { loadSettings, saveSetting, saveSettingsPatch } from '../../core/settings';
 import { setToggleVisible } from '../../window/toggle';
 import { startAutoFill, stopAutoFill } from '../../schedule/trigger';
@@ -7,40 +7,67 @@ export function renderSettingsPage(el: HTMLElement): void {
   const s = loadSettings();
   const api_ = s.fillApi;
   const g = s.globalDefaults;
-  el.innerHTML = `<div style="padding:16px;max-width:640px">
+  el.innerHTML = `<div style="padding:16px;max-width:680px">
     <div class="of-h2" style="color:#89b4fa">界面</div>
     <label style="display:flex;align-items:center;gap:8px;margin-top:8px">
       <input type="checkbox" id="of-u-toggle"> 显示悬浮按钮（🎬，可拖拽移动）
     </label>
+    <div class="of-hint">关掉后仍可用 /opening 命令或在酒馆扩展设置里恢复。</div>
 
     <div class="of-h2" style="color:#89b4fa;margin-top:20px">填表 API（独立于正文模型）</div>
+    <div class="of-hint">填表用的是这里单独配置的 AI，不占用你正文的模型和预设。</div>
     <div style="margin-top:8px">
-      <label class="of-label">代理预设 proxyPreset（优先用）</label><input class="of-input" id="of-a-proxy" value="${api_.proxyPreset || ''}" placeholder="酒馆代理预设名">
-      <label class="of-label" style="margin-top:8px">API URL（proxyPreset 为空时用）</label><input class="of-input" id="of-a-url" value="${api_.apiUrl || ''}">
-      <label class="of-label" style="margin-top:8px">API Key</label><input class="of-input" type="password" id="of-a-key" value="${api_.apiKey || ''}">
-      <label class="of-label" style="margin-top:8px">模型 model</label><input class="of-input" id="of-a-model" value="${api_.model || ''}">
-      <div class="of-grid3" style="margin-top:8px">
-        <div><label class="of-label">温度</label><input class="of-input" type="number" step="0.1" id="of-a-temp" value="${api_.temperature}"></div>
-        <div><label class="of-label">max_tokens</label><input class="of-input" type="number" id="of-a-max" value="${api_.maxTokens}"></div>
-        <div><label class="of-label">source</label><input class="of-input" id="of-a-src" value="${api_.source || ''}"></div>
+      <label class="of-label">代理预设（优先用）</label><input class="of-input" id="of-a-proxy" value="${api_.proxyPreset || ''}" placeholder="酒馆「代理」功能里保存的预设名">
+      <div class="of-hint">酒馆顶栏插头图标里配好的代理预设名。填了它，下面的 URL / Key 都不用再填。</div>
+      <label class="of-label" style="margin-top:12px">API URL（不用代理时直连地址）</label><input class="of-input" id="of-a-url" value="${api_.apiUrl || ''}" placeholder="如 https://api.deepseek.com/v1">
+      <div class="of-hint">OpenAI 兼容格式 的接口地址，仅当上面代理预设留空时生效。</div>
+      <label class="of-label" style="margin-top:12px">API Key</label><input class="of-input" type="password" id="of-a-key" value="${api_.apiKey || ''}" placeholder="对应接口的密钥">
+      <label class="of-label" style="margin-top:12px">模型</label><input class="of-input" id="of-a-model" value="${api_.model || ''}" placeholder="如 deepseek-chat、gpt-4o-mini">
+      <div class="of-hint">专门负责填表的模型。选便宜快速的即可。</div>
+      <div class="of-grid3" style="margin-top:12px">
+        <div>
+          <label class="of-label">温度</label><input class="of-input" type="number" step="0.1" id="of-a-temp" value="${api_.temperature}">
+          <div class="of-hint">0～1，越高越发散，填表建议 0.3～0.7</div>
+        </div>
+        <div>
+          <label class="of-label">最大回复长度</label><input class="of-input" type="number" id="of-a-max" value="${api_.maxTokens}">
+          <div class="of-hint">AI 单次填表回复的上限，一般 2048 够用</div>
+        </div>
+        <div>
+          <label class="of-label">接口类型</label><input class="of-input" id="of-a-src" value="${api_.source || ''}" placeholder="保持 openai">
+          <div class="of-hint">OpenAI 兼容接口就保持默认，不用改</div>
+        </div>
       </div>
       <button class="of-btn" id="of-a-save" style="margin-top:12px">保存</button>
     </div>
 
-    <div class="of-h2" style="color:#89b4fa;margin-top:20px">全局默认（单表未设置时兜底）</div>
+    <div class="of-h2" style="color:#89b4fa;margin-top:20px">全局默认</div>
+    <div class="of-hint">单张表没有单独设置时，用这里的值兜底（单表在「表结构/配置」页设置）。</div>
     <div class="of-grid2" style="margin-top:8px">
-      <div><label class="of-label">默认 contextDepth</label><input class="of-input" type="number" id="of-g-depth" value="${g.contextDepth}"></div>
-      <div><label class="of-label">默认 updateFrequency</label><input class="of-input" type="number" id="of-g-freq" value="${g.updateFrequency}"></div>
-      <div><label class="of-label">默认 batchSize</label><input class="of-input" type="number" id="of-g-batch" value="${g.batchSize}"></div>
-      <div><label class="of-label">默认 skipFloors</label><input class="of-input" type="number" id="of-g-skip" value="${g.skipFloors}"></div>
+      <div>
+        <label class="of-label">读取对话轮数</label><input class="of-input" type="number" id="of-g-rounds" value="${g.contextRounds}">
+        <div class="of-hint">AI 填表时能看到几轮对话。1 轮 = 你发一句 + AI 回一句</div>
+      </div>
+      <div>
+        <label class="of-label">填表频率</label><input class="of-input" type="number" id="of-g-freq" value="${g.updateFrequency}">
+        <div class="of-hint">每累计 N 条 AI 回复填一次表。填 2 = 隔一条填一次</div>
+      </div>
+      <div>
+        <label class="of-label">跳过最近楼层</label><input class="of-input" type="number" id="of-g-skip" value="${g.skipFloors}">
+        <div class="of-hint">最近 N 条消息不参与本次填表（刚生成还没读完时用）</div>
+      </div>
     </div>
-    <label class="of-label" style="margin-top:8px">默认 extractTags</label><textarea class="of-textarea" id="of-g-ex" rows="2">${g.extractTags || ''}</textarea>
-    <label class="of-label" style="margin-top:8px">默认 excludeTags</label><textarea class="of-textarea" id="of-g-exc" rows="2">${g.excludeTags || ''}</textarea>
+    <label class="of-label" style="margin-top:12px">正文提取标签（全局默认）</label><textarea class="of-textarea" id="of-g-ex" rows="2">${g.extractTags || ''}</textarea>
+    <div class="of-hint">只把「开始|结束」之间的正文发给 AI，一对写一行。留空 = 不过滤，全部正文都发。</div>
+    <label class="of-label" style="margin-top:12px">正文排除标签（全局默认）</label><textarea class="of-textarea" id="of-g-exc" rows="2">${g.excludeTags || ''}</textarea>
+    <div class="of-hint">把「开始|结束」之间的内容从正文里删掉再发（如思考过程、代码块）。</div>
     <button class="of-btn" id="of-g-save" style="margin-top:12px">保存</button>
 
     <div class="of-h2" style="color:#89b4fa;margin-top:20px">调度</div>
     <label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="of-s-auto" ${s.autoFillEnabled ? 'checked' : ''}> 启用自动填表</label>
-    <label class="of-label" style="margin-top:8px">失败重试次数 maxRetries</label><input class="of-input" type="number" id="of-s-retry" value="${s.maxRetries}" style="width:120px">
+    <div class="of-hint">开着 = 每条 AI 回复后自动按各表的频率和分组填表；关了只能在「表格数据」页手动填。</div>
+    <label class="of-label" style="margin-top:12px">失败重试次数</label><input class="of-input" type="number" id="of-s-retry" value="${s.maxRetries}" style="width:120px">
+    <div class="of-hint">某次请求失败时静默重试几次，填 0 = 不重试。</div>
   </div>`;
 
   // ── 界面：悬浮按钮 ──
@@ -73,9 +100,8 @@ export function renderSettingsPage(el: HTMLElement): void {
     saveSettingsPatch({
       globalDefaults: {
         ...g,
-        contextDepth: parseInt((el.querySelector('#of-g-depth') as HTMLInputElement).value, 10) || 6,
+        contextRounds: parseInt((el.querySelector('#of-g-rounds') as HTMLInputElement).value, 10) || 3,
         updateFrequency: parseInt((el.querySelector('#of-g-freq') as HTMLInputElement).value, 10) || 1,
-        batchSize: parseInt((el.querySelector('#of-g-batch') as HTMLInputElement).value, 10) || 2,
         skipFloors: parseInt((el.querySelector('#of-g-skip') as HTMLInputElement).value, 10) || 0,
         extractTags: (el.querySelector('#of-g-ex') as HTMLTextAreaElement).value,
         excludeTags: (el.querySelector('#of-g-exc') as HTMLTextAreaElement).value,

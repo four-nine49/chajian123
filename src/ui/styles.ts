@@ -59,6 +59,7 @@ export const PANEL_CSS = `
 .of-input:focus,.of-select:focus,.of-textarea:focus{border-color:#89b4fa}
 .of-textarea{resize:vertical;font-family:ui-monospace,monospace;font-size:12px}
 .of-label{display:block;color:#89b4fa;font-size:13px;margin-bottom:4px}
+.of-hint{font-size:11px;color:#6c7086;margin-top:2px;line-height:1.5}
 .of-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .of-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .of-table{width:100%;border-collapse:collapse;font-size:13px}

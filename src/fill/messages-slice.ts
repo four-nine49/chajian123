@@ -1,34 +1,47 @@
-// fill/messages-slice.ts — 取最近 N 层正文 + 标签过滤 + 拼成文本
+// fill/messages-slice.ts — 取最近 N 轮对话 + 标签过滤 + 拼成文本
 //
-// 依赖（ambient）：getChatMessages / SillyTavern（取用户名）
-//   getChatMessages 返回 ChatMessage[]：{message_id, name, role, is_hidden, message}
+// "1 轮" = 用户发送 + AI 回复。从聊天末尾往前数：每遇到一条用户消息记一轮，
+// 末尾还没被用户消息接上的连续 AI 回复也归属最新一轮。
+// 依赖：bridge/tavern（getChatMessages）
 import { getChatMessages } from '../bridge/tavern';
 
 import { applyContextTagFilters } from './context-filter';
 import { GlobalDefaults } from '../store/types';
 
 export interface MessagesTextOpts {
-  contextDepth: number;        // 取最近 N 层
-  skipFloors: number;          // 跳过最近 N 层
+  contextRounds: number;       // 读取最近几轮对话（1 轮 = 用户发送 + AI 回复）
+  skipFloors: number;          // 跳过最近 N 楼
   extractTags?: string;
   extractRules?: { start: string; end: string }[];
   excludeTags?: string;
   excludeRules?: { start: string; end: string }[];
 }
 
-/** 取最近 contextDepth 层（跳过 skipFloors 层），过滤标签后拼成 "名字: 内容" 文本 */
+/** 取最近 contextRounds 轮对话（跳过末尾 skipFloors 楼），过滤标签后拼成 "名字: 内容" 文本 */
 export function buildMessagesText(opts: MessagesTextOpts): string {
-  const { contextDepth, skipFloors, extractTags, extractRules, excludeTags, excludeRules } = opts;
-  if (contextDepth <= 0) return '(无最新对话内容)';
+  const { contextRounds, skipFloors, extractTags, extractRules, excludeTags, excludeRules } = opts;
+  if (contextRounds <= 0) return '(无最新对话内容)';
 
-  // 用负数深度取末尾 (contextDepth + skipFloors) 层
-  const take = contextDepth + skipFloors;
-  const msgs = getChatMessages(`-${take}-{{lastMessageId}}`);
-  if (!msgs || msgs.length === 0) return '(无最新对话内容)';
+  const all = getChatMessages('0-{{lastMessageId}}');
+  if (!all || all.length === 0) return '(无最新对话内容)';
 
-  // 丢掉最近 skipFloors 层，取前 contextDepth 层
-  const sliced = skipFloors > 0 ? msgs.slice(0, -skipFloors) : msgs;
-  const final = sliced.slice(-contextDepth);
+  // 先丢掉末尾 skipFloors 楼（刚生成还没读完的）
+  const kept = skipFloors > 0 ? all.slice(0, -skipFloors) : all;
+  if (kept.length === 0) return '(无最新对话内容)';
+
+  // 从末尾往前数轮：遇到用户消息记一轮，数满 contextRounds 轮为止；
+  // 末尾连续的 AI 回复（还没有用户消息接上）归属最新一轮
+  const picked = [];
+  let roundsSeen = 0;
+  for (let i = kept.length - 1; i >= 0; i--) {
+    const m = kept[i];
+    if (m.is_user) {
+      roundsSeen++;
+      if (roundsSeen > contextRounds) break;
+    }
+    picked.push(m);
+  }
+  const final = picked.reverse();
   if (final.length === 0) return '(无最新对话内容)';
 
   const userName = getUserNameSafe();
@@ -47,7 +60,7 @@ export function buildMessagesText(opts: MessagesTextOpts): string {
 /** 兼容：从 settings.globalDefaults 生成 MessagesTextOpts（单表可覆盖） */
 export function optsFromGlobalDefaults(g: GlobalDefaults, overrides: Partial<MessagesTextOpts> = {}): MessagesTextOpts {
   return {
-    contextDepth: g.contextDepth,
+    contextRounds: g.contextRounds,
     skipFloors: g.skipFloors,
     extractTags: g.extractTags,
     excludeTags: g.excludeTags,
