@@ -137,6 +137,7 @@ for (const line of LINES) {
   const tables = [];
   const tableByName = {};
   for (const tableName of Object.keys(structs)) {
+    if (tableName === '纪要表') continue; // 按需求移除纪要表（原预设开局不用它）
     const def = toTableDef(tableName, structs[tableName]);
     tables.push(def);
     tableByName[tableName] = { def, struct: structs[tableName] };

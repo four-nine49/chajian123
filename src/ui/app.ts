@@ -20,7 +20,7 @@ export interface PageDef {
 }
 
 export const PAGES: PageDef[] = [
-  { name: 'preset', label: '原预设开局', icon: '📜', order: 3, render: renderPresetPage },
+  { name: 'preset', label: '剑与汽水角色卡专用', icon: '📜', order: 3, render: renderPresetPage },
   { name: 'start', label: '开局', icon: '🎬', order: 5, render: renderStartPage },
   { name: 'chat', label: 'AI 对话', icon: '💬', order: 10, render: renderChatPage },
   { name: 'tables', label: '表格数据', icon: '📋', order: 20, render: renderTablesPage },

@@ -30,10 +30,10 @@ function render(el: HTMLElement): void {
   const line = state ? PRESET_LINES[state.character] : null;
   el.innerHTML = `<div style="padding:16px;max-width:760px">
     <div style="display:flex;align-items:center;margin-bottom:4px">
-      <div class="of-h1" style="margin:0">原预设开局</div>
+      <div class="of-h1" style="margin:0">剑与汽水角色卡专用开局</div>
       <button class="of-btn of-btn-ghost of-btn-sm" id="of-po-reset" style="margin-left:auto">清除进度</button>
     </div>
-    <div class="of-hint" style="margin-bottom:10px">剑与汽水5.0 四条线（爱丽丝 / 沧月汐 / 似久 / 墨白）。选角色 → 选性别写入数据 → 确认开场白 → 注入第 0 楼。进度随当前聊天保存。</div>
+    <div class="of-hint" style="margin-bottom:10px">四条线（爱丽丝 / 沧月汐 / 似久 / 墨白）。选角色 → 选性别写入数据 → 确认开场白 → 注入第 0 楼。进度随当前聊天保存。</div>
 
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;font-size:12px">
       ${[0, 1, 2, 3].map(i => `<span style="width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;${i === step ? 'background:#89b4fa;color:#1e1e2e;font-weight:700' : i < step ? 'background:#a6e3a1;color:#1e1e2e' : 'background:#313244;color:#6c7086'}">${i + 1}</span>${i < 3 ? '<span style="flex:0 0 24px;height:2px;background:#313244"></span>' : ''}`).join('')}

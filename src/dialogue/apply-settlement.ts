@@ -9,6 +9,7 @@ import type { TableDef } from '../store/types';
 import { importTemplate, seedInitialRows } from '../store/table-store';
 import type { ParsedSettlement } from './settlement-parser';
 import type { ResolvedPackage } from './rule-package';
+import presetDataJson from '../preset/preset-data.json?raw';
 
 export interface ApplySettlementResult {
   ok: boolean;
@@ -19,13 +20,37 @@ export interface ApplySettlementResult {
 }
 
 // ──────────────────────────────────────────────
+// 从剑与汽水预设数据里取现成的表定义（已按本扩展 TableDef 格式转换；
+// 纪要表与各女主动态表按需求不引入）——缺了就不加，不阻断
+// ──────────────────────────────────────────────
+const PRESET_TABLES = (() => {
+  try {
+    const parsed = JSON.parse(presetDataJson) as { lines: Record<string, { tables: any[] }> };
+    const byLine = (line: string, name: string): TableDef | null =>
+      (parsed.lines?.[line]?.tables?.find(t => t?.name === name) as TableDef) ?? null;
+    return {
+      tech: byLine('爱丽丝', '已解锁科技'),
+      authority: byLine('爱丽丝', '权柄'),
+      recipe: byLine('墨白', '配方'),
+      refine: byLine('墨白', '精炼'),
+      farm: byLine('墨白', '普通种养'),
+      crop: byLine('墨白', '高级作物'),
+      livestock: byLine('墨白', '高级养殖'),
+    };
+  } catch (e) {
+    console.warn('[开局框架] 预设表定义加载失败（规则包将不含这批表）：', e);
+    return {} as Record<string, TableDef | null>;
+  }
+})();
+
+// ──────────────────────────────────────────────
 // 内置开局包的表定义（随包数据，框架不感知具体结构）
 // ──────────────────────────────────────────────
 
 export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
   {
     uid: 'profile', name: '角色档案',
-    purpose: '存主角与主要角色的身份、状态、属性、资金，开局必建。',
+    purpose: '存主角与主要角色的档案。固定几行：主角一行、各主要角色一行。综合属性格式"力量X 敏捷X 体质X 智力X"，0-25 整数。属性不轻易变化。',
     scope: 'always',
     headers: ['角色', '名字', '身份', '种族', '性别', '外貌', '整体状态', '综合属性', '流动资金'],
     sourceData: {
@@ -38,7 +63,7 @@ export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
   },
   {
     uid: 'skills', name: '技能',
-    purpose: '存各角色掌握的技能与熟练阶段，开局必建。',
+    purpose: '存各角色掌握的技能与熟练阶段。',
     scope: 'always',
     headers: ['所属', '技能名', '技能类型', '阶段', '效果描述'],
     sourceData: {
@@ -49,19 +74,9 @@ export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
     },
     updateConfig: { enabled: true, contextRounds: 3, updateFrequency: 1 },
   },
-  {
-    uid: 'chronicle', name: '纪要表',
-    purpose: '每轮交互的日志，靠自动填表逐轮插入——开局常驻空表也必须建。',
-    scope: 'always',
-    headers: ['编码索引', '时间跨度', '概览', '纪要', '重要对话'],
-    sourceData: {
-      note: '轮次日志。每轮交互结束后插入一条。编码索引 AMXXXX 递增不跳号。概览≤50字，纪要300-500字。',
-      insertRule: '每轮交互结束后插入一条。',
-      updateRule: '禁止。',
-      deleteRule: '禁止。',
-    },
-    updateConfig: { enabled: true, contextRounds: 3, updateFrequency: 1, sendLatestRows: 10 },
-  },
+  // 系统线两张表（来自剑与汽水预设：已解锁科技 / 权柄）
+  ...(PRESET_TABLES.tech ? [PRESET_TABLES.tech] : []),
+  ...(PRESET_TABLES.authority ? [PRESET_TABLES.authority] : []),
   {
     uid: 'assets', name: '资产',
     purpose: '记录房产/商铺/物品等资产的归属与状态，开局常驻（后续也会自动增删）。',
@@ -114,6 +129,12 @@ export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
     },
     updateConfig: { enabled: true, contextRounds: 2, updateFrequency: 1 },
   },
+  // 墨白线五张表（来自剑与汽水预设：配方 / 精炼 / 普通种养 / 高级作物 / 高级养殖）
+  ...(PRESET_TABLES.recipe ? [PRESET_TABLES.recipe] : []),
+  ...(PRESET_TABLES.refine ? [PRESET_TABLES.refine] : []),
+  ...(PRESET_TABLES.farm ? [PRESET_TABLES.farm] : []),
+  ...(PRESET_TABLES.crop ? [PRESET_TABLES.crop] : []),
+  ...(PRESET_TABLES.livestock ? [PRESET_TABLES.livestock] : []),
 ];
 
 // ──────────────────────────────────────────────

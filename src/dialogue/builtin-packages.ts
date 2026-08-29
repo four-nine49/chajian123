@@ -15,7 +15,7 @@ import {
 export const CUSTOM_OPENING_PACKAGE: ResolvedPackage = {
   id: 'custom-opening',
   name: '自定义开局（内置）',
-  description: '第五开线规则表：七步引导 + 结算块落地到 7 张标准表（角色档案/技能/纪要/资产/地区/系统网络/总览）。',
+  description: '第五开线规则表：七步引导 + 结算落地到 13 张表（角色档案/技能/已解锁科技/权柄/系统网络/资产/地区/系统总览 + 墨白线配方/精炼/种养×3）。',
   rulesText,
   tables: SETTLEMENT_TABLE_DEFS,
   settlementStartMark: '【自定义开局结算开始】',
