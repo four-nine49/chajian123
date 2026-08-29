@@ -124,6 +124,21 @@ export function triggerSlash(cmd: string): void {
   if (fn) { try { fn(cmd); } catch (e) { console.error('[开局框架] triggerSlash 失败', e); } }
 }
 
+/** getLastMessageId — 最新楼层 id（TavernHelper 缺失时回落：聊天长度-1） */
+export function getLastMessageId(): number {
+  const fn = method<() => number>('getLastMessageId');
+  if (fn) {
+    try {
+      const id = fn();
+      if (typeof id === 'number' && id >= -1) return id;
+    } catch { /* 回落 */ }
+  }
+  try {
+    return getChatMessages('0-{{lastMessageId}}').length - 1;
+  } catch { /* 忽略 */ }
+  return -1;
+}
+
 // ──────────────────────────────────────────────
 // 生成
 // ──────────────────────────────────────────────

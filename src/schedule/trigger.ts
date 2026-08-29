@@ -10,6 +10,7 @@ import { eventOn, tavern_events } from '../bridge/tavern';
 import { loadStore, getSheet, getAllSheets, saveStore, applyOperations } from '../store/table-store';
 import { loadSettings } from '../store/settings';
 import { buildRequests, groupLabel } from '../fill/prompt-builder';
+import { maybeAutoSyncAfterFill } from '../sync/message-sync';
 import { callFillApi } from '../fill/api-call';
 import { applyFillResponse, parseFillResponse, preflightOperations } from '../fill/response-parser';
 import { FillOperation } from '../store/types';
@@ -105,6 +106,8 @@ export async function runFill(opts: RunFillOptions = {}): Promise<{ ok: boolean;
     }
 
     lastFillFloor = aiFloorCount;
+    // 自动同步开着时：填表刚更新完表格，此刻同步到最新楼最准
+    void maybeAutoSyncAfterFill();
     if (errors.length === 0) toastr?.success?.(`填表完成，应用 ${totalApplied} 条操作`);
     else toastr?.warning?.(`填表完成（${errors.length} 个错误）`);
     console.info('[开局框架] runFill 完成', { applied: totalApplied, errors, reason: opts.reason });

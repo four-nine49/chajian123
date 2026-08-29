@@ -37,6 +37,8 @@ export const OfSettingsSchema = z.object({
   activeRulePackageId: z.string().catch(DEFAULT_ACTIVE_PACKAGE_ID).default(DEFAULT_ACTIVE_PACKAGE_ID),
   // 用户导入的规则包（原始对象数组；读取时逐个 safeParse，坏包跳过不污染其它包）
   rulePackages: z.array(z.unknown()).catch([]),
+  // ── 数据同步 ──
+  autoSyncEnabled: z.boolean().default(false),  // 收到 AI 回复 / 填表完成后自动同步到楼层变量
 });
 
 export type OfSettings = z.infer<typeof OfSettingsSchema>;

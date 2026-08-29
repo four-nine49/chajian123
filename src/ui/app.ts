@@ -8,7 +8,7 @@ import { renderTablesPage } from './pages/tables';
 import { renderSheetConfigPage } from './pages/sheet-config';
 import { renderSettingsPage } from './pages/settings';
 import { renderPromptTemplatePage } from './pages/prompt-template';
-import { renderBlankPage } from './pages/blank';
+import { renderToolsPage } from './pages/tools';
 
 export interface PageDef {
   name: string;
@@ -25,7 +25,7 @@ export const PAGES: PageDef[] = [
   { name: 'sheetconf', label: '表结构/配置', icon: '⚙️', order: 30, render: renderSheetConfigPage },
   { name: 'settings', label: '设置', icon: '🔌', order: 40, render: renderSettingsPage },
   { name: 'prompt', label: '提示词模板', icon: '📝', order: 50, render: renderPromptTemplatePage },
-  { name: 'blank', label: '预留', icon: '➕', order: 90, render: renderBlankPage },
+  { name: 'tools', label: '工具', icon: '🧰', order: 90, render: renderToolsPage },
 ];
 
 let currentName = 'start';

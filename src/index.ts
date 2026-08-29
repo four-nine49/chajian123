@@ -5,15 +5,16 @@
 // 业务逻辑在 store / fill / schedule / chat / dialogue / ui 各模块。
 import { initWindow, destroyWindow, toggleWindowVisibility } from './window/window';
 import { createToggle, destroyToggle } from './window/toggle';
+import { VERSION } from './core/version';
 import { EventManager } from './core/event-manager';
 import { registerSlashCommands, unregisterSlashCommands } from './core/slash';
 import { eventOn, tavern_events, bridgeAvailable } from './bridge/tavern';
 import { startAutoFill, stopAutoFill, resetFloorCount } from './schedule/trigger';
+import { initAutoSyncIfEnabled } from './sync/message-sync';
 import { loadSettings as loadBusinessSettings } from './store/settings';
 import { mountApp, refreshCurrent } from './ui/app';
 
 const INSTANCE_KEY = '__OPENING_FRAMEWORK_INSTANCE__';
-const VERSION = '1.5.1';
 
 let isInitialized = false;
 let isDestroying = false;
@@ -46,9 +47,10 @@ async function doInitialize(): Promise<void> {
     resetFloorCount(); // 楼层计数是内存态；对话状态存 chat 变量，天然按聊天隔离
   }).stop);
 
-  // 5. 启动自动填表（按设置）
+  // 5. 启动自动填表 / 自动数据同步（按设置）
   const settings = loadBusinessSettings();
   if (settings.autoFillEnabled) startAutoFill();
+  initAutoSyncIfEnabled();
 
   const inst = (window as any)[INSTANCE_KEY];
   if (inst) inst.status = 'ready';
