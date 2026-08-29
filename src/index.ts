@@ -1,7 +1,8 @@
 // index.ts — 开局框架扩展入口（指南 二）
 //
 // 运行环境：酒馆主页面（manifest.json 声明 dist/index.js + dist/index.css，由酒馆注入）。
-// 入口只负责生命周期：singleton guard → DOM 就绪 → 挂窗口 + 悬浮按钮 → 注册 Slash 命令 → 事件接线。
+// 入口只负责生命周期。保底原则：🎬 悬浮球最先挂载——后续任何一步失败都不影响它的存在；
+// 初始化完成后 3 秒自检一次，球被意外移除则补挂；整体初始化失败自动重试一次。
 // 业务逻辑在 store / fill / schedule / chat / dialogue / ui 各模块。
 import { initWindow, destroyWindow, toggleWindowVisibility } from './window/window';
 import { createToggle, destroyToggle } from './window/toggle';
@@ -14,32 +15,36 @@ import { initAutoSyncIfEnabled } from './sync/message-sync';
 import { initStatusPlaceholderIfEnabled } from './sync/status-placeholder';
 import { loadSettings as loadBusinessSettings } from './store/settings';
 import { mountApp, refreshCurrent } from './ui/app';
-import { createRecoveryButton, destroyRecoveryButton } from './ui/recovery-button';
 
 const INSTANCE_KEY = '__OPENING_FRAMEWORK_INSTANCE__';
+const TOGGLE_ID = 'of-toggle';
 
 let isInitialized = false;
 let isDestroying = false;
+let autoRetryUsed = false; // 初始化失败只自动重试一次，防止无限循环
 const eventManager = new EventManager();
+
+/** 悬浮球点击：开关主界面 */
+function toggleMainPanel(): void {
+  const shown = toggleWindowVisibility();
+  if (shown) refreshCurrent(); // 打开时刷新当前页数据
+}
 
 // ── 初始化 ──
 async function doInitialize(): Promise<void> {
+  // 0. 保底入口：悬浮球最先挂——后面任何一步失败都不影响它
+  createToggle({ onToggle: toggleMainPanel });
+
   // 1. 环境检查（TavernHelper 提供变量/生成 API；缺失则只提示，UI 仍可用）
   if (!bridgeAvailable()) {
     console.error('[开局框架] TavernHelper API 不可用（需先安装并启用酒馆助手/TavernHelper），变量与生成功能将不可用');
     toastr?.error?.('开局框架：TavernHelper 不可用，请确认已启用酒馆助手插件');
   }
 
-  // 2. 挂载窗口 + 面板 + 悬浮按钮
+  // 2. 挂载窗口 + 面板
   const win = initWindow();
   const contentEl = win.querySelector('#of-content') as HTMLElement;
   mountApp(contentEl);
-  createToggle({
-    onToggle: () => {
-      const shown = toggleWindowVisibility();
-      if (shown) refreshCurrent(); // 打开时刷新当前页数据
-    },
-  });
 
   // 3. 注册 Slash 命令（失败不影响其他功能）
   void registerSlashCommands();
@@ -55,12 +60,19 @@ async function doInitialize(): Promise<void> {
   initAutoSyncIfEnabled();
   initStatusPlaceholderIfEnabled();
 
-  // 6. 酒馆输入栏恢复按钮（悬浮窗/面板被关掉时的常驻入口；锚点未就绪会自动重试）
-  createRecoveryButton();
-
   const inst = (window as any)[INSTANCE_KEY];
   if (inst) inst.status = 'ready';
-  console.info(`[开局框架] v${VERSION} 初始化完成（点 🎬 悬浮按钮或 /opening 打开窗口）`);
+
+  // 6. 保底自检：3 秒后确认悬浮球仍在（被意外移除/其它脚本误删则补挂）
+  setTimeout(() => {
+    if (isDestroying) return;
+    if (!document.getElementById(TOGGLE_ID)) {
+      console.warn('[开局框架] 未检测到悬浮球，已补挂');
+      createToggle({ onToggle: toggleMainPanel });
+    }
+  }, 3000);
+
+  console.info(`[开局框架] v${VERSION} 初始化完成（悬浮球 / /opening 打开窗口）`);
 }
 
 function ensureInitialized(): void {
@@ -68,7 +80,16 @@ function ensureInitialized(): void {
   isInitialized = true;
   doInitialize().catch((e) => {
     console.error('[开局框架] 初始化失败：', e);
-    isInitialized = false; // 允许重试（如酒馆助手晚于本扩展就绪）
+    isInitialized = false;
+    // 保底：即使初始化失败，悬浮球也要在（重挂一次）
+    try {
+      if (!document.getElementById(TOGGLE_ID)) createToggle({ onToggle: toggleMainPanel });
+    } catch { /* 忽略 */ }
+    // 自动重试一次（如酒馆助手晚于本扩展就绪的场景）
+    if (!autoRetryUsed) {
+      autoRetryUsed = true;
+      setTimeout(() => ensureInitialized(), 2000);
+    }
     toastr?.error?.('开局框架初始化失败：' + (e as Error).message);
   });
 }
@@ -85,10 +106,9 @@ function destroy(): void {
   stopAutoFill();
   eventManager.dispose();
 
-  // 3. 移除 DOM（根容器含窗口 + 悬浮按钮）+ 酒馆输入栏恢复按钮
+  // 3. 移除 DOM（根容器含窗口 + 悬浮按钮）
   destroyWindow();
   destroyToggle();
-  destroyRecoveryButton();
 
   // 4. 释放 singleton
   delete (window as any)[INSTANCE_KEY];
@@ -115,4 +135,4 @@ function destroy(): void {
   }
 })();
 
-// 调试句柄：控制台可 __OPENING_FRAMEWORK_INSTANCE__.destroy() 触发完整销毁（见上方 init IIFE）
+// 调试句柄：控制台可 __OPENING_FRAMEWORK_INSTANCE__.destroy() 触发完整销毁

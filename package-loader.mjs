@@ -46,8 +46,6 @@ const BUNDLE_KEY = '__OPENING_FRAMEWORK_INSTANCE__';
 // 注入元素 id（稳定，重复执行幂等）；旧痕迹 = 本 loader 注入物 + 归档旧版注入物 + bundle DOM
 const CSS_ID = 'of-css';
 const JS_ID = 'of-js';
-// 脚本按钮（静态声明）：随脚本在酒馆输入栏上方渲染，bundle 里用 getButtonEvent('开局面板') 绑定点击
-const SCRIPT_BUTTON_NAME = '开局面板';
 const LEGACY_TRACE_IDS = [
   'of-root',
   'of-window',
@@ -139,9 +137,7 @@ const script = {
   id: '3f03a57c-2fdb-4f8a-9361-b15c13f3927a',
   content: loader,
   info: '开局框架（酒馆助手脚本版）：与扩展版共用同一份 dist 产物，从 CDN 拉取并注入主页面，自动跟随最新 tag。请勿与扩展版同时启用。',
-  // 静态声明的脚本按钮：脚本启用后在输入栏上方渲染「开局面板」，
-  // bundle 里通过 getButtonEvent('开局面板') + eventOn 绑定点击（弹出主界面）
-  button: { enabled: true, buttons: [{ name: SCRIPT_BUTTON_NAME, visible: true }] },
+  button: { enabled: false, buttons: [] },
   data: {},
   export_with: { data: true, button: true },
 };
@@ -176,7 +172,6 @@ check('注入 dist CSS bundle', loader.includes('/dist/index.css'));
 check('CSS 注入 id 稳定', loader.includes(`link.id = '${CSS_ID}';`));
 check('JS 注入 id 稳定', loader.includes(`script.id = '${JS_ID}';`));
 check('singleton key 与 bundle 一致', loader.includes(`'${BUNDLE_KEY}'`) && readFileSync(resolve(__dirname, 'src', 'index.ts'), 'utf8').includes(`'${BUNDLE_KEY}'`));
-check('静态脚本按钮已声明（开局面板）', script.button.buttons.some(b => b.name === SCRIPT_BUTTON_NAME));
 check('重复加载统一走阻断原因', loader.includes('function getDuplicateLoadBlockReason()'));
 LEGACY_TRACE_IDS.forEach(id => check(`旧痕互斥检测包含 ${id}`, loader.includes(`'${id}'`)));
 check('fetch 前和 append 前均复检重复加载', ordered(
