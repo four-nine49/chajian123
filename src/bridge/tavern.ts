@@ -66,6 +66,18 @@ export function tavernHelperCall<T = any>(name: string, ...args: any[]): Promise
   }
 }
 
+/** 调用 TavernHelper 的同步方法，不可用时返回 null */
+export function tavernHelperCallSync<T = any>(name: string, ...args: any[]): T | null {
+  const fn = method<(...a: any[]) => any>(name);
+  if (!fn) return null;
+  try {
+    return fn(...args) as T;
+  } catch (e) {
+    console.warn(`[开局框架] TavernHelper.${name} 调用失败：`, e);
+    return null;
+  }
+}
+
 // ──────────────────────────────────────────────
 // 变量操作（chat 变量：表格存储 / 对话状态）
 // ──────────────────────────────────────────────
