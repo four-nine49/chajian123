@@ -4,6 +4,7 @@
 // 挂载点 = 窗口内容区（window/window.ts 的 #of-content）。
 import { renderStartPage } from './pages/start';
 import { renderPresetPage } from './pages/preset-opening';
+import { renderJianbandaiPage } from './pages/jianbandai-opening';
 import { renderChatPage } from './pages/chat';
 import { renderTablesPage } from './pages/tables';
 import { renderSheetConfigPage } from './pages/sheet-config';
@@ -21,6 +22,7 @@ export interface PageDef {
 
 export const PAGES: PageDef[] = [
   { name: 'preset', label: '剑与汽水角色卡专用', icon: '📜', order: 3, render: renderPresetPage },
+  { name: 'jianbandai', label: '渐变带角色卡专用', icon: '🌈', order: 4, render: renderJianbandaiPage },
   { name: 'start', label: '开局', icon: '🎬', order: 5, render: renderStartPage },
   { name: 'chat', label: 'AI 对话', icon: '💬', order: 10, render: renderChatPage },
   { name: 'tables', label: '表格数据', icon: '📋', order: 20, render: renderTablesPage },
