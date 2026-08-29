@@ -27,7 +27,8 @@ export function renderTablesPage(el: HTMLElement): void {
     if (!sheet) { editEl.innerHTML = '<p class="of-muted">选择左侧一张表查看 / 修改数据。</p>'; return; }
     const headers = sheet.headers;
     const rows = sheet.rows;
-    let tableHtml = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><div class="of-h2">${sheet.name}<span class="of-muted" style="font-size:12px;margin-left:8px">uid: ${sheet.uid} · ${rows.length} 行</span></div><button class="of-btn of-btn-ghost of-btn-sm" id="of-tbl-refresh">刷新</button></div>`;
+    let tableHtml = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><div class="of-h2" style="margin:0">${sheet.name}<span class="of-muted" style="font-size:12px;margin-left:8px">uid: ${sheet.uid} · ${rows.length} 行</span></div><button class="of-btn of-btn-ghost of-btn-sm" id="of-tbl-refresh">刷新</button></div>`;
+    if (sheet.purpose) tableHtml += `<div class="of-hint" style="margin-bottom:10px">作用：${sheet.purpose}</div>`;
     tableHtml += '<div style="overflow-x:auto"><table class="of-table"><thead><tr><th style="width:40px">#</th>';
     headers.forEach((h: string) => { tableHtml += `<th>${h}</th>`; });
     tableHtml += '<th style="width:50px"></th></tr></thead><tbody>';

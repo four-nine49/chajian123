@@ -1,23 +1,32 @@
-// dialogue/apply-settlement.ts — 结算结果 → 表模板 + 初始数据行 → 落地
+// dialogue/apply-settlement.ts — 结算结果 → 落地（通用：按规则包的表格和种子行）
 //
-// 流程：
-//   1. 选表：优先结算块里的 `模板` 字段（AI 声明式）；缺失/未知 → 按 `模式` 走内置映射兜底。
-//   2. importTemplate(表定义)   —— 清空并初始化表结构
-//   3. seedInitialRows(...)     —— 写入结算解析出的初始行（主角/女主/技能/资产/地区/网络/总览）
-//
-// 第一版内置"结算字段 → 表/行"映射（针对自定义开局规则表）；
-//   将来换规则包时把这张映射外置进包（settlement→table map）。
+// 流程（v1.3 起支持多规则包）：
+//   1. importTemplate(pkg.tables)    —— 导入**当前规则包自己的**表结构（修掉旧版写死一套表的 bug）
+//   2. 计算初始行 = 包静态 seedRows（声明式） + 包动态 seedDynamic(parsed)（内置开局包的字段映射）
+//   3. 逐表 seedInitialRows 写入
+// 旧的"结算字段 → 表/行"映射整体收进内置开局包（builtin-packages.ts），换卡 = 换包，框架不动。
 import type { TableDef } from '../store/types';
 import { importTemplate, seedInitialRows } from '../store/table-store';
-import type { ParsedSettlement, SettlementValue } from './settlement-parser';
+import type { ParsedSettlement } from './settlement-parser';
+import type { ResolvedPackage } from './rule-package';
+
+export interface ApplySettlementResult {
+  ok: boolean;
+  packageName: string;
+  sheetsImported: number;
+  rowsSeeded: number;
+  error?: string;
+}
 
 // ──────────────────────────────────────────────
-// 表定义（结算落地需要的最小表集合）
+// 内置开局包的表定义（随包数据，框架不感知具体结构）
 // ──────────────────────────────────────────────
 
 export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
   {
     uid: 'profile', name: '角色档案',
+    purpose: '存主角与主要角色的身份、状态、属性、资金，开局必建。',
+    scope: 'always',
     headers: ['角色', '名字', '身份', '种族', '性别', '外貌', '整体状态', '综合属性', '流动资金'],
     sourceData: {
       note: '记录主角和主要角色的档案。固定几行：主角一行、各主要角色一行。综合属性格式"力量X 敏捷X 体质X 智力X"，0-25 整数。属性不轻易变化。',
@@ -29,6 +38,8 @@ export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
   },
   {
     uid: 'skills', name: '技能',
+    purpose: '存各角色掌握的技能与熟练阶段，开局必建。',
+    scope: 'always',
     headers: ['所属', '技能名', '技能类型', '阶段', '效果描述'],
     sourceData: {
       note: '记录各角色的技能。每行一个技能。阶段：入门/初学/熟练/精通/大师。',
@@ -40,6 +51,8 @@ export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
   },
   {
     uid: 'chronicle', name: '纪要表',
+    purpose: '每轮交互的日志，靠自动填表逐轮插入——开局常驻空表也必须建。',
+    scope: 'always',
     headers: ['编码索引', '时间跨度', '概览', '纪要', '重要对话'],
     sourceData: {
       note: '轮次日志。每轮交互结束后插入一条。编码索引 AMXXXX 递增不跳号。概览≤50字，纪要300-500字。',
@@ -51,6 +64,8 @@ export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
   },
   {
     uid: 'assets', name: '资产',
+    purpose: '记录房产/商铺/物品等资产的归属与状态，开局常驻（后续也会自动增删）。',
+    scope: 'always',
     headers: ['名称', '简介', '类型', '所属', '实际掌控者', '所属地区'],
     sourceData: {
       note: '记录的房产/商铺/组织/物品等资产。名称|简介|类型|地区 的列表。',
@@ -62,6 +77,8 @@ export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
   },
   {
     uid: 'region', name: '地区',
+    purpose: '开局所在地区的设定，基本只读——结算没提到地区就不建这张表。',
+    scope: 'onSeed',
     headers: ['名称', '规模', '简述', '所属', '主导产业', '经济状态', '政治状态', '与主角关系', '关键势力', '当前事件'],
     sourceData: {
       note: '开局所在地区设定。填满十列，无关键势力写"无"。',
@@ -73,6 +90,8 @@ export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
   },
   {
     uid: 'network', name: '系统网络',
+    purpose: '推演系统的已连接对象（首行固定玩家），开局常驻。',
+    scope: 'always',
     headers: ['已连接对象', '智力', '状态', '态度'],
     sourceData: {
       note: '金手指=推演系统时的已连接对象。首行固定"玩家"。',
@@ -84,6 +103,8 @@ export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
   },
   {
     uid: 'overview', name: '系统总览',
+    purpose: '推演系统的总览状态（单行表）——结算没产出总览字段就不建。',
+    scope: 'onSeed',
     headers: ['当前时间', '系统状态', '当前推演解锁', '已解锁知识库'],
     sourceData: {
       note: '推演系统的总览状态。单行表。',
@@ -95,40 +116,22 @@ export const SETTLEMENT_TABLE_DEFS: TableDef[] = [
   },
 ];
 
-// 按模式兜底映射：缺 `模板` 字段时按模式选表（第一版都用同一套；将来区分模式表组）
-const MODE_DEFAULT = 'standard';
-
-export interface ApplySettlementResult {
-  ok: boolean;
-  templateName: string;
-  sheetsImported: number;
-  rowsSeeded: number;
-  error?: string;
-}
-
-/** 从结算块选模板名：`模板` 字段优先；缺失/未知走按模式兜底 */
-export function pickTemplateName(settlement: ParsedSettlement): string {
-  const tpl = settlement.fields['模板']?.trim();
-  if (tpl && tpl !== '无' && !tpl.includes('未知')) return tpl;
-  return MODE_DEFAULT;
-}
-
 // ──────────────────────────────────────────────
-// 字段 → 行构建
+// 字段 → 行构建（内置开局包专用，由其 seedDynamic 调用）
 // ──────────────────────────────────────────────
 
-function pair(v: SettlementValue | undefined, key: string): string {
+function pair(v: ParsedSettlement['parsed'][string] | undefined, key: string): string {
   if (!v || v.kind !== 'pairs') return '';
   return v.pairs[key] ?? '';
 }
 
-function listItems(v: SettlementValue | undefined): { cols: string[] }[] {
+function listItems(v: ParsedSettlement['parsed'][string] | undefined): { cols: string[] }[] {
   if (!v || v.kind !== 'list') return [];
   return v.items;
 }
 
-/** 主角行（角色档案第 1 行） */
-function buildProfileRows(settlement: ParsedSettlement): (string | null)[][] {
+/** 主角/女主行（角色档案） */
+export function buildProfileRows(settlement: ParsedSettlement): (string | null)[][] {
   const rows: (string | null)[][] = [];
   const zhu = settlement.parsed['主角'];
   if (zhu) {
@@ -150,7 +153,7 @@ function buildProfileRows(settlement: ParsedSettlement): (string | null)[][] {
 }
 
 /** 技能行（主角/女主技能，所属：主角/女主，五列） */
-function buildSkillRows(settlement: ParsedSettlement): (string | null)[][] {
+export function buildSkillRows(settlement: ParsedSettlement): (string | null)[][] {
   const rows: (string | null)[][] = [];
   const owners: [string, string][] = [
     ['主角', '主角技能'],
@@ -169,7 +172,7 @@ function buildSkillRows(settlement: ParsedSettlement): (string | null)[][] {
 }
 
 /** 资产行 */
-function buildAssetRows(settlement: ParsedSettlement): (string | null)[][] {
+export function buildAssetRows(settlement: ParsedSettlement): (string | null)[][] {
   const rows: (string | null)[][] = [];
   const items = listItems(settlement.parsed['资产']);
   for (const item of items) {
@@ -181,7 +184,7 @@ function buildAssetRows(settlement: ParsedSettlement): (string | null)[][] {
 }
 
 /** 地区行（十列） */
-function buildRegionRows(settlement: ParsedSettlement): (string | null)[][] {
+export function buildRegionRows(settlement: ParsedSettlement): (string | null)[][] {
   const items = listItems(settlement.parsed['地区']);
   if (items.length === 0) return [];
   const c = items[0].cols;
@@ -189,7 +192,7 @@ function buildRegionRows(settlement: ParsedSettlement): (string | null)[][] {
 }
 
 /** 网络行 */
-function buildNetworkRows(settlement: ParsedSettlement): (string | null)[][] {
+export function buildNetworkRows(settlement: ParsedSettlement): (string | null)[][] {
   const rows: (string | null)[][] = [];
   // 首行固定玩家（规则表第 8 节：首行固定 {{user}}|玩家智力|聊天使用中|乐意分享）
   rows.push(['{{user}}', pair(settlement.parsed['网络'], '智力') || '玩家智力', '聊天使用中', '乐意分享']);
@@ -203,7 +206,7 @@ function buildNetworkRows(settlement: ParsedSettlement): (string | null)[][] {
 }
 
 /** 总览行 */
-function buildOverviewRows(settlement: ParsedSettlement): (string | null)[][] {
+export function buildOverviewRows(settlement: ParsedSettlement): (string | null)[][] {
   const ov = settlement.parsed['总览'];
   if (!ov || ov.kind !== 'pairs') return [];
   const time = ov.pairs['当前时间'] ?? '';
@@ -214,59 +217,54 @@ function buildOverviewRows(settlement: ParsedSettlement): (string | null)[][] {
 }
 
 // ──────────────────────────────────────────────
-// 落地主流程
+// 落地主流程（通用：一切以规则包为准）
 // ──────────────────────────────────────────────
 
-export function applySettlement(settlement: ParsedSettlement): ApplySettlementResult {
-  const templateName = pickTemplateName(settlement);
-
+export function applySettlement(settlement: ParsedSettlement, pkg: ResolvedPackage): ApplySettlementResult {
   try {
-    // 1. 导入模板（清空重建表结构）
-    importTemplate(SETTLEMENT_TABLE_DEFS);
+    if (!pkg.tables || pkg.tables.length === 0) {
+      return { ok: false, packageName: pkg.name, sheetsImported: 0, rowsSeeded: 0, error: `规则包「${pkg.name}」没有配置表结构（tables 为空）` };
+    }
 
-    // 2. 逐表写入初始行
+    // 1. 计算初始行计划 = 静态声明（pkg.seedRows） + 动态计算（pkg.seedDynamic）
+    const plans: Record<string, (string | null)[][]> = {};
+    for (const [uid, rows] of Object.entries(pkg.seedRows ?? {})) {
+      if (Array.isArray(rows) && rows.length > 0) plans[uid] = rows as (string | null)[][];
+    }
+    if (pkg.seedDynamic) {
+      const dynamic = pkg.seedDynamic(settlement) ?? {};
+      for (const [uid, rows] of Object.entries(dynamic)) {
+        if (Array.isArray(rows) && rows.length > 0) plans[uid] = rows;
+      }
+    }
+
+    // 2. 按需建表（行为 B）：always 的表开局必建（含常驻空表）；
+    //    onSeed 的表只有真的产生了初始行才建——这局用不上的表根本不创建
+    const createdDefs = pkg.tables.filter(d => d.scope === 'onSeed' ? !!(plans[d.uid]?.length) : true);
+    importTemplate(createdDefs);
+
+    // 3. 逐表写入初始行（没被创建的表/不存在的表：告警跳过，不中断其它表）
     let seeded = 0;
-    const define = (duid: string): string => `sheet_${duid}`;
+    for (const [uid, rows] of Object.entries(plans)) {
+      try {
+        seedInitialRows(`sheet_${uid}`, rows);
+        seeded += rows.length;
+      } catch (e) {
+        console.warn(`[开局对话] 初始行写入失败（表 ${uid}）：`, e);
+      }
+    }
 
-    const profile = buildProfileRows(settlement);
-    if (profile.length > 0) { seedInitialRows(define('profile'), profile); seeded += profile.length; }
-
-    const skills = buildSkillRows(settlement);
-    if (skills.length > 0) { seedInitialRows(define('skills'), skills); seeded += skills.length; }
-
-    const assets = buildAssetRows(settlement);
-    if (assets.length > 0) { seedInitialRows(define('assets'), assets); seeded += assets.length; }
-
-    const region = buildRegionRows(settlement);
-    if (region.length > 0) { seedInitialRows(define('region'), region); seeded += region.length; }
-
-    const network = buildNetworkRows(settlement);
-    if (network.length > 0) { seedInitialRows(define('network'), network); seeded += network.length; }
-
-    const overview = buildOverviewRows(settlement);
-    if (overview.length > 0) { seedInitialRows(define('overview'), overview); seeded += overview.length; }
+    const skipped = pkg.tables.filter(d => !createdDefs.includes(d)).map(d => d.name);
+    if (skipped.length > 0) console.info(`[开局对话] 按需跳过未用到的表：${skipped.join('、')}`);
 
     return {
       ok: true,
-      templateName,
-      sheetsImported: SETTLEMENT_TABLE_DEFS.length,
+      packageName: pkg.name,
+      sheetsImported: createdDefs.length,
       rowsSeeded: seeded,
     };
   } catch (e) {
     console.error('[开局对话] 结算落地失败', e);
-    return { ok: false, templateName, sheetsImported: 0, rowsSeeded: 0, error: (e as Error).message };
+    return { ok: false, packageName: pkg.name, sheetsImported: 0, rowsSeeded: 0, error: (e as Error).message };
   }
-}
-
-// 面板调试用：预览将写入的行（不落盘）
-export function previewRows(settlement: ParsedSettlement) {
-  return {
-    template: pickTemplateName(settlement),
-    profile: buildProfileRows(settlement),
-    skills: buildSkillRows(settlement),
-    assets: buildAssetRows(settlement),
-    region: buildRegionRows(settlement),
-    network: buildNetworkRows(settlement),
-    overview: buildOverviewRows(settlement),
-  };
 }

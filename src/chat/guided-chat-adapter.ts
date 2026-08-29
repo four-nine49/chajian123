@@ -16,15 +16,18 @@ import {
 import type { DialogueMessage, DialogueState } from '../dialogue/state-machine';
 import { extractSettlementBlock, parseAndValidate } from '../dialogue/settlement-parser';
 import { applySettlement } from '../dialogue/apply-settlement';
+import type { ResolvedPackage } from '../dialogue/rule-package';
 
 export interface GuidedAdapterOptions {
   rulesText: string;
+  /** 当前规则包：结算块标记 / 必填键 / 落地表格 / 种子行都来自它 */
+  pkg: ResolvedPackage;
   /** 自定义 API 载荷（generateRaw 的 custom_api）；不传 = 跟随酒馆当前 API */
   customApi?: Record<string, any>;
   /** 发给 AI 的最大历史条数（1 条 = 一条消息，约 2 条一轮） */
   maxHistoryEntries?: number;
   /** 结算落地成功回调 */
-  onSettled?: (result: { template: string; rows: number }) => void;
+  onSettled?: (result: { packageName: string; rows: number }) => void;
   /** 结算失败回调 */
   onSettleError?: (error: string) => void;
 }
@@ -68,15 +71,19 @@ export function guidedChatAdapter(opts: GuidedAdapterOptions): ChatAdapter {
       }
     }
 
-    // 3. 结算检测（优先级最高）
-    if (extractSettlementBlock(text)) {
-      const result = parseAndValidate(text);
+    // 3. 结算检测（优先级最高；标记/必填键/落地表格全部来自当前规则包）
+    if (extractSettlementBlock(text, opts.pkg.settlementStartMark, opts.pkg.settlementEndMark)) {
+      const result = parseAndValidate(text, {
+        startMark: opts.pkg.settlementStartMark,
+        endMark: opts.pkg.settlementEndMark,
+        requiredKeys: opts.pkg.requiredKeys,
+      });
       if (result.ok && result.settlement) {
-        const applied = applySettlement(result.settlement);
+        const applied = applySettlement(result.settlement, opts.pkg);
         if (applied.ok) {
           markSettled(result.settlement.raw);
-          opts.onSettled?.({ template: applied.templateName, rows: applied.rowsSeeded });
-          toastr?.success?.(`开局结算已落地：${applied.templateName}（${applied.rowsSeeded} 行数据）`);
+          opts.onSettled?.({ packageName: applied.packageName, rows: applied.rowsSeeded });
+          toastr?.success?.(`开局结算已落地：${applied.packageName}（${applied.sheetsImported} 张表，${applied.rowsSeeded} 行数据）`);
         } else {
           opts.onSettleError?.(applied.error || '落地失败');
           toastr?.error?.('结算解析成功但落地失败：' + (applied.error || '未知错误'));

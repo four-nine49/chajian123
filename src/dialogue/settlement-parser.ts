@@ -29,19 +29,30 @@ export interface SettlementItem {
 export const SETTLEMENT_START_MARK = '【自定义开局结算开始】';
 export const SETTLEMENT_END_MARK = '【自定义开局结算结束】';
 
-/** 从一段 AI 回复里提取结算块（找不到返回 null） */
-export function extractSettlementBlock(text: string): string | null {
-  if (!text) return null;
-  const start = text.indexOf(SETTLEMENT_START_MARK);
-  if (start === -1) return null;
-  const end = text.indexOf(SETTLEMENT_END_MARK, start + SETTLEMENT_START_MARK.length);
-  if (end === -1) return null;
-  return text.slice(start, end + SETTLEMENT_END_MARK.length);
+/** 结算契约（由规则包提供；缺省用内置开局包的标记 + 必填键） */
+export interface SettlementContract {
+  startMark?: string;
+  endMark?: string;
+  requiredKeys?: string[];
 }
 
-/** 是否存在结算块开始标记（用于初步判断） */
-export function hasSettlementStart(text: string): boolean {
-  return !!text && text.includes(SETTLEMENT_START_MARK);
+/** 从一段 AI 回复里提取结算块（找不到返回 null）；标记可由规则包覆盖 */
+export function extractSettlementBlock(
+  text: string,
+  startMark: string = SETTLEMENT_START_MARK,
+  endMark: string = SETTLEMENT_END_MARK,
+): string | null {
+  if (!text || !startMark || !endMark) return null;
+  const start = text.indexOf(startMark);
+  if (start === -1) return null;
+  const end = text.indexOf(endMark, start + startMark.length);
+  if (end === -1) return null;
+  return text.slice(start, end + endMark.length);
+}
+
+/** 是否存在结算块开始标记（用于初步判断）；标记可由规则包覆盖 */
+export function hasSettlementStart(text: string, startMark: string = SETTLEMENT_START_MARK): boolean {
+  return !!text && !!startMark && text.includes(startMark);
 }
 
 /** 解析字段值为结构化值 */
@@ -115,13 +126,18 @@ export const REQUIRED_KEYS = [
   '资产', '地区', '网络', '总览', '金手指', '开场白',
 ];
 
-export function parseAndValidate(text: string): SettlementParseResult {
-  const block = extractSettlementBlock(text);
+/** 解析 + 校验；标记与必填键由规则包提供（缺省 = 内置开局包契约） */
+export function parseAndValidate(text: string, contract: SettlementContract = {}): SettlementParseResult {
+  const startMark = contract.startMark ?? SETTLEMENT_START_MARK;
+  const endMark = contract.endMark ?? SETTLEMENT_END_MARK;
+  const requiredKeys = contract.requiredKeys ?? REQUIRED_KEYS;
+
+  const block = extractSettlementBlock(text, startMark, endMark);
   if (!block) {
-    return { ok: false, missingKeys: [], error: '未找到结算块标记（【自定义开局结算开始】…【结束】）' };
+    return { ok: false, missingKeys: [], error: `未找到结算块标记（${startMark}…${endMark}）` };
   }
   const settlement = parseSettlementBlock(block);
-  const missing = REQUIRED_KEYS.filter(k => !Object.prototype.hasOwnProperty.call(settlement.fields, k));
+  const missing = requiredKeys.filter(k => !Object.prototype.hasOwnProperty.call(settlement.fields, k));
   if (missing.length > 0) {
     return { ok: false, settlement, missingKeys: missing, error: `结算块缺少字段：${missing.join('、')}` };
   }

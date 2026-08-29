@@ -2,12 +2,14 @@
 //
 // 引导对话是独立会话（历史存聊天变量，不读写酒馆楼层）：
 // 对话页只显示这个会话的内容，与酒馆聊天记录互不相干。
+// 引擎按「当前规则包」创建：规则文本、结算契约、落地表格全部来自包；
+// 切换规则包 / 改对话 API 后 reset 重建。
 import type { ChatMessage } from '../bridge/tavern';
 import type { ChatAdapter } from '../chat/chat-adapter';
 import { guidedChatAdapter } from '../chat/guided-chat-adapter';
-import { rulesText } from '../dialogue/rules-content';
 import { loadSettings } from '../store/settings';
 import { buildCustomApi } from '../fill/api-call';
+import { getActivePackage } from '../dialogue/package-registry';
 
 export interface UiState {
   messages: ChatMessage[];
@@ -32,7 +34,7 @@ export function refreshMessages(adapter: ChatAdapter): void {
 }
 
 // ──────────────────────────────────────────────
-// 引导对话引擎（懒创建；对话 API 设置改动后 reset 重建）
+// 引擎管理
 // ──────────────────────────────────────────────
 
 let guidedEngine: ChatAdapter | null = null;
@@ -42,14 +44,17 @@ export function getGuidedEngine(): ChatAdapter {
   return guidedEngine;
 }
 
+/** 规则包 / 对话 API 改动后调用，重建引擎使新配置生效 */
 export function resetGuidedEngine(): void {
   guidedEngine = null;
 }
 
 function createEngine(): ChatAdapter {
+  const pkg = getActivePackage();
   const da = loadSettings().dialogueApi;
   return guidedChatAdapter({
-    rulesText,
+    rulesText: pkg.rulesText,
+    pkg,
     // 跟随酒馆当前 API（mode=tavern）→ 不传 custom_api；自定义 → 传独立配置
     customApi: da.mode === 'custom' ? buildCustomApi(da) : undefined,
     onSettled: (r) => { console.info('[开局对话] 已落地', r); },
@@ -57,7 +62,18 @@ function createEngine(): ChatAdapter {
   });
 }
 
-export function startGuidedDialogue(): void {
+/**
+ * 进入引导对话。规则包没配置（rulesText 为空）时阻止并提示。
+ * @returns 是否成功进入
+ */
+export function startGuidedDialogue(): boolean {
+  const pkg = getActivePackage();
+  if (!pkg.rulesText.trim()) {
+    toastr?.warning?.(`规则包「${pkg.name}」还没有配置规则，无法开始引导。请先导入规则包或在「开局」页切换。`);
+    return false;
+  }
+  resetGuidedEngine(); // 每次进入都按最新设置/包重建
   getGuidedEngine();
-  toastr?.info?.('已进入 AI 引导对话（独立会话，不含酒馆聊天记录）');
+  toastr?.info?.(`已进入引导对话（规则包：${pkg.name}；独立会话，不含酒馆聊天记录）`);
+  return true;
 }

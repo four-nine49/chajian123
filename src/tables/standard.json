@@ -23,7 +23,8 @@
       "enabled": true,
       "updateFrequency": 1,
       "contextRounds": 3
-    }
+    },
+    "purpose": "存主角与主要角色的身份、状态、属性、资金，开局必建。"
   },
   {
     "uid": "skills",
@@ -45,7 +46,8 @@
       "enabled": true,
       "updateFrequency": 1,
       "contextRounds": 3
-    }
+    },
+    "purpose": "存各角色掌握的技能与熟练阶段，开局必建。"
   },
   {
     "uid": "chronicle",
@@ -68,7 +70,8 @@
       "updateFrequency": 1,
       "sendLatestRows": 10,
       "contextRounds": 3
-    }
+    },
+    "purpose": "每轮交互的日志，靠自动填表逐轮插入——开局常驻空表也必须建。"
   },
   {
     "uid": "assets",
@@ -91,7 +94,8 @@
       "enabled": true,
       "updateFrequency": 2,
       "contextRounds": 2
-    }
+    },
+    "purpose": "记录房产/商铺/物品等资产的归属与状态，开局常驻。"
   },
   {
     "uid": "region",
@@ -118,7 +122,8 @@
       "enabled": false,
       "updateFrequency": 999,
       "contextRounds": 0
-    }
+    },
+    "purpose": "开局所在地区的设定，基本只读。"
   },
   {
     "uid": "network",
@@ -139,7 +144,8 @@
       "enabled": true,
       "updateFrequency": 2,
       "contextRounds": 2
-    }
+    },
+    "purpose": "推演系统的已连接对象（首行固定玩家），开局常驻。"
   },
   {
     "uid": "overview",
@@ -160,6 +166,7 @@
       "enabled": true,
       "updateFrequency": 1,
       "contextRounds": 2
-    }
+    },
+    "purpose": "推演系统的总览状态（单行表）。"
   }
 ]

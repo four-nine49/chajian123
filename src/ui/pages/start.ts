@@ -1,8 +1,9 @@
-// ui/pages/start.ts — 开局页：三路径（AI对话/选模板/手动建表）+ 对话进度
+// ui/pages/start.ts — 开局页：规则包切换/导入 + 三路径（AI对话/选模板/手动建表）+ 对话进度
 import { refreshCurrent, switchTo } from '../app';
-import { startGuidedDialogue } from '../state';
-import { loadStore, getAllSheets, clearStore, importTemplate, addSheet } from '../../store/table-store';
+import { startGuidedDialogue, resetGuidedEngine } from '../state';
+import { loadStore, clearStore, importTemplate, addSheet } from '../../store/table-store';
 import { loadDialogueState, resetDialogue, STEP_NAMES } from '../../dialogue/state-machine';
+import { listPackages, getActivePackage, setActivePackage, importPackage, deletePackage } from '../../dialogue/package-registry';
 import standardTemplateRaw from '../../tables/standard.json?raw';
 
 function getStandardTemplateDefs(): any[] {
@@ -19,7 +20,23 @@ export function renderStartPage(el: HTMLElement): void {
   el.innerHTML = `
     <div style="padding:16px">
       <div class="of-h1">开局</div>
-      <p class="of-muted" style="margin:0 0 16px">三种方式开始一局，数据最终都进同一套表。AI 对话不是必须的。</p>
+      <p class="of-muted" style="margin:0 0 16px">不同的角色卡用不同的「规则包」（对话规则 + 结算表格）。先选包，再开始；三种开局方式数据最终都进同一套表。</p>
+
+      <div class="of-card">
+        <div style="display:flex;align-items:center;margin-bottom:4px">
+          <div class="of-h2" style="margin:0">规则包</div>
+          <button class="of-btn of-btn-ghost of-btn-sm" id="of-pkg-import-toggle" style="margin-left:auto">导入规则包</button>
+        </div>
+        <div id="of-pkg-list"></div>
+        <div id="of-pkg-import" style="display:none;margin-top:8px;border-top:1px solid #313244;padding-top:8px">
+          <label class="of-label">从文件导入（.json）</label>
+          <input type="file" id="of-pkg-file" accept=".json,application/json" style="font-size:12px">
+          <label class="of-label" style="margin-top:10px">或粘贴规则包 JSON</label>
+          <textarea class="of-textarea" id="of-pkg-paste" rows="5" placeholder='{ "id": "my-card", "name": "我的卡", "rulesText": "给 AI 的规则全文…", "tables": [ { "uid": "t1", "name": "表名", "headers": ["列1"], "sourceData": { "note": "…" } } ], "requiredKeys": ["字段1"], "seedRows": { "t1": [["值1"]] } }'></textarea>
+          <button class="of-btn of-btn-sm" id="of-pkg-paste-go" style="margin-top:6px">导入</button>
+          <div class="of-hint">字段说明见扩展 README 的「规则包格式」；同 id 再次导入 = 覆盖。</div>
+        </div>
+      </div>
 
       <div class="of-card" style="display:flex;align-items:center;gap:12px">
         <span style="width:8px;height:8px;border-radius:50%;background:${hasData ? '#a6e3a1' : '#6c7086'}"></span>
@@ -28,14 +45,37 @@ export function renderStartPage(el: HTMLElement): void {
       </div>
 
       <div class="of-path-grid">
-        <button class="of-path-card" data-path="ai"><div class="of-path-icon">🤖</div><div class="of-path-title">AI 对话引导</div><div class="of-path-desc">和 AI 聊出开局，自动产出结算数据</div></button>
-        <button class="of-path-card" data-path="template"><div class="of-path-icon">📦</div><div class="of-path-title">选模板开局</div><div class="of-path-desc">从已有表格模板里选一套，手动填数据</div></button>
+        <button class="of-path-card" data-path="ai"><div class="of-path-icon">🤖</div><div class="of-path-title">AI 对话引导</div><div class="of-path-desc">按当前规则包聊出开局，自动结算落地</div></button>
+        <button class="of-path-card" data-path="template"><div class="of-path-icon">📦</div><div class="of-path-title">选模板开局</div><div class="of-path-desc">从样例模板里选一套，手动填数据</div></button>
         <button class="of-path-card" data-path="manual"><div class="of-path-icon">✏️</div><div class="of-path-title">手动建表</div><div class="of-path-desc">从零定义表结构和数据</div></button>
       </div>
 
       <div class="of-card" id="of-path-detail"></div>
     </div>
   `;
+
+  renderPkgList(el, dialogue);
+
+  // 导入区开合
+  el.querySelector('#of-pkg-import-toggle')!.addEventListener('click', () => {
+    const area = el.querySelector('#of-pkg-import') as HTMLElement;
+    area.style.display = area.style.display === 'none' ? '' : 'none';
+  });
+  // 文件导入
+  el.querySelector('#of-pkg-file')!.addEventListener('change', (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => doImportPackage(el, reader.result as string);
+    reader.readAsText(file, 'utf-8');
+    (e.target as HTMLInputElement).value = '';
+  });
+  // 粘贴导入
+  el.querySelector('#of-pkg-paste-go')!.addEventListener('click', () => {
+    const text = (el.querySelector('#of-pkg-paste') as HTMLTextAreaElement).value;
+    if (!text.trim()) { toastr?.warning?.('请粘贴规则包 JSON'); return; }
+    doImportPackage(el, text);
+  });
 
   // 路径卡片点击
   el.querySelectorAll('[data-path]').forEach(btn => {
@@ -49,12 +89,86 @@ export function renderStartPage(el: HTMLElement): void {
   });
 }
 
+// ──────────────────────────────────────────────
+// 规则包列表 / 切换 / 导入 / 删除
+// ──────────────────────────────────────────────
+
+function renderPkgList(el: HTMLElement, dialogue: any): void {
+  const listEl = el.querySelector('#of-pkg-list') as HTMLElement;
+  const active = getActivePackage();
+  listEl.innerHTML = listPackages().map(p => {
+    const isActive = p.id === active.id;
+    const configured = !!p.rulesText.trim();
+    return `<div data-pkg="${p.id}" style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer;${isActive ? 'background:#313244;outline:1px solid #89b4fa' : ''}">
+      <span>${isActive ? '🔵' : '⚪'}</span>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600">${p.name}
+          <span class="of-badge ${configured ? 'of-badge-ok' : 'of-badge-warn'}" style="margin-left:6px">${configured ? '已配置' : '未配置'}</span>
+          ${p.builtin ? '<span class="of-badge of-badge-idle" style="margin-left:4px">内置</span>' : ''}
+        </div>
+        <div class="of-hint">${p.description || '—'}</div>
+      </div>
+      ${!p.builtin ? `<button class="of-btn of-btn-danger of-btn-sm" data-pkgdel="${p.id}">删</button>` : ''}
+    </div>`;
+  }).join('');
+
+  // 切换
+  listEl.querySelectorAll('[data-pkg]').forEach(row => {
+    row.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('[data-pkgdel]')) return; // 删除按钮单独处理
+      const id = row.getAttribute('data-pkg')!;
+      const current = getActivePackage();
+      if (id === current.id) return;
+      setActivePackage(id);
+      resetGuidedEngine(); // 引擎按新包重建
+      const pkg = getActivePackage();
+      if (dialogue && dialogue.status === 'in_progress') {
+        toastr?.warning?.(`已切换到「${pkg.name}」。当前聊天的引导进度是上一个包的，建议点「重置引导进度」再开新局。`);
+      } else {
+        toastr?.success?.(`已切换规则包：${pkg.name}`);
+      }
+      refreshCurrent();
+    });
+  });
+  // 删除（仅导入包）
+  listEl.querySelectorAll('[data-pkgdel]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-pkgdel')!;
+      if (!confirm('删除这个导入的规则包？')) return;
+      const r = deletePackage(id);
+      if (!r.ok) { toastr?.error?.(r.error || '删除失败'); return; }
+      resetGuidedEngine();
+      toastr?.success?.('已删除');
+      refreshCurrent();
+    });
+  });
+}
+
+function doImportPackage(el: HTMLElement, text: string): void {
+  let raw: unknown;
+  try { raw = JSON.parse(text); } catch (e) {
+    toastr?.error?.('JSON 解析失败：' + (e as Error).message);
+    return;
+  }
+  const r = importPackage(raw);
+  if (!r.ok || !r.pkg) { toastr?.error?.('规则包导入失败：' + (r.error || '未知错误')); return; }
+  setActivePackage(r.pkg.id);
+  resetGuidedEngine();
+  toastr?.success?.(`已导入并切换规则包：${r.pkg.name}`);
+  refreshCurrent();
+}
+
+// ──────────────────────────────────────────────
+// 三条开局路径
+// ──────────────────────────────────────────────
+
 function showPath(root: HTMLElement, path: string, hasData: boolean, dialogue: any): void {
   const detail = root.querySelector('#of-path-detail') as HTMLElement;
   // 高亮选中
   root.querySelectorAll('[data-path]').forEach(b => b.classList.toggle('active', b.getAttribute('data-path') === path));
 
   if (path === 'ai') {
+    const activePkg = getActivePackage();
     const statusText = !dialogue ? '—'
       : dialogue.status === 'settled' ? '✅ 已结算落地'
       : dialogue.status === 'in_progress' ? `进行中 · 第 ${dialogue.currentStep} 步 ${STEP_NAMES[dialogue.currentStep] ?? ''}`
@@ -69,7 +183,7 @@ function showPath(root: HTMLElement, path: string, hasData: boolean, dialogue: a
       progressHtml = `<div style="margin-top:8px">${chips}</div>${sels.length ? `<div style="margin-top:6px;color:#a6e3a1;font-size:12px">已选：${sels.join('；')}</div>` : ''}${dialogue.ledger ? `<div style="margin-top:4px;color:#f9e2af;font-size:12px">${dialogue.ledger}</div>` : ''}`;
     }
     detail.innerHTML = `
-      <p style="margin:0 0 12px">AI 会按规则表引导你完成开局定制，结束后产出结算数据并自动写入表格。</p>
+      <p style="margin:0 0 12px">按当前规则包「<b>${activePkg.name}</b>」引导你完成开局，结束后按该包的表格自动结算落地。</p>
       <div style="margin-bottom:12px"><span class="of-badge ${badgeClass}">${statusText}</span></div>
       ${progressHtml}
       ${dialogue && dialogue.status === 'settled' ? '<p class="of-muted" style="margin-top:8px">结算已完成，可到"表格数据"页查看。</p>' : ''}
@@ -79,15 +193,15 @@ function showPath(root: HTMLElement, path: string, hasData: boolean, dialogue: a
       </div>
     `;
     detail.querySelector('#of-ai-go')!.addEventListener('click', () => {
-      startGuidedDialogue();
+      if (!startGuidedDialogue()) return; // 空规则包会在这里被拦截并提示
       switchTo('chat');
     });
     const ar = detail.querySelector('#of-ai-reset');
-    if (ar) ar.addEventListener('click', () => { if (confirm('重置对话引导进度？')) { resetDialogue(); refreshCurrent(); } });
+    if (ar) ar.addEventListener('click', () => { if (confirm('重置对话引导进度？（会清空这段引导会话的历史）')) { resetDialogue(); refreshCurrent(); } });
   } else if (path === 'template') {
     const defs = getStandardTemplateDefs();
     detail.innerHTML = `
-      <p class="of-muted" style="margin:0 0 10px">从已有表格模板里选一套导入：</p>
+      <p class="of-muted" style="margin:0 0 10px">从样例模板里选一套导入：</p>
       <div id="of-tpl-list">
         <div class="of-card" style="cursor:pointer" id="of-tpl-standard">
           <div style="font-weight:600">标准模板</div>
@@ -145,6 +259,8 @@ function showPath(root: HTMLElement, path: string, hasData: boolean, dialogue: a
       try {
         addSheet({
           uid, name, headers,
+          purpose: '',
+          scope: 'always',
           sourceData: {
             note: (detail.querySelector('#of-ns-note') as HTMLTextAreaElement).value,
             insertRule: (detail.querySelector('#of-ns-insert') as HTMLTextAreaElement).value,

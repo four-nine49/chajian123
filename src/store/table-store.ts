@@ -122,6 +122,7 @@ export function importTemplate(defs: TableDef[]): TableStore {
     const sheet: Sheet = {
       uid: def.uid,
       name: def.name,
+      purpose: def.purpose,
       headers: def.headers,
       rows: [],
       sourceData: def.sourceData,
@@ -197,12 +198,13 @@ export function deleteRow(sheetKey: string, rowId: number): void {
   saveStore(store);
 }
 
-/** 改表元信息（name/headers） */
-export function updateSheetMeta(sheetKey: string, meta: { name?: string; headers?: string[] }): void {
+/** 改表元信息（name/headers/purpose 作用注释） */
+export function updateSheetMeta(sheetKey: string, meta: { name?: string; headers?: string[]; purpose?: string }): void {
   const store = loadStore();
   const sheet = store.sheets[sheetKey] ?? getSheet(store, sheetKey);
   if (!sheet) throw new Error(`表不存在：${sheetKey}`);
   if (meta.name != null) sheet.name = meta.name;
+  if (meta.purpose != null) sheet.purpose = meta.purpose;
   if (meta.headers != null) {
     sheet.headers = meta.headers;
     // 行宽对齐新列数
@@ -236,7 +238,7 @@ export function addSheet(def: TableDef): string {
   if (store.sheets[key]) throw new Error(`表 uid 已存在：${def.uid}`);
   const merged = { ...DEFAULT_UPDATE_CONFIG, ...(def.updateConfig as any) };
   store.sheets[key] = {
-    uid: def.uid, name: def.name, headers: def.headers, rows: [],
+    uid: def.uid, name: def.name, purpose: def.purpose ?? '', headers: def.headers, rows: [],
     sourceData: SheetSourceData.parse(def.sourceData ?? {}),
     updateConfig: merged,
   };

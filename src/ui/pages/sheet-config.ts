@@ -40,6 +40,8 @@ export function renderSheetConfigPage(el: HTMLElement): void {
       body.innerHTML = `<div style="max-width:520px">
         <label class="of-label">表名</label><input class="of-input" id="of-m-name" value="${s.name}">
         <div class="of-hint">显示在左侧列表和发给 AI 的表数据里，用中文。</div>
+        <label class="of-label" style="margin-top:12px">作用（注释）</label><textarea class="of-textarea" id="of-m-purpose" rows="2">${s.purpose || ''}</textarea>
+        <div class="of-hint">这张表是干嘛的、什么时候需要——给自己和其它用户看的说明，不发给 AI。</div>
         <label class="of-label" style="margin-top:12px">列名（逗号分隔）</label><input class="of-input" id="of-m-headers" value="${s.headers.join(', ')}">
         <div class="of-hint">这张表有哪些列。改列数后已有行会自动对齐（多截少补空）。</div>
         <button class="of-btn" id="of-m-save" style="margin-top:12px">保存</button>
@@ -47,7 +49,8 @@ export function renderSheetConfigPage(el: HTMLElement): void {
       body.querySelector('#of-m-save')!.addEventListener('click', () => {
         const name = (body.querySelector('#of-m-name') as HTMLInputElement).value;
         const headers = (body.querySelector('#of-m-headers') as HTMLInputElement).value.split(',').map(x => x.trim()).filter(Boolean);
-        updateSheetMeta(activeKey, { name, headers });
+        const purpose = (body.querySelector('#of-m-purpose') as HTMLTextAreaElement).value;
+        updateSheetMeta(activeKey, { name, headers, purpose });
         toastr?.success?.('已保存'); refreshCurrent();
       });
     } else if (tab === 'source') {

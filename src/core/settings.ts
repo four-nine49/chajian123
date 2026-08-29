@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { getContext } from './context';
 import { FillApiConfig, DialogueApiConfig, GlobalDefaults, PromptTemplate } from '../store/types';
 import { DEFAULT_PROMPT_TEMPLATE } from '../store/prompt-defaults';
+import { DEFAULT_ACTIVE_PACKAGE_ID } from '../dialogue/rule-package';
 
 export const EXTENSION_NAME = 'opening-framework';
 
@@ -32,6 +33,10 @@ export const OfSettingsSchema = z.object({
   dialogueApi: DialogueApiConfig.catch(DialogueApiConfig.parse({})),
   globalDefaults: GlobalDefaults.catch(GlobalDefaults.parse({})),
   promptTemplate: PromptTemplate.catch(DEFAULT_PROMPT_TEMPLATE),
+  // ── 规则包 ──
+  activeRulePackageId: z.string().catch(DEFAULT_ACTIVE_PACKAGE_ID).default(DEFAULT_ACTIVE_PACKAGE_ID),
+  // 用户导入的规则包（原始对象数组；读取时逐个 safeParse，坏包跳过不污染其它包）
+  rulePackages: z.array(z.unknown()).catch([]),
 });
 
 export type OfSettings = z.infer<typeof OfSettingsSchema>;
