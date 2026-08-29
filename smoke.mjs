@@ -45,6 +45,8 @@ globalThis.document = {
   head: makeEl('head'),
   createElement: () => makeEl(),
   getElementById: (id) => byId.get(id) ?? null,
+  querySelector: () => null,
+  querySelectorAll: () => [],
   addEventListener() {},
 };
 globalThis.toastr = { error() {}, info() {}, success() {}, warning() {} };

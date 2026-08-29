@@ -14,6 +14,7 @@ import { initAutoSyncIfEnabled } from './sync/message-sync';
 import { initStatusPlaceholderIfEnabled } from './sync/status-placeholder';
 import { loadSettings as loadBusinessSettings } from './store/settings';
 import { mountApp, refreshCurrent } from './ui/app';
+import { createRecoveryButton, destroyRecoveryButton } from './ui/recovery-button';
 
 const INSTANCE_KEY = '__OPENING_FRAMEWORK_INSTANCE__';
 
@@ -54,6 +55,9 @@ async function doInitialize(): Promise<void> {
   initAutoSyncIfEnabled();
   initStatusPlaceholderIfEnabled();
 
+  // 6. 酒馆输入栏恢复按钮（悬浮窗/面板被关掉时的常驻入口；锚点未就绪会自动重试）
+  createRecoveryButton();
+
   const inst = (window as any)[INSTANCE_KEY];
   if (inst) inst.status = 'ready';
   console.info(`[开局框架] v${VERSION} 初始化完成（点 🎬 悬浮按钮或 /opening 打开窗口）`);
@@ -81,9 +85,10 @@ function destroy(): void {
   stopAutoFill();
   eventManager.dispose();
 
-  // 3. 移除 DOM（根容器含窗口 + 悬浮按钮）
+  // 3. 移除 DOM（根容器含窗口 + 悬浮按钮）+ 酒馆输入栏恢复按钮
   destroyWindow();
   destroyToggle();
+  destroyRecoveryButton();
 
   // 4. 释放 singleton
   delete (window as any)[INSTANCE_KEY];
