@@ -2,6 +2,7 @@
 import { uiState, refreshMessages, getGuidedEngine } from '../state';
 import { getPresetState } from '../../preset/preset-store';
 import { injectOpeningToFloor0 } from '../../preset/preset-apply';
+import { syncToLastFloor } from '../../sync/message-sync';
 
 export function renderChatPage(el: HTMLElement): void {
   const adapter = getGuidedEngine();
@@ -83,6 +84,8 @@ export function renderChatPage(el: HTMLElement): void {
     try {
       await injectOpeningToFloor0(st.opening);
       toastr?.success?.('开场白已注入第 0 楼');
+      // 选完开局：立即同步一次楼层变量（无条件，状态栏马上有数据）
+      void syncToLastFloor();
     } catch (e) {
       toastr?.error?.('注入失败：' + (e as Error).message);
     }

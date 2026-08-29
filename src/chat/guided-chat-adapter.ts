@@ -16,6 +16,7 @@ import {
 import type { DialogueMessage, DialogueState } from '../dialogue/state-machine';
 import { extractSettlementBlock, parseAndValidate } from '../dialogue/settlement-parser';
 import { applySettlement } from '../dialogue/apply-settlement';
+import { syncToLastFloor } from '../sync/message-sync';
 import type { ResolvedPackage } from '../dialogue/rule-package';
 
 export interface GuidedAdapterOptions {
@@ -98,6 +99,8 @@ export function guidedChatAdapter(opts: GuidedAdapterOptions): ChatAdapter {
           markSettled(result.settlement.raw);
           opts.onSettled?.({ packageName: applied.packageName, rows: applied.rowsSeeded });
           toastr?.success?.(`开局结算已落地：${applied.packageName}（${applied.sheetsImported} 张表，${applied.rowsSeeded} 行数据）`);
+          // AI 自定义开局完成：立即同步一次楼层变量（无条件，状态栏马上有数据）
+          void syncToLastFloor();
         } else {
           opts.onSettleError?.(applied.error || '落地失败');
           toastr?.error?.('结算解析成功但落地失败：' + (applied.error || '未知错误'));

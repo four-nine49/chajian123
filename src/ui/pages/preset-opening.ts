@@ -10,6 +10,7 @@ import { refreshCurrent } from '../app';
 import { getPresetState, savePresetState, type PresetState } from '../../preset/preset-store';
 import { PRESET_LINE_NAMES, PRESET_LINES } from '../../preset/preset-data';
 import { applyPresetTables, applyPresetWorldbook, injectOpeningToFloor0 } from '../../preset/preset-apply';
+import { syncToLastFloor } from '../../sync/message-sync';
 
 let step = 0;
 let state: PresetState | null = null;
@@ -152,6 +153,8 @@ function renderStep2(body: HTMLElement): void {
       savePresetState(state);
       stateEl.textContent = `写入成功：${r.tables} 张表 / ${r.rows} 行初始数据（存本扩展，可到「表格数据」页查看）`;
       toastr?.success?.(`开局数据已写入：${r.tables} 张表 / ${r.rows} 行`);
+      // 选完开局：立即同步一次楼层变量（无条件，状态栏马上有数据）
+      void syncToLastFloor();
       step = 2;
       rerenderRoot(body);
     } catch (e) {
@@ -238,6 +241,8 @@ function renderStep4(body: HTMLElement): void {
       await injectOpeningToFloor0(state!.opening);
       stateEl.textContent = '已写入第 0 楼！进度已清除，可以开始游戏了。';
       toastr?.success?.('开场白已注入第 0 楼，游戏开始！');
+      // 开局完成（第 0 楼已存在）：再同步一次，确保第 0 楼变量带最新表格快照
+      void syncToLastFloor();
       state = null;
       savePresetState(null);
       step = 0;
