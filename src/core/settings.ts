@@ -8,7 +8,7 @@
 import { z } from 'zod';
 
 import { getContext } from './context';
-import { FillApiConfig, GlobalDefaults, PromptTemplate } from '../store/types';
+import { FillApiConfig, DialogueApiConfig, GlobalDefaults, PromptTemplate } from '../store/types';
 import { DEFAULT_PROMPT_TEMPLATE } from '../store/prompt-defaults';
 
 export const EXTENSION_NAME = 'opening-framework';
@@ -29,6 +29,7 @@ export const OfSettingsSchema = z.object({
   maxRetries: z.number().int().min(0).max(5).default(1),
   // ── 业务：嵌套对象（缺失或损坏时整体回落默认值）──
   fillApi: FillApiConfig.catch(FillApiConfig.parse({})),
+  dialogueApi: DialogueApiConfig.catch(DialogueApiConfig.parse({})),
   globalDefaults: GlobalDefaults.catch(GlobalDefaults.parse({})),
   promptTemplate: PromptTemplate.catch(DEFAULT_PROMPT_TEMPLATE),
 });

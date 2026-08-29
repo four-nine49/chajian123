@@ -4,7 +4,7 @@
 //   custom_api 字段见 @types/function/generate.d.ts：proxy_preset / apiurl / key / model / source / 生成参数
 import { generateRaw, stopGenerationById } from '../bridge/tavern';
 
-import { FrameworkSettings, FILL_OPS_JSON_SCHEMA } from '../store/types';
+import { FrameworkSettings, FillApiConfig, FILL_OPS_JSON_SCHEMA } from '../store/types';
 
 export interface ApiCallInput {
   orderedPrompts: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>;
@@ -19,11 +19,8 @@ export interface ApiCallOutput {
   error?: string;
 }
 
-/** 发起一次填表生成请求（静默、非流式、强制 JSON） */
-export async function callFillApi(input: ApiCallInput): Promise<ApiCallOutput> {
-  const { settings, orderedPrompts, generationId } = input;
-  const api = settings.fillApi;
-
+/** 把 API 配置转成 generateRaw 的 custom_api 载荷（填表 / 引导对话共用） */
+export function buildCustomApi(api: FillApiConfig): Record<string, any> {
   const customApi: Record<string, any> = {};
   if (api.proxyPreset) customApi.proxy_preset = api.proxyPreset;
   else {
@@ -35,6 +32,14 @@ export async function callFillApi(input: ApiCallInput): Promise<ApiCallOutput> {
   customApi.temperature = api.temperature;
   customApi.max_tokens = api.maxTokens;
   if (api.topP !== 'unset') customApi.top_p = api.topP;
+  return customApi;
+}
+
+/** 发起一次填表生成请求（静默、非流式、强制 JSON） */
+export async function callFillApi(input: ApiCallInput): Promise<ApiCallOutput> {
+  const { settings, orderedPrompts, generationId } = input;
+  // tavern 模式：不发 custom_api，完全用酒馆当前连接；custom 模式：发独立配置
+  const customApi = settings.fillApi.mode === 'custom' ? buildCustomApi(settings.fillApi) : undefined;
 
   try {
     const result = await generateRaw({
@@ -42,7 +47,7 @@ export async function callFillApi(input: ApiCallInput): Promise<ApiCallOutput> {
       should_stream: false,
       should_silence: true,            // 不打扰酒馆停止按钮
       ...(generationId ? { generation_id: generationId } : {}),
-      custom_api: customApi,
+      ...(customApi ? { custom_api: customApi } : {}),
       json_schema: FILL_OPS_JSON_SCHEMA,
     });
 

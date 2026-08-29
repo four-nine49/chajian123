@@ -1,6 +1,6 @@
 // ui/pages/start.ts — 开局页：三路径（AI对话/选模板/手动建表）+ 对话进度
 import { refreshCurrent, switchTo } from '../app';
-import { refreshMessages, startGuidedDialogue } from '../state';
+import { startGuidedDialogue } from '../state';
 import { loadStore, getAllSheets, clearStore, importTemplate, addSheet } from '../../store/table-store';
 import { loadDialogueState, resetDialogue, STEP_NAMES } from '../../dialogue/state-machine';
 import standardTemplateRaw from '../../tables/standard.json?raw';
@@ -80,7 +80,6 @@ function showPath(root: HTMLElement, path: string, hasData: boolean, dialogue: a
     `;
     detail.querySelector('#of-ai-go')!.addEventListener('click', () => {
       startGuidedDialogue();
-      refreshMessages();
       switchTo('chat');
     });
     const ar = detail.querySelector('#of-ai-reset');

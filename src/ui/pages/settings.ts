@@ -1,11 +1,14 @@
 // ui/pages/settings.ts — 设置页：界面（悬浮按钮）+ 填表API + 全局默认 + 调度（全字段带中文解释）
 import { loadSettings, saveSetting, saveSettingsPatch } from '../../core/settings';
+import { updateDialogueApi } from '../../store/settings';
 import { setToggleVisible } from '../../window/toggle';
+import { resetGuidedEngine } from '../state';
 import { startAutoFill, stopAutoFill } from '../../schedule/trigger';
 
 export function renderSettingsPage(el: HTMLElement): void {
   const s = loadSettings();
   const api_ = s.fillApi;
+  const da = s.dialogueApi;
   const g = s.globalDefaults;
   el.innerHTML = `<div style="padding:16px;max-width:680px">
     <div class="of-h2" style="color:#89b4fa">界面</div>
@@ -14,9 +17,13 @@ export function renderSettingsPage(el: HTMLElement): void {
     </label>
     <div class="of-hint">关掉后仍可用 /opening 命令或在酒馆扩展设置里恢复。</div>
 
-    <div class="of-h2" style="color:#89b4fa;margin-top:20px">填表 API（独立于正文模型）</div>
-    <div class="of-hint">填表用的是这里单独配置的 AI，不占用你正文的模型和预设。</div>
-    <div style="margin-top:8px">
+    <div class="of-h2" style="color:#89b4fa;margin-top:20px">填表 API</div>
+    <div class="of-hint">填表用的 AI。可以「跟随酒馆当前 API」什么都不配，也可以「自定义」单独配一个（推荐：不占用正文模型，选便宜快速的即可）。</div>
+    <select class="of-select" id="of-a-mode" style="margin-top:8px;max-width:280px">
+      <option value="custom" ${api_.mode === 'custom' ? 'selected' : ''}>自定义 API（独立配置）</option>
+      <option value="tavern" ${api_.mode === 'tavern' ? 'selected' : ''}>跟随酒馆当前 API</option>
+    </select>
+    <div id="of-a-custom" style="display:${api_.mode === 'tavern' ? 'none' : ''};margin-top:8px">
       <label class="of-label">代理预设（优先用）</label><input class="of-input" id="of-a-proxy" value="${api_.proxyPreset || ''}" placeholder="酒馆「代理」功能里保存的预设名">
       <div class="of-hint">酒馆顶栏插头图标里配好的代理预设名。填了它，下面的 URL / Key 都不用再填。</div>
       <label class="of-label" style="margin-top:12px">API URL（不用代理时直连地址）</label><input class="of-input" id="of-a-url" value="${api_.apiUrl || ''}" placeholder="如 https://api.deepseek.com/v1">
@@ -38,8 +45,37 @@ export function renderSettingsPage(el: HTMLElement): void {
           <div class="of-hint">OpenAI 兼容接口就保持默认，不用改</div>
         </div>
       </div>
-      <button class="of-btn" id="of-a-save" style="margin-top:12px">保存</button>
     </div>
+    <button class="of-btn" id="of-a-save" style="margin-top:12px">保存</button>
+    <div class="of-hint">切到「跟随酒馆」时已填的自定义配置会保留，切回来还在。</div>
+
+    <div class="of-h2" style="color:#89b4fa;margin-top:20px">引导对话 API（开局引导的 AI）</div>
+    <div class="of-hint">「AI 对话」页里陪你做开局引导的 AI，和填表 API 相互独立。默认直接用酒馆当前连接的 API；想用别的模型就切「自定义」。</div>
+    <select class="of-select" id="of-d-mode" style="margin-top:8px;max-width:280px">
+      <option value="tavern" ${da.mode === 'tavern' ? 'selected' : ''}>跟随酒馆当前 API</option>
+      <option value="custom" ${da.mode === 'custom' ? 'selected' : ''}>自定义 API（独立配置）</option>
+    </select>
+    <div id="of-d-custom" style="display:${da.mode === 'custom' ? '' : 'none'};margin-top:8px">
+      <label class="of-label">代理预设（优先用）</label><input class="of-input" id="of-d-proxy" value="${da.proxyPreset || ''}" placeholder="酒馆「代理」功能里保存的预设名">
+      <label class="of-label" style="margin-top:12px">API URL（不用代理时直连地址）</label><input class="of-input" id="of-d-url" value="${da.apiUrl || ''}" placeholder="如 https://api.deepseek.com/v1">
+      <label class="of-label" style="margin-top:12px">API Key</label><input class="of-input" type="password" id="of-d-key" value="${da.apiKey || ''}">
+      <label class="of-label" style="margin-top:12px">模型</label><input class="of-input" id="of-d-model" value="${da.model || ''}" placeholder="引导对话用的模型名">
+      <div class="of-grid3" style="margin-top:12px">
+        <div>
+          <label class="of-label">温度</label><input class="of-input" type="number" step="0.1" id="of-d-temp" value="${da.temperature}">
+          <div class="of-hint">引导对话建议 0.7～1，太低说话发死</div>
+        </div>
+        <div>
+          <label class="of-label">最大回复长度</label><input class="of-input" type="number" id="of-d-max" value="${da.maxTokens}">
+          <div class="of-hint">引导回复可能较长，建议 2048 以上</div>
+        </div>
+        <div>
+          <label class="of-label">接口类型</label><input class="of-input" id="of-d-src" value="${da.source || ''}" placeholder="保持 openai">
+        </div>
+      </div>
+    </div>
+    <button class="of-btn" id="of-d-save" style="margin-top:12px">保存对话 API</button>
+    <div class="of-hint">保存后立即生效（已有引导对话历史不受影响）。</div>
 
     <div class="of-h2" style="color:#89b4fa;margin-top:20px">全局默认</div>
     <div class="of-hint">单张表没有单独设置时，用这里的值兜底（单表在「表结构/配置」页设置）。</div>
@@ -58,7 +94,7 @@ export function renderSettingsPage(el: HTMLElement): void {
       </div>
     </div>
     <label class="of-label" style="margin-top:12px">正文提取标签（全局默认）</label><textarea class="of-textarea" id="of-g-ex" rows="2">${g.extractTags || ''}</textarea>
-    <div class="of-hint">只把「开始|结束」之间的正文发给 AI，一对写一行。留空 = 不过滤，全部正文都发。</div>
+    <div class="of-hint">只把「开始|结束」之间的正文发给 AI，一对写一行。留空 = 不过滤，全部正文都发。例：输出被 <code>&lt;content&gt;…&lt;/content&gt;</code> 包着，就填 <code>&lt;content&gt;|&lt;/content&gt;</code>。</div>
     <label class="of-label" style="margin-top:12px">正文排除标签（全局默认）</label><textarea class="of-textarea" id="of-g-exc" rows="2">${g.excludeTags || ''}</textarea>
     <div class="of-hint">把「开始|结束」之间的内容从正文里删掉再发（如思考过程、代码块）。</div>
     <button class="of-btn" id="of-g-save" style="margin-top:12px">保存</button>
@@ -79,20 +115,55 @@ export function renderSettingsPage(el: HTMLElement): void {
   });
 
   // ── 填表 API ──
+  const aModeSel = el.querySelector('#of-a-mode') as HTMLSelectElement;
+  aModeSel.addEventListener('change', () => {
+    (el.querySelector('#of-a-custom') as HTMLElement).style.display = aModeSel.value === 'custom' ? '' : 'none';
+  });
   el.querySelector('#of-a-save')!.addEventListener('click', () => {
-    saveSettingsPatch({
-      fillApi: {
-        ...api_,
-        proxyPreset: (el.querySelector('#of-a-proxy') as HTMLInputElement).value,
-        apiUrl: (el.querySelector('#of-a-url') as HTMLInputElement).value,
-        apiKey: (el.querySelector('#of-a-key') as HTMLInputElement).value,
-        model: (el.querySelector('#of-a-model') as HTMLInputElement).value,
-        temperature: parseFloat((el.querySelector('#of-a-temp') as HTMLInputElement).value) || 0.6,
-        maxTokens: parseInt((el.querySelector('#of-a-max') as HTMLInputElement).value, 10) || 2048,
-        source: (el.querySelector('#of-a-src') as HTMLInputElement).value || 'openai',
-      },
-    });
-    toastr?.success?.('已保存发送 API 配置');
+    const mode = aModeSel.value === 'tavern' ? 'tavern' : 'custom';
+    if (mode === 'custom') {
+      saveSettingsPatch({
+        fillApi: {
+          ...api_,
+          mode,
+          proxyPreset: (el.querySelector('#of-a-proxy') as HTMLInputElement).value,
+          apiUrl: (el.querySelector('#of-a-url') as HTMLInputElement).value,
+          apiKey: (el.querySelector('#of-a-key') as HTMLInputElement).value,
+          model: (el.querySelector('#of-a-model') as HTMLInputElement).value,
+          temperature: parseFloat((el.querySelector('#of-a-temp') as HTMLInputElement).value) || 0.6,
+          maxTokens: parseInt((el.querySelector('#of-a-max') as HTMLInputElement).value, 10) || 2048,
+          source: (el.querySelector('#of-a-src') as HTMLInputElement).value || 'openai',
+        },
+      });
+    } else {
+      saveSettingsPatch({ fillApi: { ...api_, mode } });
+    }
+    toastr?.success?.(mode === 'tavern' ? '填表已切换为跟随酒馆当前 API' : '已保存发送 API 配置（自定义）');
+  });
+
+  // ── 引导对话 API（保存后重建引擎立即生效；会话历史不受影响）──
+  const dModeSel = el.querySelector('#of-d-mode') as HTMLSelectElement;
+  dModeSel.addEventListener('change', () => {
+    (el.querySelector('#of-d-custom') as HTMLElement).style.display = dModeSel.value === 'custom' ? '' : 'none';
+  });
+  el.querySelector('#of-d-save')!.addEventListener('click', () => {
+    const mode = dModeSel.value === 'custom' ? 'custom' : 'tavern';
+    if (mode === 'custom') {
+      updateDialogueApi({
+        mode,
+        proxyPreset: (el.querySelector('#of-d-proxy') as HTMLInputElement).value,
+        apiUrl: (el.querySelector('#of-d-url') as HTMLInputElement).value,
+        apiKey: (el.querySelector('#of-d-key') as HTMLInputElement).value,
+        model: (el.querySelector('#of-d-model') as HTMLInputElement).value,
+        temperature: parseFloat((el.querySelector('#of-d-temp') as HTMLInputElement).value) || 0.7,
+        maxTokens: parseInt((el.querySelector('#of-d-max') as HTMLInputElement).value, 10) || 2048,
+        source: (el.querySelector('#of-d-src') as HTMLInputElement).value || 'openai',
+      });
+    } else {
+      updateDialogueApi({ mode });
+    }
+    resetGuidedEngine();
+    toastr?.success?.(mode === 'custom' ? '已保存引导对话 API（自定义）' : '引导对话已切换为跟随酒馆当前 API');
   });
 
   // ── 全局默认 ──

@@ -16,6 +16,11 @@ export const STEP_NAMES = [
 
 export type Step = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
+export interface DialogueMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
 export interface DialogueState {
   currentStep: Step;          // 当前步（0~7）
   selections: string[];       // 每步已选项摘要（长度 8，未到步为空）
@@ -23,6 +28,7 @@ export interface DialogueState {
   status: 'idle' | 'in_progress' | 'settled';
   settledText?: string;       // 已产生的结算块原文
   settledAt?: number;
+  history: DialogueMessage[]; // 引导对话自己的历史（与酒馆楼层无关，随聊天持久化）
 }
 
 const DEFAULT_STATE: DialogueState = {
@@ -30,17 +36,32 @@ const DEFAULT_STATE: DialogueState = {
   selections: [],
   ledger: '',
   status: 'idle',
+  history: [],
 };
+
+/** 校验一条历史消息（宽松：非对象/缺字段的丢弃） */
+function sanitizeHistory(raw: unknown): DialogueMessage[] {
+  if (!Array.isArray(raw)) return [];
+  const out: DialogueMessage[] = [];
+  for (const m of raw) {
+    if (m && typeof m === 'object'
+      && typeof (m as any).content === 'string'
+      && ((m as any).role === 'user' || (m as any).role === 'assistant')) {
+      out.push({ role: (m as any).role, content: (m as any).content });
+    }
+  }
+  return out.slice(-200); // 防止聊天变量无限膨胀
+}
 
 export function loadDialogueState(): DialogueState {
   try {
     const all = getVariables({ type: 'chat' });
     const raw = all?.[NAMESPACE];
-    if (!raw) return { ...DEFAULT_STATE };
+    if (!raw) return structuredClone(DEFAULT_STATE);
     // 轻量校验（不引入 zod，避免重）
     const s = typeof raw === 'object' && raw !== null ? raw as DialogueState : null;
     if (!s || typeof s.currentStep !== 'number' || !['idle', 'in_progress', 'settled'].includes(s.status)) {
-      return { ...DEFAULT_STATE };
+      return structuredClone(DEFAULT_STATE);
     }
     return {
       currentStep: s.currentStep as Step,
@@ -49,10 +70,11 @@ export function loadDialogueState(): DialogueState {
       status: s.status,
       settledText: s.settledText,
       settledAt: s.settledAt,
+      history: sanitizeHistory((s as any).history),
     };
   } catch (e) {
     console.warn('[开局对话] 读取对话状态失败', e);
-    return { ...DEFAULT_STATE };
+    return structuredClone(DEFAULT_STATE);
   }
 }
 

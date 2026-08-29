@@ -5,7 +5,7 @@
 import { loadSettings as loadOfSettings, saveSettingsPatch } from '../core/settings';
 
 import type {
-  FrameworkSettings, FillApiConfig, GlobalDefaults, PromptTemplate, PromptSegment,
+  FrameworkSettings, FillApiConfig, DialogueApiConfig, GlobalDefaults, PromptTemplate, PromptSegment,
 } from './types';
 import { DEFAULT_PROMPT_SEGMENTS, DEFAULT_INSTRUCTIONS, DEFAULT_PROMPT_TEMPLATE } from './prompt-defaults';
 
@@ -18,6 +18,7 @@ export function loadSettings(): FrameworkSettings {
   const s = loadOfSettings();
   return {
     fillApi: s.fillApi,
+    dialogueApi: s.dialogueApi,
     globalDefaults: s.globalDefaults,
     promptTemplate: s.promptTemplate,
     autoFillEnabled: s.autoFillEnabled,
@@ -29,6 +30,7 @@ export function loadSettings(): FrameworkSettings {
 export function saveSettings(s: FrameworkSettings): void {
   saveSettingsPatch({
     fillApi: s.fillApi,
+    dialogueApi: s.dialogueApi,
     globalDefaults: s.globalDefaults,
     promptTemplate: s.promptTemplate,
     autoFillEnabled: s.autoFillEnabled,
@@ -43,6 +45,13 @@ export function saveSettings(s: FrameworkSettings): void {
 export function updateFillApi(patch: Partial<FrameworkSettings['fillApi']>): FrameworkSettings {
   const s = loadSettings();
   s.fillApi = { ...s.fillApi, ...patch };
+  saveSettings(s);
+  return s;
+}
+
+export function updateDialogueApi(patch: Partial<FrameworkSettings['dialogueApi']>): FrameworkSettings {
+  const s = loadSettings();
+  s.dialogueApi = { ...s.dialogueApi, ...patch };
   saveSettings(s);
   return s;
 }

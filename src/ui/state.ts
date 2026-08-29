@@ -1,32 +1,30 @@
-// ui/state.ts — 面板状态（纯模块级对象，替代 pinia store）+ 对话适配器会话管理
-import { getChatMessages } from '../bridge/tavern';
+// ui/state.ts — 面板状态（纯模块级对象）+ 引导对话引擎管理
+//
+// 引导对话是独立会话（历史存聊天变量，不读写酒馆楼层）：
+// 对话页只显示这个会话的内容，与酒馆聊天记录互不相干。
 import type { ChatMessage } from '../bridge/tavern';
 import type { ChatAdapter } from '../chat/chat-adapter';
-import { nativeChatAdapter } from '../chat/chat-adapter';
 import { guidedChatAdapter } from '../chat/guided-chat-adapter';
 import { rulesText } from '../dialogue/rules-content';
+import { loadSettings } from '../store/settings';
+import { buildCustomApi } from '../fill/api-call';
 
 export interface UiState {
   messages: ChatMessage[];
   isGenerating: boolean;
   activeSheetKey: string;
-  chatAdapter: ChatAdapter;
 }
 
 export const uiState: UiState = {
   messages: [],
   isGenerating: false,
   activeSheetKey: '',
-  chatAdapter: nativeChatAdapter,
 };
 
-export function setChatAdapter(a: ChatAdapter): void {
-  uiState.chatAdapter = a;
-}
-
-export function refreshMessages(): void {
+/** 从适配器读会话历史到面板状态 */
+export function refreshMessages(adapter: ChatAdapter): void {
   try {
-    uiState.messages = getChatMessages('0-{{lastMessageId}}');
+    uiState.messages = adapter.read();
   } catch (e) {
     console.warn('[开局框架面板] 读取消息失败', e);
     uiState.messages = [];
@@ -34,26 +32,32 @@ export function refreshMessages(): void {
 }
 
 // ──────────────────────────────────────────────
-// AI 引导对话会话（懒创建，规则表随 bundle 打包）
+// 引导对话引擎（懒创建；对话 API 设置改动后 reset 重建）
 // ──────────────────────────────────────────────
 
 let guidedEngine: ChatAdapter | null = null;
 
-/** 切到 AI 引导对话引擎（generateRaw 驱动，规则表 100% 注入） */
-export function startGuidedDialogue(): void {
-  if (!guidedEngine) {
-    guidedEngine = guidedChatAdapter({
-      rulesText,
-      onSettled: (r) => { console.info('[开局对话] 已落地', r); },
-      onSettleError: (e) => { console.warn('[开局对话] 结算失败', e); },
-    });
-  }
-  setChatAdapter(guidedEngine);
-  toastr?.info?.('已切换到 AI 引导对话');
+export function getGuidedEngine(): ChatAdapter {
+  if (!guidedEngine) guidedEngine = createEngine();
+  return guidedEngine;
 }
 
-/** 恢复酒馆原生对话 */
-export function stopGuidedDialogue(): void {
-  setChatAdapter(nativeChatAdapter);
-  toastr?.info?.('已恢复酒馆原生对话');
+export function resetGuidedEngine(): void {
+  guidedEngine = null;
+}
+
+function createEngine(): ChatAdapter {
+  const da = loadSettings().dialogueApi;
+  return guidedChatAdapter({
+    rulesText,
+    // 跟随酒馆当前 API（mode=tavern）→ 不传 custom_api；自定义 → 传独立配置
+    customApi: da.mode === 'custom' ? buildCustomApi(da) : undefined,
+    onSettled: (r) => { console.info('[开局对话] 已落地', r); },
+    onSettleError: (e) => { console.warn('[开局对话] 结算失败', e); },
+  });
+}
+
+export function startGuidedDialogue(): void {
+  getGuidedEngine();
+  toastr?.info?.('已进入 AI 引导对话（独立会话，不含酒馆聊天记录）');
 }

@@ -1,32 +1,29 @@
 // chat/guided-chat-adapter.ts — 对话引擎版 ChatAdapter（开局引导）
 //
-// 用 generateRaw + ordered_prompts 完全自控对话上下文（保证规则表 100% 注入）。
-// 这是"AI 对话引导"路径的引擎；不强制使用——用户走"选模板/手动建表"也能开局。
-//
-// 引擎行为：
-//   - sendMessage：玩家输入落楼层 → 组上下文（规则 + 进度 + 历史 + 输入）→ generateRaw 生成 → 落 AI 楼层
-//   - 生成后分析：从回复提 [台账] 行、识别"下一步：第 N 步"推进状态机、记录已选项
-//   - 检测结算块：有【结算开始】→ 解析校验 → 自动落地（选表+写初始行）→ 状态置 settled
-//
-// 接入：setChatAdapter(guidedChatAdapter({ rulesText }))
-//   rulesText = 规则包 rules.md 内容（开局框架对话引擎接入时传入）
-import { getChatMessages, createChatMessages, deleteChatMessages, generateRaw, eventOn, tavern_events } from '../bridge/tavern';
+// 引导对话是**独立会话**：历史存聊天变量 __of_dialogue__.history，
+// 不读写酒馆楼层、不掺酒馆本身的聊天记录（面板对话页只显示这个会话）。
+// 上下文用 generateRaw + ordered_prompts 完全自控（规则表 100% 注入）：
+//   规则文本 + 进度注入 + 本会话最近 N 条历史，除此之外什么都不发。
+// 生成后分析：提 [台账] 行、推进七步状态机、检测结算块 → 自动落地。
+import { generateRaw } from '../bridge/tavern';
 import type { ChatMessage } from '../bridge/tavern';
 
 import type { ChatAdapter } from './chat-adapter';
 import {
-  loadDialogueState, buildProgressHint, advanceTo, recordLedger, markSettled,
+  loadDialogueState, saveDialogueState, buildProgressHint, advanceTo, recordLedger, markSettled,
   STEP_NAMES,
 } from '../dialogue/state-machine';
-import { extractSettlementBlock, parseAndValidate, parseSettlementBlock } from '../dialogue/settlement-parser';
+import type { DialogueMessage, DialogueState } from '../dialogue/state-machine';
+import { extractSettlementBlock, parseAndValidate } from '../dialogue/settlement-parser';
 import { applySettlement } from '../dialogue/apply-settlement';
 
 export interface GuidedAdapterOptions {
   rulesText: string;
-  /** 生成用 custom_api（独立 API；不传用当前酒馆源） */
+  /** 自定义 API 载荷（generateRaw 的 custom_api）；不传 = 跟随酒馆当前 API */
   customApi?: Record<string, any>;
-  maxChatHistory?: number;
-  /** 结算落地成功后的回调（面板可显示结果） */
+  /** 发给 AI 的最大历史条数（1 条 = 一条消息，约 2 条一轮） */
+  maxHistoryEntries?: number;
+  /** 结算落地成功回调 */
   onSettled?: (result: { template: string; rows: number }) => void;
   /** 结算失败回调 */
   onSettleError?: (error: string) => void;
@@ -38,38 +35,47 @@ const LEDGER_RE = /\[台账\][\s\S]*?(?=$|\n|【)/;
 const NEXT_STEP_RE = /下一步\s*[:：]\s*第\s*(\d+)\s*步/i;
 
 export function guidedChatAdapter(opts: GuidedAdapterOptions): ChatAdapter {
-  const maxHistory = opts.maxChatHistory ?? 20;
+  const maxEntries = opts.maxHistoryEntries ?? 20;
+  const subscribers = new Set<() => void>();
 
-  function analyzeReply(text: string): void {
-    let state = loadDialogueState();
+  function notify(): void {
+    subscribers.forEach(cb => { try { cb(); } catch { /* 忽略 */ } });
+  }
+
+  function toChatMessages(history: DialogueMessage[]): ChatMessage[] {
+    return history.map((m, i) => ({
+      message_id: i,
+      name: m.role === 'user' ? '玩家' : 'AI',
+      role: m.role,
+      is_user: m.role === 'user',
+      message: m.content,
+    }));
+  }
+
+  function analyzeReply(text: string, state: DialogueState): void {
     if (state.status === 'settled') return;
 
     // 1. 台账行
     const ledgerMatch = text.match(LEDGER_RE);
-    if (ledgerMatch) state = recordLedger(ledgerMatch[0].trim(), state);
+    if (ledgerMatch) recordLedger(ledgerMatch[0].trim());
 
-    // 2. 步骤推进
+    // 2. 步骤推进（只前进不后退；回退由玩家说"回到第 X 步"触发）
     const stepMatch = text.match(NEXT_STEP_RE);
     if (stepMatch) {
       const n = parseInt(stepMatch[1], 10);
-      if (n >= 0 && n <= 7) {
-        const current = state.currentStep;
-        // 只前进不后退（后退由玩家说"回到第 X 步"，下面单独处理）
-        if (n > current) state = advanceTo(n as typeof current, state);
+      if (n >= 0 && n <= 7 && n > state.currentStep) {
+        advanceTo(n as typeof state.currentStep);
       }
     }
 
     // 3. 结算检测（优先级最高）
-    if (hasSettlementBlock(text)) {
+    if (extractSettlementBlock(text)) {
       const result = parseAndValidate(text);
       if (result.ok && result.settlement) {
         const applied = applySettlement(result.settlement);
         if (applied.ok) {
           markSettled(result.settlement.raw);
-          opts.onSettled?.({
-            template: applied.templateName,
-            rows: applied.rowsSeeded + pendingLedgerRows(state),
-          });
+          opts.onSettled?.({ template: applied.templateName, rows: applied.rowsSeeded });
           toastr?.success?.(`开局结算已落地：${applied.templateName}（${applied.rowsSeeded} 行数据）`);
         } else {
           opts.onSettleError?.(applied.error || '落地失败');
@@ -80,15 +86,12 @@ export function guidedChatAdapter(opts: GuidedAdapterOptions): ChatAdapter {
         toastr?.error?.('结算块校验失败：' + (result.error || '未知错误'));
       }
     }
-
-    // 4. 玩家回到某步（在玩家消息里检测，这里在回复后统一检查进度文本无变化则不处理）
   }
 
   // 玩家消息里的"回到第 X 步 / 改模式"处理
   function handleUserIntent(text: string): void {
     const state = loadDialogueState();
     if (state.status === 'settled') return;
-    // 回到第 X 步
     const back = text.match(/回到第\s*(\d+)\s*步/);
     if (back) {
       const n = parseInt(back[1], 10);
@@ -98,89 +101,106 @@ export function guidedChatAdapter(opts: GuidedAdapterOptions): ChatAdapter {
         return;
       }
     }
-    // 改模式 → 重开（规则表第 9 节：拒绝，建议重开）
     if (/改模式|换模式/.test(text)) {
       toastr?.warning?.('模式选定后不可更改，建议重新开局');
-      return;
     }
+  }
+
+  /** 核心：按会话历史末尾的玩家消息生成 AI 回复并落历史 */
+  async function generateFromHistory(): Promise<void> {
+    const state = loadDialogueState();
+    const history = state.history;
+    const lastUser = [...history].reverse().find(m => m.role === 'user');
+    if (!lastUser) throw new Error('会话历史里没有玩家消息');
+
+    const progressHint = buildProgressHint();
+    const orderedPrompts: Array<{ role: 'system' | 'user' | 'assistant'; content: string }> = [
+      { role: 'system', content: opts.rulesText },
+      ...(progressHint ? [{ role: 'system' as const, content: progressHint }] : []),
+      ...history.slice(-maxEntries).map(m => ({ role: m.role, content: m.content })),
+    ];
+
+    const result = await generateRaw({
+      ordered_prompts: orderedPrompts,
+      should_stream: false,
+      should_silence: true,
+      ...(opts.customApi ? { custom_api: opts.customApi } : {}),
+    });
+    const finalText = typeof result === 'string' ? result : (result as any)?.content || '';
+    if (!finalText) throw new Error('AI 返回为空');
+
+    // AI 回复落会话历史
+    const cur = loadDialogueState();
+    cur.history.push({ role: 'assistant', content: finalText });
+    saveDialogueState(cur);
+    notify();
+    analyzeReply(finalText, cur);
   }
 
   return {
     read(): ChatMessage[] {
-      return getChatMessages('0-{{lastMessageId}}');
+      return toChatMessages(loadDialogueState().history);
     },
 
     async sendMessage(text: string): Promise<void> {
-      if (!text.trim()) return;
-      // 玩家意图处理（回到第 X 步 / 改模式）
-      handleUserIntent(text);
+      const content = text.trim();
+      if (!content) return;
+      handleUserIntent(content);
 
-      // 玩家输入落成楼层
-      await createChatMessages([{ role: 'user', message: text }]);
-
-      // 组 ordered_prompts
-      const history = getChatMessages(`-${maxHistory}-{{lastMessageId}}`)
-        .map(m => ({ role: m.role, content: m.message || '' })) as Array<{ role: 'system' | 'user' | 'assistant'; content: string }>;
-      const progressHint = buildProgressHint();
-
-      const orderedPrompts: Array<{ role: 'system' | 'user' | 'assistant'; content: string }> = [
-        { role: 'system', content: opts.rulesText },
-        ...(progressHint ? [{ role: 'system' as const, content: progressHint }] : []),
-        ...history,
-        { role: 'user', content: text },
-      ];
+      // 玩家消息落会话历史
+      const state = loadDialogueState();
+      state.history.push({ role: 'user', content });
+      if (state.status === 'idle') state.status = 'in_progress';
+      saveDialogueState(state);
+      notify();
 
       try {
-        const result = await generateRaw({
-          ordered_prompts: orderedPrompts,
-          should_stream: true,
-          should_silence: false,
-          ...(opts.customApi ? { custom_api: opts.customApi } : {}),
-        });
-        const finalText = typeof result === 'string' ? result : (result as any)?.content || '';
-        if (finalText) {
-          await createChatMessages([{ role: 'assistant', message: finalText }]);
-          analyzeReply(finalText);
-        }
+        await generateFromHistory();
       } catch (e) {
-        console.error('[开局框架对话引擎] 生成失败', e);
+        // 生成失败：回滚玩家消息（失败不落盘），提示后可重发
+        const cur = loadDialogueState();
+        if (cur.history.length > 0 && cur.history[cur.history.length - 1].role === 'user') {
+          cur.history.pop();
+          saveDialogueState(cur);
+          notify();
+        }
+        console.error('[开局对话] 生成失败', e);
         toastr?.error?.('对话生成失败：' + (e as Error).message);
       }
     },
 
     async reroll(messageId: number): Promise<void> {
-      const msgs = getChatMessages('0-{{lastMessageId}}');
-      const target = msgs.find(m => m.message_id === messageId);
-      if (!target || target.role !== 'assistant') { toastr?.warning?.('只能重 roll AI 消息'); return; }
-      const lastAi = [...msgs].reverse().find(m => m.role === 'assistant');
-      if (!lastAi || lastAi.message_id !== messageId) { toastr?.warning?.('当前仅支持重 roll 最后一条 AI 消息'); return; }
-      const prevUser = msgs.slice(0, messageId).reverse().find(m => m.role === 'user');
-      if (!prevUser) { toastr?.warning?.('找不到对应的玩家输入'); return; }
-      await deleteChatMessages([messageId]);
-      await this.sendMessage(prevUser.message || '');
+      const state = loadDialogueState();
+      const last = state.history[state.history.length - 1];
+      if (!last || last.role !== 'assistant' || messageId !== state.history.length - 1) {
+        toastr?.warning?.('只能重新生成最后一条 AI 回复');
+        return;
+      }
+      // 移除这条 AI 回复后重新生成（玩家消息保留）
+      state.history.pop();
+      saveDialogueState(state);
+      notify();
+      try {
+        await generateFromHistory();
+      } catch (e) {
+        console.error('[开局对话] 重新生成失败', e);
+        toastr?.error?.('重新生成失败：' + (e as Error).message);
+      }
     },
 
     async delete(messageId: number): Promise<void> {
-      await deleteChatMessages([messageId]);
+      const state = loadDialogueState();
+      if (messageId < 0 || messageId >= state.history.length) return;
+      state.history.splice(messageId, 1);
+      saveDialogueState(state);
+      notify();
     },
 
     onMessagesChanged(cb: () => void): () => void {
-      const a = eventOn(tavern_events.MESSAGE_RECEIVED, () => cb());
-      const b = eventOn(tavern_events.MESSAGE_DELETED, () => cb());
-      const c = eventOn(tavern_events.MESSAGE_SWIPED, () => cb());
-      const d = eventOn(tavern_events.MESSAGE_UPDATED, () => cb());
-      return () => { a.stop(); b.stop(); c.stop(); d.stop(); };
+      subscribers.add(cb);
+      return () => { subscribers.delete(cb); };
     },
   };
 }
 
-function hasSettlementBlock(text: string): boolean {
-  return !!extractSettlementBlock(text);
-}
-
-function pendingLedgerRows(_state: unknown): number {
-  return 0; // 预留：台账行数计数（v2）
-}
-
-// 兼容旧调用（未升级 API 时也可以原样工作）
 export { guidedChatAdapter as createGuidedAdapter };

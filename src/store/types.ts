@@ -84,6 +84,7 @@ export type TableDef = z.infer<typeof TableDef>;
 // ──────────────────────────────────────────────
 
 export const FillApiConfig = z.object({
+  mode: z.enum(['tavern', 'custom']).default('custom'), // tavern=跟随酒馆当前 API；custom=用下面的独立配置（默认，兼容老版本行为）
   proxyPreset: z.string().default(''),           // 酒馆代理预设名（优先）
   apiUrl: z.string().default(''),                // 自定义 API 地址（proxyPreset 为空时用）
   apiKey: z.string().default(''),
@@ -94,6 +95,16 @@ export const FillApiConfig = z.object({
   topP: z.union([z.number(), z.literal('same_as_preset'), z.literal('unset')]).default('unset'),
 });
 export type FillApiConfig = z.infer<typeof FillApiConfig>;
+
+// ──────────────────────────────────────────────
+// 6b. 引导对话 API 配置（跟随酒馆当前，或自定义独立 API）
+// ──────────────────────────────────────────────
+
+export const DialogueApiConfig = FillApiConfig.extend({
+  // 覆盖默认值：引导对话默认跟随酒馆（填表默认自定义）
+  mode: z.enum(['tavern', 'custom']).default('tavern'),
+});
+export type DialogueApiConfig = z.infer<typeof DialogueApiConfig>;
 
 // ──────────────────────────────────────────────
 // 7. 全局默认（单表未设置时的兜底；可被面板修改）
@@ -157,6 +168,7 @@ export type PromptTemplate = z.infer<typeof PromptTemplate>;
 
 export const FrameworkSettings = z.object({
   fillApi: FillApiConfig,
+  dialogueApi: DialogueApiConfig,                // 引导对话用（引导对话与填表相互独立）
   globalDefaults: GlobalDefaults,
   promptTemplate: PromptTemplate,
   autoFillEnabled: z.boolean().default(true),    // 自动填表总开关
