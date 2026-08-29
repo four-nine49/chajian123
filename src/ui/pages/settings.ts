@@ -94,6 +94,10 @@ export function renderSettingsPage(el: HTMLElement): void {
         <label class="of-label">跳过最近楼层</label><input class="of-input" type="number" id="of-g-skip" value="${g.skipFloors}">
         <div class="of-hint">最近 N 条消息不参与本次填表（刚生成还没读完时用）</div>
       </div>
+      <div>
+        <label class="of-label">只发最近 N 行</label><input class="of-input" type="number" id="of-g-latest" value="${g.sendLatestRows}">
+        <div class="of-hint">a 档表格的行数上限，-1 = 全部行</div>
+      </div>
     </div>
     <label class="of-label" style="margin-top:12px">正文提取标签（全局默认）</label><textarea class="of-textarea" id="of-g-ex" rows="2">${g.extractTags || ''}</textarea>
     <div class="of-hint">只把「开始|结束」之间的正文发给 AI，一对写一行。留空 = 不过滤，全部正文都发。例：输出被 <code>&lt;content&gt;…&lt;/content&gt;</code> 包着，就填 <code>&lt;content&gt;|&lt;/content&gt;</code>。</div>
@@ -176,8 +180,9 @@ export function renderSettingsPage(el: HTMLElement): void {
       globalDefaults: {
         ...g,
         contextRounds: parseInt((el.querySelector('#of-g-rounds') as HTMLInputElement).value, 10) || 3,
-        updateFrequency: parseInt((el.querySelector('#of-g-freq') as HTMLInputElement).value, 10) || 1,
+        updateFrequency: parseInt((el.querySelector('#of-g-freq') as HTMLInputElement).value, 10) || 3,
         skipFloors: parseInt((el.querySelector('#of-g-skip') as HTMLInputElement).value, 10) || 0,
+        sendLatestRows: (() => { const v = parseInt((el.querySelector('#of-g-latest') as HTMLInputElement).value, 10); return isNaN(v) ? -1 : v; })(),
         extractTags: (el.querySelector('#of-g-ex') as HTMLTextAreaElement).value,
         excludeTags: (el.querySelector('#of-g-exc') as HTMLTextAreaElement).value,
       },

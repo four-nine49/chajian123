@@ -12,6 +12,7 @@ import { loadSettings } from '../store/settings';
 import { buildRequests, groupLabel } from '../fill/prompt-builder';
 import { buildRawRecentText } from '../fill/messages-slice';
 import { fetchWorldbookText } from '../fill/worldbook';
+import { effectiveUpdateConfig } from '../store/types';
 import { maybeAutoSyncAfterFill } from '../sync/message-sync';
 import { callFillApi } from '../fill/api-call';
 import { applyFillResponse, parseFillResponse, preflightOperations } from '../fill/response-parser';
@@ -144,16 +145,19 @@ export function startAutoFill(): void {
     // 只对正常 AI 回复计数（排除 quiet/extension 等）
     if (type === 'normal' || type === 'regenerate' || type === 'continue' || type === 'swipe') {
       aiFloorCount += 1;
+      const settings = loadSettings();
       const store = loadStore();
+      // 频率/跳楼按"生效参数"判断（a 档表 = 全局默认）
       const due = getAllSheets(store).filter(s => {
         if (!s.updateConfig.enabled) return false;
-        const freq = Math.max(1, s.updateConfig.updateFrequency || 1);
+        const eff = effectiveUpdateConfig(s, settings.globalDefaults);
+        const freq = Math.max(1, eff.updateFrequency || 1);
         return aiFloorCount % freq === 0;
       });
       if (due.length === 0) return;
       // skipFloors：距上次填表不足的不触发（简化：用 aiFloorCount - lastFillFloor）
       const sinceLast = aiFloorCount - lastFillFloor;
-      const minSkip = Math.max(0, ...due.map(s => s.updateConfig.skipFloors || 0));
+      const minSkip = Math.max(0, ...due.map(s => effectiveUpdateConfig(s, settings.globalDefaults).skipFloors || 0));
       if (sinceLast < minSkip) return;
       void runFill({ targetSheetKeys: due.map(s => s.uid), reason: 'auto' });
     }

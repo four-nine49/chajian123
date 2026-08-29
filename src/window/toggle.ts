@@ -21,11 +21,13 @@ export function createToggle({ onToggle }: { onToggle?: () => void } = {}): HTML
   btn.title = '拖拽移动 / 点击打开';
   btn.innerHTML = '<span class="of-toggle-icon">🎬</span>';
 
-  // 从设置读取上次位置
+  // 从设置读取上次位置；手机/窄屏默认贴右、边距收窄
   const settings = loadSettings();
   const size = clamp(settings.toggleSize, 32, 72);
-  const defaultX = Math.max(10, window.innerWidth - size - 40);
-  const defaultY = 60;
+  const vw = window.innerWidth;
+  const isSmall = vw <= 640;
+  const defaultX = Math.max(10, vw - size - (isSmall ? 12 : 40));
+  const defaultY = isSmall ? Math.round(window.innerHeight * 0.32) : 60;
   const pos = constrainPosition(
     settings.toggleX ?? defaultX,
     settings.toggleY ?? defaultY,
@@ -40,6 +42,20 @@ export function createToggle({ onToggle }: { onToggle?: () => void } = {}): HTML
   root.appendChild(btn);
   bindToggleDraggable(btn, onToggle);
   applyToggleVisibility(btn, settings.floatingToggleEnabled);
+
+  // 转屏 / 视口变化：把球拉回可视区（只绑一次）
+  const host = window as any;
+  if (!host.__ofToggleResizeBound) {
+    host.__ofToggleResizeBound = true;
+    window.addEventListener('resize', () => {
+      const el = document.getElementById(TOGGLE_ID);
+      if (!el) return;
+      const s = el.offsetWidth || 44;
+      const p = constrainPosition(parseInt(el.style.left, 10) || 0, parseInt(el.style.top, 10) || 0, s, s);
+      el.style.left = p.x + 'px';
+      el.style.top = p.y + 'px';
+    });
+  }
   return btn;
 }
 

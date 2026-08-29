@@ -40,8 +40,8 @@ JSON 必须符合此结构：
   },
   {
     role: 'system',
-    enabled: false,
-    note: '世界书内容（默认关，需要时在面板开）',
+    enabled: true,
+    note: '世界书内容（默认开：全局+角色卡+聊天绑定的世界书，蓝灯全发/绿灯按关键词）',
     content: '【世界书】\n{{worldbook}}',
   },
   {

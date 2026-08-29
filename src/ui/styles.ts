@@ -113,4 +113,22 @@ export const PANEL_CSS = `
 .of-sidelist-btn.active{background:#89b4fa;color:#1e1e2e}
 .of-sidelist-add{padding:8px 12px;color:#a6e3a1;font-size:12px;cursor:pointer}
 .of-split{display:flex;height:100%}
+
+/* ── 手机 / 窄屏适配（≤640px）──
+   面板近全屏（!important 覆盖内联定位，拖拽在手机上无意义）、侧栏变顶部横排、卡片单列 */
+@media (max-width: 640px){
+  .of-window{left:4px !important;top:4px !important;width:calc(100vw - 8px) !important;height:calc(100vh - 8px) !important;height:calc(100dvh - 8px) !important;border-radius:10px}
+  .of-window-titlebar{touch-action:pan-y}
+  .of-panel{flex-direction:column}
+  .of-nav{width:100%;display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:4px;border-right:none;border-bottom:1px solid #313244;flex:0 0 auto}
+  .of-nav-btn{width:auto;white-space:nowrap;padding:8px 10px;flex:0 0 auto}
+  .of-collapse{display:none}
+  .of-content{flex:1;min-height:0}
+  .of-path-grid{grid-template-columns:1fr}
+  .of-grid3{grid-template-columns:1fr 1fr}
+  .of-grid2{grid-template-columns:1fr}
+  .of-sidelist{width:110px}
+  .of-msg-user{margin-left:12px}
+  .of-msg-ai{margin-right:12px}
+}
 `;

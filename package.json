@@ -1,6 +1,6 @@
 {
   "name": "opening-framework-extension",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "开局框架 - SillyTavern 扩展（带窗口和悬浮窗）",
   "type": "module",
   "private": true,

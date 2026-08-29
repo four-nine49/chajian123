@@ -45,12 +45,15 @@ export function createWindow(): HTMLElement {
   win.id = DOM_IDS.window;
   win.className = 'of-window';
 
-  // 从设置读取上次的位置和尺寸
+  // 从设置读取上次的位置和尺寸；手机/窄屏（≤640px）忽略存档直接近全屏
   const settings = loadSettings();
-  const width = clamp(settings.windowWidth, MIN_W, window.innerWidth);
-  const height = clamp(settings.windowHeight, MIN_H, window.innerHeight);
-  const x = settings.windowX ?? Math.max(10, window.innerWidth - width - 40);
-  const y = settings.windowY ?? Math.max(60, Math.floor((window.innerHeight - height) / 2));
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const isSmall = vw <= 640;
+  const width = clamp(isSmall ? vw - 8 : settings.windowWidth, MIN_W, vw);
+  const height = clamp(isSmall ? vh - 8 : settings.windowHeight, MIN_H, vh);
+  const x = isSmall ? 4 : (settings.windowX ?? Math.max(10, vw - width - 40));
+  const y = isSmall ? 4 : (settings.windowY ?? Math.max(60, Math.floor((vh - height) / 2)));
 
   const pos = constrainPosition(x, y, width, height);
   win.style.left = pos.x + 'px';
@@ -238,11 +241,29 @@ export function isWindowVisible(): boolean {
 // 初始化 / 销毁
 // ──────────────────────────────────────────────
 
+let viewportResizeBound = false;
+
 /** 创建窗口（含拖拽/缩放绑定）；面板内容由调用方挂到 #of-content */
 export function initWindow(): HTMLElement {
   const win = createWindow();
   initWindowDrag();
   initWindowResize();
+  // 转屏 / 浏览器缩放：把窗口拉回可视区（窄屏下样式已强制近全屏，这里兜底宽屏情形）
+  if (!viewportResizeBound) {
+    viewportResizeBound = true;
+    window.addEventListener('resize', () => {
+      const w = document.getElementById(DOM_IDS.window);
+      if (!w) return;
+      const pos = constrainPosition(
+        parseInt(w.style.left, 10) || 0,
+        parseInt(w.style.top, 10) || 0,
+        w.offsetWidth,
+        w.offsetHeight,
+      );
+      w.style.left = pos.x + 'px';
+      w.style.top = pos.y + 'px';
+    });
+  }
   return win;
 }
 

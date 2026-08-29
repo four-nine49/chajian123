@@ -10,9 +10,10 @@ import { z } from 'zod';
 
 export const UpdateConfig = z.object({
   enabled: z.boolean().default(true),            // 是否参与自动填表
+  useGlobal: z.boolean().default(true),          // a 档（跟随全局）：true = 下列参数全部用全局默认
   contextRounds: z.number().int().default(3),    // 读取最近几轮对话（1 轮 = 用户发送 + AI 回复）
   group: z.string().default(''),                 // 填表分组：同组名的表合并为一次请求；空 = 默认组
-  updateFrequency: z.number().int().default(1),  // 每 N 条 AI 回复触发一次这张表
+  updateFrequency: z.number().int().default(3),  // 每 N 条 AI 回复触发一次这张表
   skipFloors: z.number().int().default(0),       // 跳过最近 N 楼（刚发的还没展开）
   sendLatestRows: z.number().int().default(-1),  // 只发最近 N 行（-1 = 全发）
   sendRowsTemplate: z.string().default(''),      // 自定义行渲染模板（含 {{row}}/{{cells}}/{{col_i}}）
@@ -116,12 +117,35 @@ export type DialogueApiConfig = z.infer<typeof DialogueApiConfig>;
 
 export const GlobalDefaults = z.object({
   contextRounds: z.number().int().default(3),    // 读取最近几轮对话（1 轮 = 用户发送 + AI 回复）
-  updateFrequency: z.number().int().default(1),
+  updateFrequency: z.number().int().default(3),  // 每 3 条 AI 回复填一次（开局完即可直接玩）
   skipFloors: z.number().int().default(0),
-  extractTags: z.string().default(''),
+  sendLatestRows: z.number().int().default(-1),  // a 档表格的"只发最近 N 行"兜底（-1 = 全发）
+  extractTags: z.string().default('<content>|</content>'), // 默认只发 <content>…</content> 之间的正文
   excludeTags: z.string().default(''),
 });
 export type GlobalDefaults = z.infer<typeof GlobalDefaults>;
+
+/**
+ * 表参数的实际生效值：a 档（useGlobal=true）→ 全部取全局默认；自定义 → 用表自己的值。
+ * 填表调度 / 提示词组装 / 渲染一律用这里的结果，不要直接读 sheet.updateConfig。
+ */
+export function effectiveUpdateConfig(sheet: Sheet, defaults: GlobalDefaults): UpdateConfig {
+  const c = sheet.updateConfig;
+  if (c.useGlobal) {
+    return {
+      ...c,
+      contextRounds: defaults.contextRounds,
+      updateFrequency: defaults.updateFrequency,
+      skipFloors: defaults.skipFloors,
+      sendLatestRows: defaults.sendLatestRows,
+      extractTags: defaults.extractTags,
+      extractRules: [], // a 档不使用表自己的结构化规则，统一跟随全局标签
+      excludeTags: defaults.excludeTags,
+      excludeRules: [],
+    };
+  }
+  return c;
+}
 
 // ──────────────────────────────────────────────
 // 8. 提示词模板（占位符，用户可自定义；面板可编辑）

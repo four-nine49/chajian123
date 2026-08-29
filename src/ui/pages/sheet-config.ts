@@ -1,6 +1,7 @@
 // ui/pages/sheet-config.ts — 表结构/配置（元信息/源数据/填表参数 三 tab，全字段带中文解释）
 import { refreshCurrent } from '../app';
 import { loadStore, getAllSheets, updateSheetMeta, updateSheetSourceData, updateSheetConfig, removeSheet, importTemplate } from '../../store/table-store';
+import { loadSettings } from '../../core/settings';
 import standardTemplateRaw from '../../tables/standard.json?raw';
 
 export function renderSheetConfigPage(el: HTMLElement): void {
@@ -76,50 +77,74 @@ export function renderSheetConfigPage(el: HTMLElement): void {
       });
     } else {
       const c = s.updateConfig;
+      const useGlobal = c.useGlobal !== false; // a 档
+      const g = loadSettings().globalDefaults;
       body.innerHTML = `<div style="max-width:560px;font-size:13px">
         <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="of-c-enabled" ${c.enabled ? 'checked' : ''}> 参与自动填表</label>
         <div class="of-hint">关掉后这张表不参与自动填表（表格数据页仍可手动编辑）。</div>
 
+        <label class="of-label" style="margin-top:14px">参数来源</label>
+        <select class="of-select" id="of-c-src" style="max-width:280px">
+          <option value="a" ${useGlobal ? 'selected' : ''}>a（跟随全局，推荐）</option>
+          <option value="custom" ${useGlobal ? '' : 'selected'}>自定义（单独调这张表）</option>
+        </select>
+        <div class="of-hint">a 档当前生效值：读取 <b>${g.contextRounds}</b> 轮 · 每 <b>${g.updateFrequency}</b> 条 AI 回复填一次 · 跳过 <b>${g.skipFloors}</b> 楼 · 只发最近 <b>${g.sendLatestRows}</b> 行 · 提取 <b>${g.extractTags || '无'}</b>（在「设置」页改全局默认）。</div>
+
         <label class="of-label" style="margin-top:14px">填表分组</label><input class="of-input" id="of-c-group" value="${(c.group || '').replace(/"/g, '&quot;')}" placeholder="留空 = 默认组">
         <div class="of-hint">组名相同的表会合并成<b>一次</b>请求，由同一个 AI 一起填；不同组名的表各自单独发一次请求。重要/复杂的表（如纪要表）单独起个组名，就能不和别的表混在一起。</div>
 
-        <label class="of-label" style="margin-top:14px">读取对话轮数</label><input class="of-input" type="number" id="of-c-rounds" value="${c.contextRounds}">
-        <div class="of-hint">AI 填这张表时能往回看几轮对话。1 轮 = 你发一句 + AI 回一句。</div>
+        <div id="of-c-customfields" style="display:${useGlobal ? 'none' : ''}">
+          <label class="of-label" style="margin-top:14px">读取对话轮数</label><input class="of-input" type="number" id="of-c-rounds" value="${c.contextRounds}">
+          <div class="of-hint">AI 填这张表时能往回看几轮对话。1 轮 = 你发一句 + AI 回一句。</div>
 
-        <label class="of-label" style="margin-top:14px">填表频率（每 N 条 AI 回复填一次）</label><input class="of-input" type="number" id="of-c-freq" value="${c.updateFrequency}">
-        <div class="of-hint">填 1 = 每条 AI 回复都填；填 2 = 隔一条填一次；填 999 = 基本不自动填。</div>
+          <label class="of-label" style="margin-top:14px">填表频率（每 N 条 AI 回复填一次）</label><input class="of-input" type="number" id="of-c-freq" value="${c.updateFrequency}">
+          <div class="of-hint">填 1 = 每条 AI 回复都填；填 2 = 隔一条填一次；填 999 = 基本不自动填。</div>
 
-        <label class="of-label" style="margin-top:14px">跳过最近楼层</label><input class="of-input" type="number" id="of-c-skip" value="${c.skipFloors}">
-        <div class="of-hint">最近 N 条消息不参与本次填表（比如刚生成还没读完）。</div>
+          <label class="of-label" style="margin-top:14px">跳过最近楼层</label><input class="of-input" type="number" id="of-c-skip" value="${c.skipFloors}">
+          <div class="of-hint">最近 N 条消息不参与本次填表（比如刚生成还没读完）。</div>
 
-        <label class="of-label" style="margin-top:14px">只发最近 N 行（-1 = 全部行）</label><input class="of-input" type="number" id="of-c-latest" value="${c.sendLatestRows}">
-        <div class="of-hint">行数很多的表（如纪要表）可以只发最近 10 行，省 token。</div>
+          <label class="of-label" style="margin-top:14px">只发最近 N 行（-1 = 全部行）</label><input class="of-input" type="number" id="of-c-latest" value="${c.sendLatestRows}">
+          <div class="of-hint">行数很多的表（如纪要表）可以只发最近 10 行，省 token。</div>
 
-        <label class="of-label" style="margin-top:14px">自定义行渲染模板（高级，可留空）</label><textarea class="of-textarea" id="of-c-tpl" rows="2">${c.sendRowsTemplate || ''}</textarea>
-        <div class="of-hint">留空用默认格式（行号 + 逗号分隔）。可用变量：{{row_id}} {{cells}} {{col_0}} {{列名}}。</div>
+          <label class="of-label" style="margin-top:14px">自定义行渲染模板（高级，可留空）</label><textarea class="of-textarea" id="of-c-tpl" rows="2">${c.sendRowsTemplate || ''}</textarea>
+          <div class="of-hint">留空用默认格式（行号 + 逗号分隔）。可用变量：{{row_id}} {{cells}} {{col_0}} {{列名}}。</div>
 
-        <label class="of-label" style="margin-top:14px">正文提取标签</label><textarea class="of-textarea" id="of-c-ex" rows="2">${c.extractTags || ''}</textarea>
-        <div class="of-hint">只把「开始|结束」之间的正文发给这张表，一对写一行。留空 = 全部正文。例：正文被 <code>&lt;content&gt;…&lt;/content&gt;</code> 包着，就填 <code>&lt;content&gt;|&lt;/content&gt;</code>（会自动取最后一对）。</div>
+          <label class="of-label" style="margin-top:14px">正文提取标签</label><textarea class="of-textarea" id="of-c-ex" rows="2">${c.extractTags || ''}</textarea>
+          <div class="of-hint">只把「开始|结束」之间的正文发给这张表，一对写一行。留空 = 全部正文。例：正文被 <code>&lt;content&gt;…&lt;/content&gt;</code> 包着，就填 <code>&lt;content&gt;|&lt;/content&gt;</code>（会自动取最后一对）。</div>
 
-        <label class="of-label" style="margin-top:14px">正文排除标签</label><textarea class="of-textarea" id="of-c-exc" rows="2">${c.excludeTags || ''}</textarea>
-        <div class="of-hint">把「开始|结束」之间的内容从正文里删掉再发（如思考过程、OOC）。</div>
+          <label class="of-label" style="margin-top:14px">正文排除标签</label><textarea class="of-textarea" id="of-c-exc" rows="2">${c.excludeTags || ''}</textarea>
+          <div class="of-hint">把「开始|结束」之间的内容从正文里删掉再发（如思考过程、OOC）。</div>
+        </div>
 
         <button class="of-btn" id="of-c-save" style="margin-top:14px">保存</button>
       </div>`;
       body.querySelector('#of-c-save')!.addEventListener('click', () => {
-        updateSheetConfig(activeKey, {
+        const src = (body.querySelector('#of-c-src') as HTMLSelectElement).value;
+        const base: any = {
           enabled: (body.querySelector('#of-c-enabled') as HTMLInputElement).checked,
           group: (body.querySelector('#of-c-group') as HTMLInputElement).value.trim(),
-          contextRounds: parseInt((body.querySelector('#of-c-rounds') as HTMLInputElement).value, 10),
-          updateFrequency: parseInt((body.querySelector('#of-c-freq') as HTMLInputElement).value, 10),
-          skipFloors: parseInt((body.querySelector('#of-c-skip') as HTMLInputElement).value, 10),
-          sendLatestRows: parseInt((body.querySelector('#of-c-latest') as HTMLInputElement).value, 10),
-          sendRowsTemplate: (body.querySelector('#of-c-tpl') as HTMLTextAreaElement).value,
-          extractTags: (body.querySelector('#of-c-ex') as HTMLTextAreaElement).value,
-          excludeTags: (body.querySelector('#of-c-exc') as HTMLTextAreaElement).value,
-        });
+        };
+        if (src === 'a') {
+          updateSheetConfig(activeKey, { ...base, useGlobal: true });
+        } else {
+          updateSheetConfig(activeKey, {
+            ...base,
+            useGlobal: false,
+            contextRounds: parseInt((body.querySelector('#of-c-rounds') as HTMLInputElement).value, 10),
+            updateFrequency: parseInt((body.querySelector('#of-c-freq') as HTMLInputElement).value, 10),
+            skipFloors: parseInt((body.querySelector('#of-c-skip') as HTMLInputElement).value, 10),
+            sendLatestRows: parseInt((body.querySelector('#of-c-latest') as HTMLInputElement).value, 10),
+            sendRowsTemplate: (body.querySelector('#of-c-tpl') as HTMLTextAreaElement).value,
+            extractTags: (body.querySelector('#of-c-ex') as HTMLTextAreaElement).value,
+            excludeTags: (body.querySelector('#of-c-exc') as HTMLTextAreaElement).value,
+          });
+        }
         toastr?.success?.('已保存');
         renderList();
+      });
+      const srcSel = body.querySelector('#of-c-src') as HTMLSelectElement;
+      srcSel.addEventListener('change', () => {
+        (body.querySelector('#of-c-customfields') as HTMLElement).style.display = srcSel.value === 'a' ? 'none' : '';
       });
     }
   }

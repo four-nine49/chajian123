@@ -5,10 +5,12 @@
 //   - sendRowsTemplate：自定义行渲染模板（支持 {{row_index}} {{row_id}} {{col_0}} {{col_1}} ... {{cells}} {{row}}）
 // 默认渲染格式参考 ACU：[表名] + Columns(0基编号) + Note + Insert/Update/Delete触发 + 数据行
 
-import { Sheet } from '../store/types';
+import { Sheet, UpdateConfig } from '../store/types';
 import { substituteMacros } from '../utils/macros';
 
 export interface RenderOptions {
+  /** 覆盖整份参数（a 档解析后的生效值）；prompt-builder 传入 */
+  updateConfig?: UpdateConfig;
   /** 覆盖 updateConfig.sendLatestRows；调度分组时可统一传 */
   sendLatestRows?: number;
   /** 覆盖 updateConfig.sendRowsTemplate */
@@ -16,8 +18,9 @@ export interface RenderOptions {
 }
 
 export function renderSheet(sheet: Sheet, opts: RenderOptions = {}): string {
-  const sendLatestRows = opts.sendLatestRows ?? sheet.updateConfig.sendLatestRows;
-  const sendRowsTemplate = opts.sendRowsTemplate ?? sheet.updateConfig.sendRowsTemplate;
+  const cfg = opts.updateConfig ?? sheet.updateConfig;
+  const sendLatestRows = opts.sendLatestRows ?? cfg.sendLatestRows;
+  const sendRowsTemplate = opts.sendRowsTemplate ?? cfg.sendRowsTemplate;
 
   let rows = sheet.rows;
   if (sendLatestRows > 0 && rows.length > sendLatestRows) {
