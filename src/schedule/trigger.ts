@@ -10,6 +10,8 @@ import { eventOn, tavern_events } from '../bridge/tavern';
 import { loadStore, getSheet, getAllSheets, saveStore, applyOperations } from '../store/table-store';
 import { loadSettings } from '../store/settings';
 import { buildRequests, groupLabel } from '../fill/prompt-builder';
+import { buildRawRecentText } from '../fill/messages-slice';
+import { fetchWorldbookText } from '../fill/worldbook';
 import { maybeAutoSyncAfterFill } from '../sync/message-sync';
 import { callFillApi } from '../fill/api-call';
 import { applyFillResponse, parseFillResponse, preflightOperations } from '../fill/response-parser';
@@ -59,12 +61,17 @@ export async function runFill(opts: RunFillOptions = {}): Promise<{ ok: boolean;
 
   try {
     const floorInfo = `AI 回复计数=${aiFloorCount}，上次填表=${lastFillFloor}`;
+    // 世界书预取：仅当提示词模板里有启用的 {{worldbook}} 段时才读
+    // （全局 + 角色卡 + 聊天绑定的世界书；蓝灯全发、绿灯按最近对话关键词命中）
+    const needsWorldbook = settings.promptTemplate.segments.some(seg => seg.enabled && seg.content.includes('{{worldbook}}'));
+    const worldbookText = needsWorldbook
+      ? await fetchWorldbookText({ matchText: buildRawRecentText(settings.globalDefaults.contextRounds) })
+      : '';
     const requests = buildRequests({
       sheets: targets,
       settings,
       floorInfo,
-      // 世界书/角色描述按需预取（v1 留空，由面板开关控制段是否启用；如启用则后续接 getWorldbook）
-      worldbookText: '',
+      worldbookText,
       charDescription: '',
       personaDescription: '',
     });

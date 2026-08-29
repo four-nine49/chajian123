@@ -54,6 +54,18 @@ function method<T = any>(name: string): T | null {
   return typeof fn === 'function' ? (fn as T) : null;
 }
 
+/** 调用 TavernHelper 的方法（含异步），不可用时返回 null；调用异常也会回落为 null */
+export function tavernHelperCall<T = any>(name: string, ...args: any[]): Promise<T> | null {
+  const fn = method<(...a: any[]) => any>(name);
+  if (!fn) return null;
+  try {
+    return Promise.resolve(fn(...args)) as Promise<T>;
+  } catch (e) {
+    console.warn(`[开局框架] TavernHelper.${name} 调用失败：`, e);
+    return null;
+  }
+}
+
 // ──────────────────────────────────────────────
 // 变量操作（chat 变量：表格存储 / 对话状态）
 // ──────────────────────────────────────────────

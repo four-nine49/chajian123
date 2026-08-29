@@ -57,6 +57,20 @@ export function buildMessagesText(opts: MessagesTextOpts): string {
   return lines.join('\n');
 }
 
+/** 原始最近对话文本（不做标签过滤；给世界书绿灯关键词扫描用） */
+export function buildRawRecentText(rounds: number): string {
+  if (rounds <= 0) return '';
+  const all = getChatMessages('0-{{lastMessageId}}');
+  if (!all || all.length === 0) return '';
+  const picked = [];
+  let seen = 0;
+  for (let i = all.length - 1; i >= 0; i--) {
+    if (all[i].is_user) { seen++; if (seen > rounds) break; }
+    picked.push(all[i]);
+  }
+  return picked.reverse().map(m => m.message || '').join('\n');
+}
+
 /** 兼容：从 settings.globalDefaults 生成 MessagesTextOpts（单表可覆盖） */
 export function optsFromGlobalDefaults(g: GlobalDefaults, overrides: Partial<MessagesTextOpts> = {}): MessagesTextOpts {
   return {

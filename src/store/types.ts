@@ -155,7 +155,7 @@ export const PROMPT_PLACEHOLDER_DOCS: ReadonlyArray<{ name: string; desc: string
   { name: '{{table_data}}', desc: '表数据：列定义、维护规则、当前所有行（自动渲染）' },
   { name: '{{messages}}', desc: '最近对话正文（按表的"读取对话轮数"截取，已做标签过滤）' },
   { name: '{{floor_info}}', desc: '楼层元信息（AI 回复计数、分组、读取轮数等）' },
-  { name: '{{worldbook}}', desc: '世界书内容（在下方段里开启才会发送，当前版本内容为空）' },
+  { name: '{{worldbook}}', desc: '世界书内容（自动读取全局 + 角色卡 + 聊天绑定的世界书：蓝灯条目全发，绿灯条目按关键词匹配最近对话；在下方开启该段才会发送）' },
   { name: '{{char_description}}', desc: '角色卡描述（在下方段里开启才会发送，当前版本内容为空）' },
   { name: '{{persona_description}}', desc: '用户设定 / 个人描述（在下方段里开启才会发送，当前版本内容为空）' },
 ];
