@@ -1,4 +1,4 @@
-function le(t,e,n){return Math.max(e,Math.min(t,n))}function ce(t,e,n,r){return{x:Math.max(0,Math.min(t,Math.max(0,window.innerWidth-n))),y:Math.max(0,Math.min(e,Math.max(0,window.innerHeight-r)))}}var k;(function(t){t.assertEqual=s=>s;function e(s){}t.assertIs=e;function n(s){throw new Error}t.assertNever=n,t.arrayToEnum=s=>{let a={};for(let o of s)a[o]=o;return a},t.getValidEnumValues=s=>{let a=t.objectKeys(s).filter(i=>typeof s[s[i]]!="number"),o={};for(let i of a)o[i]=s[i];return t.objectValues(o)},t.objectValues=s=>t.objectKeys(s).map(function(a){return s[a]}),t.objectKeys=typeof Object.keys=="function"?s=>Object.keys(s):s=>{let a=[];for(let o in s)Object.prototype.hasOwnProperty.call(s,o)&&a.push(o);return a},t.find=(s,a)=>{for(let o of s)if(a(o))return o},t.isInteger=typeof Number.isInteger=="function"?s=>Number.isInteger(s):s=>typeof s=="number"&&isFinite(s)&&Math.floor(s)===s;function r(s,a=" | "){return s.map(o=>typeof o=="string"?`'${o}'`:o).join(a)}t.joinValues=r,t.jsonStringifyReplacer=(s,a)=>typeof a=="bigint"?a.toString():a})(k||(k={}));var zt;(function(t){t.mergeShapes=(e,n)=>({...e,...n})})(zt||(zt={}));var y=k.arrayToEnum(["string","nan","number","integer","float","boolean","date","bigint","symbol","function","undefined","null","array","object","unknown","promise","void","never","map","set"]),re=t=>{switch(typeof t){case"undefined":return y.undefined;case"string":return y.string;case"number":return isNaN(t)?y.nan:y.number;case"boolean":return y.boolean;case"function":return y.function;case"bigint":return y.bigint;case"symbol":return y.symbol;case"object":return Array.isArray(t)?y.array:t===null?y.null:t.then&&typeof t.then=="function"&&t.catch&&typeof t.catch=="function"?y.promise:typeof Map<"u"&&t instanceof Map?y.map:typeof Set<"u"&&t instanceof Set?y.set:typeof Date<"u"&&t instanceof Date?y.date:y.object;default:return y.unknown}},m=k.arrayToEnum(["invalid_type","invalid_literal","custom","invalid_union","invalid_union_discriminator","invalid_enum_value","unrecognized_keys","invalid_arguments","invalid_return_type","invalid_date","invalid_string","too_small","too_big","invalid_intersection_types","not_multiple_of","not_finite"]),hs=t=>JSON.stringify(t,null,2).replace(/"([^"]+)":/g,"$1:"),D=class t extends Error{constructor(e){super(),this.issues=[],this.addIssue=r=>{this.issues=[...this.issues,r]},this.addIssues=(r=[])=>{this.issues=[...this.issues,...r]};let n=new.target.prototype;Object.setPrototypeOf?Object.setPrototypeOf(this,n):this.__proto__=n,this.name="ZodError",this.issues=e}get errors(){return this.issues}format(e){let n=e||function(a){return a.message},r={_errors:[]},s=a=>{for(let o of a.issues)if(o.code==="invalid_union")o.unionErrors.map(s);else if(o.code==="invalid_return_type")s(o.returnTypeError);else if(o.code==="invalid_arguments")s(o.argumentsError);else if(o.path.length===0)r._errors.push(n(o));else{let i=r,l=0;for(;l<o.path.length;){let c=o.path[l];l===o.path.length-1?(i[c]=i[c]||{_errors:[]},i[c]._errors.push(n(o))):i[c]=i[c]||{_errors:[]},i=i[c],l++}}};return s(this),r}static assert(e){if(!(e instanceof t))throw new Error(`Not a ZodError: ${e}`)}toString(){return this.message}get message(){return JSON.stringify(this.issues,k.jsonStringifyReplacer,2)}get isEmpty(){return this.issues.length===0}flatten(e=n=>n.message){let n={},r=[];for(let s of this.issues)s.path.length>0?(n[s.path[0]]=n[s.path[0]]||[],n[s.path[0]].push(e(s))):r.push(e(s));return{formErrors:r,fieldErrors:n}}get formErrors(){return this.flatten()}};D.create=t=>new D(t);var Oe=(t,e)=>{let n;switch(t.code){case m.invalid_type:t.received===y.undefined?n="Required":n=`Expected ${t.expected}, received ${t.received}`;break;case m.invalid_literal:n=`Invalid literal value, expected ${JSON.stringify(t.expected,k.jsonStringifyReplacer)}`;break;case m.unrecognized_keys:n=`Unrecognized key(s) in object: ${k.joinValues(t.keys,", ")}`;break;case m.invalid_union:n="Invalid input";break;case m.invalid_union_discriminator:n=`Invalid discriminator value. Expected ${k.joinValues(t.options)}`;break;case m.invalid_enum_value:n=`Invalid enum value. Expected ${k.joinValues(t.options)}, received '${t.received}'`;break;case m.invalid_arguments:n="Invalid function arguments";break;case m.invalid_return_type:n="Invalid function return type";break;case m.invalid_date:n="Invalid date";break;case m.invalid_string:typeof t.validation=="object"?"includes"in t.validation?(n=`Invalid input: must include "${t.validation.includes}"`,typeof t.validation.position=="number"&&(n=`${n} at one or more positions greater than or equal to ${t.validation.position}`)):"startsWith"in t.validation?n=`Invalid input: must start with "${t.validation.startsWith}"`:"endsWith"in t.validation?n=`Invalid input: must end with "${t.validation.endsWith}"`:k.assertNever(t.validation):t.validation!=="regex"?n=`Invalid ${t.validation}`:n="Invalid";break;case m.too_small:t.type==="array"?n=`Array must contain ${t.exact?"exactly":t.inclusive?"at least":"more than"} ${t.minimum} element(s)`:t.type==="string"?n=`String must contain ${t.exact?"exactly":t.inclusive?"at least":"over"} ${t.minimum} character(s)`:t.type==="number"?n=`Number must be ${t.exact?"exactly equal to ":t.inclusive?"greater than or equal to ":"greater than "}${t.minimum}`:t.type==="date"?n=`Date must be ${t.exact?"exactly equal to ":t.inclusive?"greater than or equal to ":"greater than "}${new Date(Number(t.minimum))}`:n="Invalid input";break;case m.too_big:t.type==="array"?n=`Array must contain ${t.exact?"exactly":t.inclusive?"at most":"less than"} ${t.maximum} element(s)`:t.type==="string"?n=`String must contain ${t.exact?"exactly":t.inclusive?"at most":"under"} ${t.maximum} character(s)`:t.type==="number"?n=`Number must be ${t.exact?"exactly":t.inclusive?"less than or equal to":"less than"} ${t.maximum}`:t.type==="bigint"?n=`BigInt must be ${t.exact?"exactly":t.inclusive?"less than or equal to":"less than"} ${t.maximum}`:t.type==="date"?n=`Date must be ${t.exact?"exactly":t.inclusive?"smaller than or equal to":"smaller than"} ${new Date(Number(t.maximum))}`:n="Invalid input";break;case m.custom:n="Invalid input";break;case m.invalid_intersection_types:n="Intersection results could not be merged";break;case m.not_multiple_of:n=`Number must be a multiple of ${t.multipleOf}`;break;case m.not_finite:n="Number must be finite";break;default:n=e.defaultError,k.assertNever(t)}return{message:n}},An=Oe;function ys(t){An=t}function ct(){return An}var dt=t=>{let{data:e,path:n,errorMaps:r,issueData:s}=t,a=[...n,...s.path||[]],o={...s,path:a};if(s.message!==void 0)return{...s,path:a,message:s.message};let i="",l=r.filter(c=>!!c).slice().reverse();for(let c of l)i=c(o,{data:e,defaultError:i}).message;return{...s,path:a,message:i}},vs=[];function h(t,e){let n=ct(),r=dt({issueData:e,data:t.data,path:t.path,errorMaps:[t.common.contextualErrorMap,t.schemaErrorMap,n,n===Oe?void 0:Oe].filter(s=>!!s)});t.common.issues.push(r)}var C=class t{constructor(){this.value="valid"}dirty(){this.value==="valid"&&(this.value="dirty")}abort(){this.value!=="aborted"&&(this.value="aborted")}static mergeArray(e,n){let r=[];for(let s of n){if(s.status==="aborted")return w;s.status==="dirty"&&e.dirty(),r.push(s.value)}return{status:e.value,value:r}}static async mergeObjectAsync(e,n){let r=[];for(let s of n){let a=await s.key,o=await s.value;r.push({key:a,value:o})}return t.mergeObjectSync(e,r)}static mergeObjectSync(e,n){let r={};for(let s of n){let{key:a,value:o}=s;if(a.status==="aborted"||o.status==="aborted")return w;a.status==="dirty"&&e.dirty(),o.status==="dirty"&&e.dirty(),a.value!=="__proto__"&&(typeof o.value<"u"||s.alwaysSet)&&(r[a.value]=o.value)}return{status:e.value,value:r}}},w=Object.freeze({status:"aborted"}),Pe=t=>({status:"dirty",value:t}),$=t=>({status:"valid",value:t}),Xt=t=>t.status==="aborted",Wt=t=>t.status==="dirty",Ge=t=>t.status==="valid",Ye=t=>typeof Promise<"u"&&t instanceof Promise;function ut(t,e,n,r){if(n==="a"&&!r)throw new TypeError("Private accessor was defined without a getter");if(typeof e=="function"?t!==e||!r:!e.has(t))throw new TypeError("Cannot read private member from an object whose class did not declare it");return n==="m"?r:n==="a"?r.call(t):r?r.value:e.get(t)}function Mn(t,e,n,r,s){if(r==="m")throw new TypeError("Private method is not writable");if(r==="a"&&!s)throw new TypeError("Private accessor was defined without a setter");if(typeof e=="function"?t!==e||!s:!e.has(t))throw new TypeError("Cannot write private member to an object whose class did not declare it");return r==="a"?s.call(t,n):s?s.value=n:e.set(t,n),n}var b;(function(t){t.errToObj=e=>typeof e=="string"?{message:e}:e||{},t.toString=e=>typeof e=="string"?e:e?.message})(b||(b={}));var Xe,We,Z=class{constructor(e,n,r,s){this._cachedPath=[],this.parent=e,this.data=n,this._path=r,this._key=s}get path(){return this._cachedPath.length||(this._key instanceof Array?this._cachedPath.push(...this._path,...this._key):this._cachedPath.push(...this._path,this._key)),this._cachedPath}},kn=(t,e)=>{if(Ge(e))return{success:!0,data:e.value};if(!t.common.issues.length)throw new Error("Validation failed but no issues detected.");return{success:!1,get error(){if(this._error)return this._error;let n=new D(t.common.issues);return this._error=n,this._error}}};function S(t){if(!t)return{};let{errorMap:e,invalid_type_error:n,required_error:r,description:s}=t;if(e&&(n||r))throw new Error(`Can't use "invalid_type_error" or "required_error" in conjunction with custom error map.`);return e?{errorMap:e,description:s}:{errorMap:(o,i)=>{var l,c;let{message:d}=t;return o.code==="invalid_enum_value"?{message:d??i.defaultError}:typeof i.data>"u"?{message:(l=d??r)!==null&&l!==void 0?l:i.defaultError}:o.code!=="invalid_type"?{message:i.defaultError}:{message:(c=d??n)!==null&&c!==void 0?c:i.defaultError}},description:s}}var T=class{constructor(e){this.spa=this.safeParseAsync,this._def=e,this.parse=this.parse.bind(this),this.safeParse=this.safeParse.bind(this),this.parseAsync=this.parseAsync.bind(this),this.safeParseAsync=this.safeParseAsync.bind(this),this.spa=this.spa.bind(this),this.refine=this.refine.bind(this),this.refinement=this.refinement.bind(this),this.superRefine=this.superRefine.bind(this),this.optional=this.optional.bind(this),this.nullable=this.nullable.bind(this),this.nullish=this.nullish.bind(this),this.array=this.array.bind(this),this.promise=this.promise.bind(this),this.or=this.or.bind(this),this.and=this.and.bind(this),this.transform=this.transform.bind(this),this.brand=this.brand.bind(this),this.default=this.default.bind(this),this.catch=this.catch.bind(this),this.describe=this.describe.bind(this),this.pipe=this.pipe.bind(this),this.readonly=this.readonly.bind(this),this.isNullable=this.isNullable.bind(this),this.isOptional=this.isOptional.bind(this)}get description(){return this._def.description}_getType(e){return re(e.data)}_getOrReturnCtx(e,n){return n||{common:e.parent.common,data:e.data,parsedType:re(e.data),schemaErrorMap:this._def.errorMap,path:e.path,parent:e.parent}}_processInputParams(e){return{status:new C,ctx:{common:e.parent.common,data:e.data,parsedType:re(e.data),schemaErrorMap:this._def.errorMap,path:e.path,parent:e.parent}}}_parseSync(e){let n=this._parse(e);if(Ye(n))throw new Error("Synchronous parse encountered promise.");return n}_parseAsync(e){let n=this._parse(e);return Promise.resolve(n)}parse(e,n){let r=this.safeParse(e,n);if(r.success)return r.data;throw r.error}safeParse(e,n){var r;let s={common:{issues:[],async:(r=n?.async)!==null&&r!==void 0?r:!1,contextualErrorMap:n?.errorMap},path:n?.path||[],schemaErrorMap:this._def.errorMap,parent:null,data:e,parsedType:re(e)},a=this._parseSync({data:e,path:s.path,parent:s});return kn(s,a)}async parseAsync(e,n){let r=await this.safeParseAsync(e,n);if(r.success)return r.data;throw r.error}async safeParseAsync(e,n){let r={common:{issues:[],contextualErrorMap:n?.errorMap,async:!0},path:n?.path||[],schemaErrorMap:this._def.errorMap,parent:null,data:e,parsedType:re(e)},s=this._parse({data:e,path:r.path,parent:r}),a=await(Ye(s)?s:Promise.resolve(s));return kn(r,a)}refine(e,n){let r=s=>typeof n=="string"||typeof n>"u"?{message:n}:typeof n=="function"?n(s):n;return this._refinement((s,a)=>{let o=e(s),i=()=>a.addIssue({code:m.custom,...r(s)});return typeof Promise<"u"&&o instanceof Promise?o.then(l=>l?!0:(i(),!1)):o?!0:(i(),!1)})}refinement(e,n){return this._refinement((r,s)=>e(r)?!0:(s.addIssue(typeof n=="function"?n(r,s):n),!1))}_refinement(e){return new H({schema:this,typeName:_.ZodEffects,effect:{type:"refinement",refinement:e}})}superRefine(e){return this._refinement(e)}optional(){return F.create(this,this._def)}nullable(){return G.create(this,this._def)}nullish(){return this.nullable().optional()}array(){return ee.create(this,this._def)}promise(){return oe.create(this,this._def)}or(e){return he.create([this,e],this._def)}and(e){return ye.create(this,e,this._def)}transform(e){return new H({...S(this._def),schema:this,typeName:_.ZodEffects,effect:{type:"transform",transform:e}})}default(e){let n=typeof e=="function"?e:()=>e;return new we({...S(this._def),innerType:this,defaultValue:n,typeName:_.ZodDefault})}brand(){return new Ke({typeName:_.ZodBranded,type:this,...S(this._def)})}catch(e){let n=typeof e=="function"?e:()=>e;return new Se({...S(this._def),innerType:this,catchValue:n,typeName:_.ZodCatch})}describe(e){let n=this.constructor;return new n({...this._def,description:e})}pipe(e){return Je.create(this,e)}readonly(){return Te.create(this)}isOptional(){return this.safeParse(void 0).success}isNullable(){return this.safeParse(null).success}},bs=/^c[^\s-]{8,}$/i,xs=/^[0-9a-z]+$/,_s=/^[0-9A-HJKMNP-TV-Z]{26}$/,ws=/^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/i,Ss=/^[a-z0-9_-]{21}$/i,Ts=/^[-+]?P(?!$)(?:(?:[-+]?\d+Y)|(?:[-+]?\d+[.,]\d+Y$))?(?:(?:[-+]?\d+M)|(?:[-+]?\d+[.,]\d+M$))?(?:(?:[-+]?\d+W)|(?:[-+]?\d+[.,]\d+W$))?(?:(?:[-+]?\d+D)|(?:[-+]?\d+[.,]\d+D$))?(?:T(?=[\d+-])(?:(?:[-+]?\d+H)|(?:[-+]?\d+[.,]\d+H$))?(?:(?:[-+]?\d+M)|(?:[-+]?\d+[.,]\d+M$))?(?:[-+]?\d+(?:[.,]\d+)?S)?)??$/,Es=/^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$/i,ks="^(\\p{Extended_Pictographic}|\\p{Emoji_Component})+$",Bt,Rs=/^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$/,As=/^(([a-f0-9]{1,4}:){7}|::([a-f0-9]{1,4}:){0,6}|([a-f0-9]{1,4}:){1}:([a-f0-9]{1,4}:){0,5}|([a-f0-9]{1,4}:){2}:([a-f0-9]{1,4}:){0,4}|([a-f0-9]{1,4}:){3}:([a-f0-9]{1,4}:){0,3}|([a-f0-9]{1,4}:){4}:([a-f0-9]{1,4}:){0,2}|([a-f0-9]{1,4}:){5}:([a-f0-9]{1,4}:){0,1})([a-f0-9]{1,4}|(((25[0-5])|(2[0-4][0-9])|(1[0-9]{2})|([0-9]{1,2}))\.){3}((25[0-5])|(2[0-4][0-9])|(1[0-9]{2})|([0-9]{1,2})))$/,Ms=/^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/,In="((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))",Is=new RegExp(`^${In}$`);function Ln(t){let e="([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d";return t.precision?e=`${e}\\.\\d{${t.precision}}`:t.precision==null&&(e=`${e}(\\.\\d+)?`),e}function Ls(t){return new RegExp(`^${Ln(t)}$`)}function Cn(t){let e=`${In}T${Ln(t)}`,n=[];return n.push(t.local?"Z?":"Z"),t.offset&&n.push("([+-]\\d{2}:?\\d{2})"),e=`${e}(${n.join("|")})`,new RegExp(`^${e}$`)}function Cs(t,e){return!!((e==="v4"||!e)&&Rs.test(t)||(e==="v6"||!e)&&As.test(t))}var se=class t extends T{_parse(e){if(this._def.coerce&&(e.data=String(e.data)),this._getType(e)!==y.string){let a=this._getOrReturnCtx(e);return h(a,{code:m.invalid_type,expected:y.string,received:a.parsedType}),w}let r=new C,s;for(let a of this._def.checks)if(a.kind==="min")e.data.length<a.value&&(s=this._getOrReturnCtx(e,s),h(s,{code:m.too_small,minimum:a.value,type:"string",inclusive:!0,exact:!1,message:a.message}),r.dirty());else if(a.kind==="max")e.data.length>a.value&&(s=this._getOrReturnCtx(e,s),h(s,{code:m.too_big,maximum:a.value,type:"string",inclusive:!0,exact:!1,message:a.message}),r.dirty());else if(a.kind==="length"){let o=e.data.length>a.value,i=e.data.length<a.value;(o||i)&&(s=this._getOrReturnCtx(e,s),o?h(s,{code:m.too_big,maximum:a.value,type:"string",inclusive:!0,exact:!0,message:a.message}):i&&h(s,{code:m.too_small,minimum:a.value,type:"string",inclusive:!0,exact:!0,message:a.message}),r.dirty())}else if(a.kind==="email")Es.test(e.data)||(s=this._getOrReturnCtx(e,s),h(s,{validation:"email",code:m.invalid_string,message:a.message}),r.dirty());else if(a.kind==="emoji")Bt||(Bt=new RegExp(ks,"u")),Bt.test(e.data)||(s=this._getOrReturnCtx(e,s),h(s,{validation:"emoji",code:m.invalid_string,message:a.message}),r.dirty());else if(a.kind==="uuid")ws.test(e.data)||(s=this._getOrReturnCtx(e,s),h(s,{validation:"uuid",code:m.invalid_string,message:a.message}),r.dirty());else if(a.kind==="nanoid")Ss.test(e.data)||(s=this._getOrReturnCtx(e,s),h(s,{validation:"nanoid",code:m.invalid_string,message:a.message}),r.dirty());else if(a.kind==="cuid")bs.test(e.data)||(s=this._getOrReturnCtx(e,s),h(s,{validation:"cuid",code:m.invalid_string,message:a.message}),r.dirty());else if(a.kind==="cuid2")xs.test(e.data)||(s=this._getOrReturnCtx(e,s),h(s,{validation:"cuid2",code:m.invalid_string,message:a.message}),r.dirty());else if(a.kind==="ulid")_s.test(e.data)||(s=this._getOrReturnCtx(e,s),h(s,{validation:"ulid",code:m.invalid_string,message:a.message}),r.dirty());else if(a.kind==="url")try{new URL(e.data)}catch{s=this._getOrReturnCtx(e,s),h(s,{validation:"url",code:m.invalid_string,message:a.message}),r.dirty()}else a.kind==="regex"?(a.regex.lastIndex=0,a.regex.test(e.data)||(s=this._getOrReturnCtx(e,s),h(s,{validation:"regex",code:m.invalid_string,message:a.message}),r.dirty())):a.kind==="trim"?e.data=e.data.trim():a.kind==="includes"?e.data.includes(a.value,a.position)||(s=this._getOrReturnCtx(e,s),h(s,{code:m.invalid_string,validation:{includes:a.value,position:a.position},message:a.message}),r.dirty()):a.kind==="toLowerCase"?e.data=e.data.toLowerCase():a.kind==="toUpperCase"?e.data=e.data.toUpperCase():a.kind==="startsWith"?e.data.startsWith(a.value)||(s=this._getOrReturnCtx(e,s),h(s,{code:m.invalid_string,validation:{startsWith:a.value},message:a.message}),r.dirty()):a.kind==="endsWith"?e.data.endsWith(a.value)||(s=this._getOrReturnCtx(e,s),h(s,{code:m.invalid_string,validation:{endsWith:a.value},message:a.message}),r.dirty()):a.kind==="datetime"?Cn(a).test(e.data)||(s=this._getOrReturnCtx(e,s),h(s,{code:m.invalid_string,validation:"datetime",message:a.message}),r.dirty()):a.kind==="date"?Is.test(e.data)||(s=this._getOrReturnCtx(e,s),h(s,{code:m.invalid_string,validation:"date",message:a.message}),r.dirty()):a.kind==="time"?Ls(a).test(e.data)||(s=this._getOrReturnCtx(e,s),h(s,{code:m.invalid_string,validation:"time",message:a.message}),r.dirty()):a.kind==="duration"?Ts.test(e.data)||(s=this._getOrReturnCtx(e,s),h(s,{validation:"duration",code:m.invalid_string,message:a.message}),r.dirty()):a.kind==="ip"?Cs(e.data,a.version)||(s=this._getOrReturnCtx(e,s),h(s,{validation:"ip",code:m.invalid_string,message:a.message}),r.dirty()):a.kind==="base64"?Ms.test(e.data)||(s=this._getOrReturnCtx(e,s),h(s,{validation:"base64",code:m.invalid_string,message:a.message}),r.dirty()):k.assertNever(a);return{status:r.value,value:e.data}}_regex(e,n,r){return this.refinement(s=>e.test(s),{validation:n,code:m.invalid_string,...b.errToObj(r)})}_addCheck(e){return new t({...this._def,checks:[...this._def.checks,e]})}email(e){return this._addCheck({kind:"email",...b.errToObj(e)})}url(e){return this._addCheck({kind:"url",...b.errToObj(e)})}emoji(e){return this._addCheck({kind:"emoji",...b.errToObj(e)})}uuid(e){return this._addCheck({kind:"uuid",...b.errToObj(e)})}nanoid(e){return this._addCheck({kind:"nanoid",...b.errToObj(e)})}cuid(e){return this._addCheck({kind:"cuid",...b.errToObj(e)})}cuid2(e){return this._addCheck({kind:"cuid2",...b.errToObj(e)})}ulid(e){return this._addCheck({kind:"ulid",...b.errToObj(e)})}base64(e){return this._addCheck({kind:"base64",...b.errToObj(e)})}ip(e){return this._addCheck({kind:"ip",...b.errToObj(e)})}datetime(e){var n,r;return typeof e=="string"?this._addCheck({kind:"datetime",precision:null,offset:!1,local:!1,message:e}):this._addCheck({kind:"datetime",precision:typeof e?.precision>"u"?null:e?.precision,offset:(n=e?.offset)!==null&&n!==void 0?n:!1,local:(r=e?.local)!==null&&r!==void 0?r:!1,...b.errToObj(e?.message)})}date(e){return this._addCheck({kind:"date",message:e})}time(e){return typeof e=="string"?this._addCheck({kind:"time",precision:null,message:e}):this._addCheck({kind:"time",precision:typeof e?.precision>"u"?null:e?.precision,...b.errToObj(e?.message)})}duration(e){return this._addCheck({kind:"duration",...b.errToObj(e)})}regex(e,n){return this._addCheck({kind:"regex",regex:e,...b.errToObj(n)})}includes(e,n){return this._addCheck({kind:"includes",value:e,position:n?.position,...b.errToObj(n?.message)})}startsWith(e,n){return this._addCheck({kind:"startsWith",value:e,...b.errToObj(n)})}endsWith(e,n){return this._addCheck({kind:"endsWith",value:e,...b.errToObj(n)})}min(e,n){return this._addCheck({kind:"min",value:e,...b.errToObj(n)})}max(e,n){return this._addCheck({kind:"max",value:e,...b.errToObj(n)})}length(e,n){return this._addCheck({kind:"length",value:e,...b.errToObj(n)})}nonempty(e){return this.min(1,b.errToObj(e))}trim(){return new t({...this._def,checks:[...this._def.checks,{kind:"trim"}]})}toLowerCase(){return new t({...this._def,checks:[...this._def.checks,{kind:"toLowerCase"}]})}toUpperCase(){return new t({...this._def,checks:[...this._def.checks,{kind:"toUpperCase"}]})}get isDatetime(){return!!this._def.checks.find(e=>e.kind==="datetime")}get isDate(){return!!this._def.checks.find(e=>e.kind==="date")}get isTime(){return!!this._def.checks.find(e=>e.kind==="time")}get isDuration(){return!!this._def.checks.find(e=>e.kind==="duration")}get isEmail(){return!!this._def.checks.find(e=>e.kind==="email")}get isURL(){return!!this._def.checks.find(e=>e.kind==="url")}get isEmoji(){return!!this._def.checks.find(e=>e.kind==="emoji")}get isUUID(){return!!this._def.checks.find(e=>e.kind==="uuid")}get isNANOID(){return!!this._def.checks.find(e=>e.kind==="nanoid")}get isCUID(){return!!this._def.checks.find(e=>e.kind==="cuid")}get isCUID2(){return!!this._def.checks.find(e=>e.kind==="cuid2")}get isULID(){return!!this._def.checks.find(e=>e.kind==="ulid")}get isIP(){return!!this._def.checks.find(e=>e.kind==="ip")}get isBase64(){return!!this._def.checks.find(e=>e.kind==="base64")}get minLength(){let e=null;for(let n of this._def.checks)n.kind==="min"&&(e===null||n.value>e)&&(e=n.value);return e}get maxLength(){let e=null;for(let n of this._def.checks)n.kind==="max"&&(e===null||n.value<e)&&(e=n.value);return e}};se.create=t=>{var e;return new se({checks:[],typeName:_.ZodString,coerce:(e=t?.coerce)!==null&&e!==void 0?e:!1,...S(t)})};function $s(t,e){let n=(t.toString().split(".")[1]||"").length,r=(e.toString().split(".")[1]||"").length,s=n>r?n:r,a=parseInt(t.toFixed(s).replace(".","")),o=parseInt(e.toFixed(s).replace(".",""));return a%o/Math.pow(10,s)}var de=class t extends T{constructor(){super(...arguments),this.min=this.gte,this.max=this.lte,this.step=this.multipleOf}_parse(e){if(this._def.coerce&&(e.data=Number(e.data)),this._getType(e)!==y.number){let a=this._getOrReturnCtx(e);return h(a,{code:m.invalid_type,expected:y.number,received:a.parsedType}),w}let r,s=new C;for(let a of this._def.checks)a.kind==="int"?k.isInteger(e.data)||(r=this._getOrReturnCtx(e,r),h(r,{code:m.invalid_type,expected:"integer",received:"float",message:a.message}),s.dirty()):a.kind==="min"?(a.inclusive?e.data<a.value:e.data<=a.value)&&(r=this._getOrReturnCtx(e,r),h(r,{code:m.too_small,minimum:a.value,type:"number",inclusive:a.inclusive,exact:!1,message:a.message}),s.dirty()):a.kind==="max"?(a.inclusive?e.data>a.value:e.data>=a.value)&&(r=this._getOrReturnCtx(e,r),h(r,{code:m.too_big,maximum:a.value,type:"number",inclusive:a.inclusive,exact:!1,message:a.message}),s.dirty()):a.kind==="multipleOf"?$s(e.data,a.value)!==0&&(r=this._getOrReturnCtx(e,r),h(r,{code:m.not_multiple_of,multipleOf:a.value,message:a.message}),s.dirty()):a.kind==="finite"?Number.isFinite(e.data)||(r=this._getOrReturnCtx(e,r),h(r,{code:m.not_finite,message:a.message}),s.dirty()):k.assertNever(a);return{status:s.value,value:e.data}}gte(e,n){return this.setLimit("min",e,!0,b.toString(n))}gt(e,n){return this.setLimit("min",e,!1,b.toString(n))}lte(e,n){return this.setLimit("max",e,!0,b.toString(n))}lt(e,n){return this.setLimit("max",e,!1,b.toString(n))}setLimit(e,n,r,s){return new t({...this._def,checks:[...this._def.checks,{kind:e,value:n,inclusive:r,message:b.toString(s)}]})}_addCheck(e){return new t({...this._def,checks:[...this._def.checks,e]})}int(e){return this._addCheck({kind:"int",message:b.toString(e)})}positive(e){return this._addCheck({kind:"min",value:0,inclusive:!1,message:b.toString(e)})}negative(e){return this._addCheck({kind:"max",value:0,inclusive:!1,message:b.toString(e)})}nonpositive(e){return this._addCheck({kind:"max",value:0,inclusive:!0,message:b.toString(e)})}nonnegative(e){return this._addCheck({kind:"min",value:0,inclusive:!0,message:b.toString(e)})}multipleOf(e,n){return this._addCheck({kind:"multipleOf",value:e,message:b.toString(n)})}finite(e){return this._addCheck({kind:"finite",message:b.toString(e)})}safe(e){return this._addCheck({kind:"min",inclusive:!0,value:Number.MIN_SAFE_INTEGER,message:b.toString(e)})._addCheck({kind:"max",inclusive:!0,value:Number.MAX_SAFE_INTEGER,message:b.toString(e)})}get minValue(){let e=null;for(let n of this._def.checks)n.kind==="min"&&(e===null||n.value>e)&&(e=n.value);return e}get maxValue(){let e=null;for(let n of this._def.checks)n.kind==="max"&&(e===null||n.value<e)&&(e=n.value);return e}get isInt(){return!!this._def.checks.find(e=>e.kind==="int"||e.kind==="multipleOf"&&k.isInteger(e.value))}get isFinite(){let e=null,n=null;for(let r of this._def.checks){if(r.kind==="finite"||r.kind==="int"||r.kind==="multipleOf")return!0;r.kind==="min"?(n===null||r.value>n)&&(n=r.value):r.kind==="max"&&(e===null||r.value<e)&&(e=r.value)}return Number.isFinite(n)&&Number.isFinite(e)}};de.create=t=>new de({checks:[],typeName:_.ZodNumber,coerce:t?.coerce||!1,...S(t)});var ue=class t extends T{constructor(){super(...arguments),this.min=this.gte,this.max=this.lte}_parse(e){if(this._def.coerce&&(e.data=BigInt(e.data)),this._getType(e)!==y.bigint){let a=this._getOrReturnCtx(e);return h(a,{code:m.invalid_type,expected:y.bigint,received:a.parsedType}),w}let r,s=new C;for(let a of this._def.checks)a.kind==="min"?(a.inclusive?e.data<a.value:e.data<=a.value)&&(r=this._getOrReturnCtx(e,r),h(r,{code:m.too_small,type:"bigint",minimum:a.value,inclusive:a.inclusive,message:a.message}),s.dirty()):a.kind==="max"?(a.inclusive?e.data>a.value:e.data>=a.value)&&(r=this._getOrReturnCtx(e,r),h(r,{code:m.too_big,type:"bigint",maximum:a.value,inclusive:a.inclusive,message:a.message}),s.dirty()):a.kind==="multipleOf"?e.data%a.value!==BigInt(0)&&(r=this._getOrReturnCtx(e,r),h(r,{code:m.not_multiple_of,multipleOf:a.value,message:a.message}),s.dirty()):k.assertNever(a);return{status:s.value,value:e.data}}gte(e,n){return this.setLimit("min",e,!0,b.toString(n))}gt(e,n){return this.setLimit("min",e,!1,b.toString(n))}lte(e,n){return this.setLimit("max",e,!0,b.toString(n))}lt(e,n){return this.setLimit("max",e,!1,b.toString(n))}setLimit(e,n,r,s){return new t({...this._def,checks:[...this._def.checks,{kind:e,value:n,inclusive:r,message:b.toString(s)}]})}_addCheck(e){return new t({...this._def,checks:[...this._def.checks,e]})}positive(e){return this._addCheck({kind:"min",value:BigInt(0),inclusive:!1,message:b.toString(e)})}negative(e){return this._addCheck({kind:"max",value:BigInt(0),inclusive:!1,message:b.toString(e)})}nonpositive(e){return this._addCheck({kind:"max",value:BigInt(0),inclusive:!0,message:b.toString(e)})}nonnegative(e){return this._addCheck({kind:"min",value:BigInt(0),inclusive:!0,message:b.toString(e)})}multipleOf(e,n){return this._addCheck({kind:"multipleOf",value:e,message:b.toString(n)})}get minValue(){let e=null;for(let n of this._def.checks)n.kind==="min"&&(e===null||n.value>e)&&(e=n.value);return e}get maxValue(){let e=null;for(let n of this._def.checks)n.kind==="max"&&(e===null||n.value<e)&&(e=n.value);return e}};ue.create=t=>{var e;return new ue({checks:[],typeName:_.ZodBigInt,coerce:(e=t?.coerce)!==null&&e!==void 0?e:!1,...S(t)})};var pe=class extends T{_parse(e){if(this._def.coerce&&(e.data=!!e.data),this._getType(e)!==y.boolean){let r=this._getOrReturnCtx(e);return h(r,{code:m.invalid_type,expected:y.boolean,received:r.parsedType}),w}return $(e.data)}};pe.create=t=>new pe({typeName:_.ZodBoolean,coerce:t?.coerce||!1,...S(t)});var fe=class t extends T{_parse(e){if(this._def.coerce&&(e.data=new Date(e.data)),this._getType(e)!==y.date){let a=this._getOrReturnCtx(e);return h(a,{code:m.invalid_type,expected:y.date,received:a.parsedType}),w}if(isNaN(e.data.getTime())){let a=this._getOrReturnCtx(e);return h(a,{code:m.invalid_date}),w}let r=new C,s;for(let a of this._def.checks)a.kind==="min"?e.data.getTime()<a.value&&(s=this._getOrReturnCtx(e,s),h(s,{code:m.too_small,message:a.message,inclusive:!0,exact:!1,minimum:a.value,type:"date"}),r.dirty()):a.kind==="max"?e.data.getTime()>a.value&&(s=this._getOrReturnCtx(e,s),h(s,{code:m.too_big,message:a.message,inclusive:!0,exact:!1,maximum:a.value,type:"date"}),r.dirty()):k.assertNever(a);return{status:r.value,value:new Date(e.data.getTime())}}_addCheck(e){return new t({...this._def,checks:[...this._def.checks,e]})}min(e,n){return this._addCheck({kind:"min",value:e.getTime(),message:b.toString(n)})}max(e,n){return this._addCheck({kind:"max",value:e.getTime(),message:b.toString(n)})}get minDate(){let e=null;for(let n of this._def.checks)n.kind==="min"&&(e===null||n.value>e)&&(e=n.value);return e!=null?new Date(e):null}get maxDate(){let e=null;for(let n of this._def.checks)n.kind==="max"&&(e===null||n.value<e)&&(e=n.value);return e!=null?new Date(e):null}};fe.create=t=>new fe({checks:[],coerce:t?.coerce||!1,typeName:_.ZodDate,...S(t)});var De=class extends T{_parse(e){if(this._getType(e)!==y.symbol){let r=this._getOrReturnCtx(e);return h(r,{code:m.invalid_type,expected:y.symbol,received:r.parsedType}),w}return $(e.data)}};De.create=t=>new De({typeName:_.ZodSymbol,...S(t)});var me=class extends T{_parse(e){if(this._getType(e)!==y.undefined){let r=this._getOrReturnCtx(e);return h(r,{code:m.invalid_type,expected:y.undefined,received:r.parsedType}),w}return $(e.data)}};me.create=t=>new me({typeName:_.ZodUndefined,...S(t)});var ge=class extends T{_parse(e){if(this._getType(e)!==y.null){let r=this._getOrReturnCtx(e);return h(r,{code:m.invalid_type,expected:y.null,received:r.parsedType}),w}return $(e.data)}};ge.create=t=>new ge({typeName:_.ZodNull,...S(t)});var ae=class extends T{constructor(){super(...arguments),this._any=!0}_parse(e){return $(e.data)}};ae.create=t=>new ae({typeName:_.ZodAny,...S(t)});var Q=class extends T{constructor(){super(...arguments),this._unknown=!0}_parse(e){return $(e.data)}};Q.create=t=>new Q({typeName:_.ZodUnknown,...S(t)});var z=class extends T{_parse(e){let n=this._getOrReturnCtx(e);return h(n,{code:m.invalid_type,expected:y.never,received:n.parsedType}),w}};z.create=t=>new z({typeName:_.ZodNever,...S(t)});var He=class extends T{_parse(e){if(this._getType(e)!==y.undefined){let r=this._getOrReturnCtx(e);return h(r,{code:m.invalid_type,expected:y.void,received:r.parsedType}),w}return $(e.data)}};He.create=t=>new He({typeName:_.ZodVoid,...S(t)});var ee=class t extends T{_parse(e){let{ctx:n,status:r}=this._processInputParams(e),s=this._def;if(n.parsedType!==y.array)return h(n,{code:m.invalid_type,expected:y.array,received:n.parsedType}),w;if(s.exactLength!==null){let o=n.data.length>s.exactLength.value,i=n.data.length<s.exactLength.value;(o||i)&&(h(n,{code:o?m.too_big:m.too_small,minimum:i?s.exactLength.value:void 0,maximum:o?s.exactLength.value:void 0,type:"array",inclusive:!0,exact:!0,message:s.exactLength.message}),r.dirty())}if(s.minLength!==null&&n.data.length<s.minLength.value&&(h(n,{code:m.too_small,minimum:s.minLength.value,type:"array",inclusive:!0,exact:!1,message:s.minLength.message}),r.dirty()),s.maxLength!==null&&n.data.length>s.maxLength.value&&(h(n,{code:m.too_big,maximum:s.maxLength.value,type:"array",inclusive:!0,exact:!1,message:s.maxLength.message}),r.dirty()),n.common.async)return Promise.all([...n.data].map((o,i)=>s.type._parseAsync(new Z(n,o,n.path,i)))).then(o=>C.mergeArray(r,o));let a=[...n.data].map((o,i)=>s.type._parseSync(new Z(n,o,n.path,i)));return C.mergeArray(r,a)}get element(){return this._def.type}min(e,n){return new t({...this._def,minLength:{value:e,message:b.toString(n)}})}max(e,n){return new t({...this._def,maxLength:{value:e,message:b.toString(n)}})}length(e,n){return new t({...this._def,exactLength:{value:e,message:b.toString(n)}})}nonempty(e){return this.min(1,e)}};ee.create=(t,e)=>new ee({type:t,minLength:null,maxLength:null,exactLength:null,typeName:_.ZodArray,...S(e)});function $e(t){if(t instanceof O){let e={};for(let n in t.shape){let r=t.shape[n];e[n]=F.create($e(r))}return new O({...t._def,shape:()=>e})}else return t instanceof ee?new ee({...t._def,type:$e(t.element)}):t instanceof F?F.create($e(t.unwrap())):t instanceof G?G.create($e(t.unwrap())):t instanceof W?W.create(t.items.map(e=>$e(e))):t}var O=class t extends T{constructor(){super(...arguments),this._cached=null,this.nonstrict=this.passthrough,this.augment=this.extend}_getCached(){if(this._cached!==null)return this._cached;let e=this._def.shape(),n=k.objectKeys(e);return this._cached={shape:e,keys:n}}_parse(e){if(this._getType(e)!==y.object){let c=this._getOrReturnCtx(e);return h(c,{code:m.invalid_type,expected:y.object,received:c.parsedType}),w}let{status:r,ctx:s}=this._processInputParams(e),{shape:a,keys:o}=this._getCached(),i=[];if(!(this._def.catchall instanceof z&&this._def.unknownKeys==="strip"))for(let c in s.data)o.includes(c)||i.push(c);let l=[];for(let c of o){let d=a[c],u=s.data[c];l.push({key:{status:"valid",value:c},value:d._parse(new Z(s,u,s.path,c)),alwaysSet:c in s.data})}if(this._def.catchall instanceof z){let c=this._def.unknownKeys;if(c==="passthrough")for(let d of i)l.push({key:{status:"valid",value:d},value:{status:"valid",value:s.data[d]}});else if(c==="strict")i.length>0&&(h(s,{code:m.unrecognized_keys,keys:i}),r.dirty());else if(c!=="strip")throw new Error("Internal ZodObject error: invalid unknownKeys value.")}else{let c=this._def.catchall;for(let d of i){let u=s.data[d];l.push({key:{status:"valid",value:d},value:c._parse(new Z(s,u,s.path,d)),alwaysSet:d in s.data})}}return s.common.async?Promise.resolve().then(async()=>{let c=[];for(let d of l){let u=await d.key,v=await d.value;c.push({key:u,value:v,alwaysSet:d.alwaysSet})}return c}).then(c=>C.mergeObjectSync(r,c)):C.mergeObjectSync(r,l)}get shape(){return this._def.shape()}strict(e){return b.errToObj,new t({...this._def,unknownKeys:"strict",...e!==void 0?{errorMap:(n,r)=>{var s,a,o,i;let l=(o=(a=(s=this._def).errorMap)===null||a===void 0?void 0:a.call(s,n,r).message)!==null&&o!==void 0?o:r.defaultError;return n.code==="unrecognized_keys"?{message:(i=b.errToObj(e).message)!==null&&i!==void 0?i:l}:{message:l}}}:{}})}strip(){return new t({...this._def,unknownKeys:"strip"})}passthrough(){return new t({...this._def,unknownKeys:"passthrough"})}extend(e){return new t({...this._def,shape:()=>({...this._def.shape(),...e})})}merge(e){return new t({unknownKeys:e._def.unknownKeys,catchall:e._def.catchall,shape:()=>({...this._def.shape(),...e._def.shape()}),typeName:_.ZodObject})}setKey(e,n){return this.augment({[e]:n})}catchall(e){return new t({...this._def,catchall:e})}pick(e){let n={};return k.objectKeys(e).forEach(r=>{e[r]&&this.shape[r]&&(n[r]=this.shape[r])}),new t({...this._def,shape:()=>n})}omit(e){let n={};return k.objectKeys(this.shape).forEach(r=>{e[r]||(n[r]=this.shape[r])}),new t({...this._def,shape:()=>n})}deepPartial(){return $e(this)}partial(e){let n={};return k.objectKeys(this.shape).forEach(r=>{let s=this.shape[r];e&&!e[r]?n[r]=s:n[r]=s.optional()}),new t({...this._def,shape:()=>n})}required(e){let n={};return k.objectKeys(this.shape).forEach(r=>{if(e&&!e[r])n[r]=this.shape[r];else{let a=this.shape[r];for(;a instanceof F;)a=a._def.innerType;n[r]=a}}),new t({...this._def,shape:()=>n})}keyof(){return $n(k.objectKeys(this.shape))}};O.create=(t,e)=>new O({shape:()=>t,unknownKeys:"strip",catchall:z.create(),typeName:_.ZodObject,...S(e)});O.strictCreate=(t,e)=>new O({shape:()=>t,unknownKeys:"strict",catchall:z.create(),typeName:_.ZodObject,...S(e)});O.lazycreate=(t,e)=>new O({shape:t,unknownKeys:"strip",catchall:z.create(),typeName:_.ZodObject,...S(e)});var he=class extends T{_parse(e){let{ctx:n}=this._processInputParams(e),r=this._def.options;function s(a){for(let i of a)if(i.result.status==="valid")return i.result;for(let i of a)if(i.result.status==="dirty")return n.common.issues.push(...i.ctx.common.issues),i.result;let o=a.map(i=>new D(i.ctx.common.issues));return h(n,{code:m.invalid_union,unionErrors:o}),w}if(n.common.async)return Promise.all(r.map(async a=>{let o={...n,common:{...n.common,issues:[]},parent:null};return{result:await a._parseAsync({data:n.data,path:n.path,parent:o}),ctx:o}})).then(s);{let a,o=[];for(let l of r){let c={...n,common:{...n.common,issues:[]},parent:null},d=l._parseSync({data:n.data,path:n.path,parent:c});if(d.status==="valid")return d;d.status==="dirty"&&!a&&(a={result:d,ctx:c}),c.common.issues.length&&o.push(c.common.issues)}if(a)return n.common.issues.push(...a.ctx.common.issues),a.result;let i=o.map(l=>new D(l));return h(n,{code:m.invalid_union,unionErrors:i}),w}}get options(){return this._def.options}};he.create=(t,e)=>new he({options:t,typeName:_.ZodUnion,...S(e)});var J=t=>t instanceof ve?J(t.schema):t instanceof H?J(t.innerType()):t instanceof be?[t.value]:t instanceof xe?t.options:t instanceof _e?k.objectValues(t.enum):t instanceof we?J(t._def.innerType):t instanceof me?[void 0]:t instanceof ge?[null]:t instanceof F?[void 0,...J(t.unwrap())]:t instanceof G?[null,...J(t.unwrap())]:t instanceof Ke||t instanceof Te?J(t.unwrap()):t instanceof Se?J(t._def.innerType):[],pt=class t extends T{_parse(e){let{ctx:n}=this._processInputParams(e);if(n.parsedType!==y.object)return h(n,{code:m.invalid_type,expected:y.object,received:n.parsedType}),w;let r=this.discriminator,s=n.data[r],a=this.optionsMap.get(s);return a?n.common.async?a._parseAsync({data:n.data,path:n.path,parent:n}):a._parseSync({data:n.data,path:n.path,parent:n}):(h(n,{code:m.invalid_union_discriminator,options:Array.from(this.optionsMap.keys()),path:[r]}),w)}get discriminator(){return this._def.discriminator}get options(){return this._def.options}get optionsMap(){return this._def.optionsMap}static create(e,n,r){let s=new Map;for(let a of n){let o=J(a.shape[e]);if(!o.length)throw new Error(`A discriminator value for key \`${e}\` could not be extracted from all schema options`);for(let i of o){if(s.has(i))throw new Error(`Discriminator property ${String(e)} has duplicate value ${String(i)}`);s.set(i,a)}}return new t({typeName:_.ZodDiscriminatedUnion,discriminator:e,options:n,optionsMap:s,...S(r)})}};function Gt(t,e){let n=re(t),r=re(e);if(t===e)return{valid:!0,data:t};if(n===y.object&&r===y.object){let s=k.objectKeys(e),a=k.objectKeys(t).filter(i=>s.indexOf(i)!==-1),o={...t,...e};for(let i of a){let l=Gt(t[i],e[i]);if(!l.valid)return{valid:!1};o[i]=l.data}return{valid:!0,data:o}}else if(n===y.array&&r===y.array){if(t.length!==e.length)return{valid:!1};let s=[];for(let a=0;a<t.length;a++){let o=t[a],i=e[a],l=Gt(o,i);if(!l.valid)return{valid:!1};s.push(l.data)}return{valid:!0,data:s}}else return n===y.date&&r===y.date&&+t==+e?{valid:!0,data:t}:{valid:!1}}var ye=class extends T{_parse(e){let{status:n,ctx:r}=this._processInputParams(e),s=(a,o)=>{if(Xt(a)||Xt(o))return w;let i=Gt(a.value,o.value);return i.valid?((Wt(a)||Wt(o))&&n.dirty(),{status:n.value,value:i.data}):(h(r,{code:m.invalid_intersection_types}),w)};return r.common.async?Promise.all([this._def.left._parseAsync({data:r.data,path:r.path,parent:r}),this._def.right._parseAsync({data:r.data,path:r.path,parent:r})]).then(([a,o])=>s(a,o)):s(this._def.left._parseSync({data:r.data,path:r.path,parent:r}),this._def.right._parseSync({data:r.data,path:r.path,parent:r}))}};ye.create=(t,e,n)=>new ye({left:t,right:e,typeName:_.ZodIntersection,...S(n)});var W=class t extends T{_parse(e){let{status:n,ctx:r}=this._processInputParams(e);if(r.parsedType!==y.array)return h(r,{code:m.invalid_type,expected:y.array,received:r.parsedType}),w;if(r.data.length<this._def.items.length)return h(r,{code:m.too_small,minimum:this._def.items.length,inclusive:!0,exact:!1,type:"array"}),w;!this._def.rest&&r.data.length>this._def.items.length&&(h(r,{code:m.too_big,maximum:this._def.items.length,inclusive:!0,exact:!1,type:"array"}),n.dirty());let a=[...r.data].map((o,i)=>{let l=this._def.items[i]||this._def.rest;return l?l._parse(new Z(r,o,r.path,i)):null}).filter(o=>!!o);return r.common.async?Promise.all(a).then(o=>C.mergeArray(n,o)):C.mergeArray(n,a)}get items(){return this._def.items}rest(e){return new t({...this._def,rest:e})}};W.create=(t,e)=>{if(!Array.isArray(t))throw new Error("You must pass an array of schemas to z.tuple([ ... ])");return new W({items:t,typeName:_.ZodTuple,rest:null,...S(e)})};var ft=class t extends T{get keySchema(){return this._def.keyType}get valueSchema(){return this._def.valueType}_parse(e){let{status:n,ctx:r}=this._processInputParams(e);if(r.parsedType!==y.object)return h(r,{code:m.invalid_type,expected:y.object,received:r.parsedType}),w;let s=[],a=this._def.keyType,o=this._def.valueType;for(let i in r.data)s.push({key:a._parse(new Z(r,i,r.path,i)),value:o._parse(new Z(r,r.data[i],r.path,i)),alwaysSet:i in r.data});return r.common.async?C.mergeObjectAsync(n,s):C.mergeObjectSync(n,s)}get element(){return this._def.valueType}static create(e,n,r){return n instanceof T?new t({keyType:e,valueType:n,typeName:_.ZodRecord,...S(r)}):new t({keyType:se.create(),valueType:e,typeName:_.ZodRecord,...S(n)})}},Ne=class extends T{get keySchema(){return this._def.keyType}get valueSchema(){return this._def.valueType}_parse(e){let{status:n,ctx:r}=this._processInputParams(e);if(r.parsedType!==y.map)return h(r,{code:m.invalid_type,expected:y.map,received:r.parsedType}),w;let s=this._def.keyType,a=this._def.valueType,o=[...r.data.entries()].map(([i,l],c)=>({key:s._parse(new Z(r,i,r.path,[c,"key"])),value:a._parse(new Z(r,l,r.path,[c,"value"]))}));if(r.common.async){let i=new Map;return Promise.resolve().then(async()=>{for(let l of o){let c=await l.key,d=await l.value;if(c.status==="aborted"||d.status==="aborted")return w;(c.status==="dirty"||d.status==="dirty")&&n.dirty(),i.set(c.value,d.value)}return{status:n.value,value:i}})}else{let i=new Map;for(let l of o){let c=l.key,d=l.value;if(c.status==="aborted"||d.status==="aborted")return w;(c.status==="dirty"||d.status==="dirty")&&n.dirty(),i.set(c.value,d.value)}return{status:n.value,value:i}}}};Ne.create=(t,e,n)=>new Ne({valueType:e,keyType:t,typeName:_.ZodMap,...S(n)});var je=class t extends T{_parse(e){let{status:n,ctx:r}=this._processInputParams(e);if(r.parsedType!==y.set)return h(r,{code:m.invalid_type,expected:y.set,received:r.parsedType}),w;let s=this._def;s.minSize!==null&&r.data.size<s.minSize.value&&(h(r,{code:m.too_small,minimum:s.minSize.value,type:"set",inclusive:!0,exact:!1,message:s.minSize.message}),n.dirty()),s.maxSize!==null&&r.data.size>s.maxSize.value&&(h(r,{code:m.too_big,maximum:s.maxSize.value,type:"set",inclusive:!0,exact:!1,message:s.maxSize.message}),n.dirty());let a=this._def.valueType;function o(l){let c=new Set;for(let d of l){if(d.status==="aborted")return w;d.status==="dirty"&&n.dirty(),c.add(d.value)}return{status:n.value,value:c}}let i=[...r.data.values()].map((l,c)=>a._parse(new Z(r,l,r.path,c)));return r.common.async?Promise.all(i).then(l=>o(l)):o(i)}min(e,n){return new t({...this._def,minSize:{value:e,message:b.toString(n)}})}max(e,n){return new t({...this._def,maxSize:{value:e,message:b.toString(n)}})}size(e,n){return this.min(e,n).max(e,n)}nonempty(e){return this.min(1,e)}};je.create=(t,e)=>new je({valueType:t,minSize:null,maxSize:null,typeName:_.ZodSet,...S(e)});var mt=class t extends T{constructor(){super(...arguments),this.validate=this.implement}_parse(e){let{ctx:n}=this._processInputParams(e);if(n.parsedType!==y.function)return h(n,{code:m.invalid_type,expected:y.function,received:n.parsedType}),w;function r(i,l){return dt({data:i,path:n.path,errorMaps:[n.common.contextualErrorMap,n.schemaErrorMap,ct(),Oe].filter(c=>!!c),issueData:{code:m.invalid_arguments,argumentsError:l}})}function s(i,l){return dt({data:i,path:n.path,errorMaps:[n.common.contextualErrorMap,n.schemaErrorMap,ct(),Oe].filter(c=>!!c),issueData:{code:m.invalid_return_type,returnTypeError:l}})}let a={errorMap:n.common.contextualErrorMap},o=n.data;if(this._def.returns instanceof oe){let i=this;return $(async function(...l){let c=new D([]),d=await i._def.args.parseAsync(l,a).catch(f=>{throw c.addIssue(r(l,f)),c}),u=await Reflect.apply(o,this,d);return await i._def.returns._def.type.parseAsync(u,a).catch(f=>{throw c.addIssue(s(u,f)),c})})}else{let i=this;return $(function(...l){let c=i._def.args.safeParse(l,a);if(!c.success)throw new D([r(l,c.error)]);let d=Reflect.apply(o,this,c.data),u=i._def.returns.safeParse(d,a);if(!u.success)throw new D([s(d,u.error)]);return u.data})}}parameters(){return this._def.args}returnType(){return this._def.returns}args(...e){return new t({...this._def,args:W.create(e).rest(Q.create())})}returns(e){return new t({...this._def,returns:e})}implement(e){return this.parse(e)}strictImplement(e){return this.parse(e)}static create(e,n,r){return new t({args:e||W.create([]).rest(Q.create()),returns:n||Q.create(),typeName:_.ZodFunction,...S(r)})}},ve=class extends T{get schema(){return this._def.getter()}_parse(e){let{ctx:n}=this._processInputParams(e);return this._def.getter()._parse({data:n.data,path:n.path,parent:n})}};ve.create=(t,e)=>new ve({getter:t,typeName:_.ZodLazy,...S(e)});var be=class extends T{_parse(e){if(e.data!==this._def.value){let n=this._getOrReturnCtx(e);return h(n,{received:n.data,code:m.invalid_literal,expected:this._def.value}),w}return{status:"valid",value:e.data}}get value(){return this._def.value}};be.create=(t,e)=>new be({value:t,typeName:_.ZodLiteral,...S(e)});function $n(t,e){return new xe({values:t,typeName:_.ZodEnum,...S(e)})}var xe=class t extends T{constructor(){super(...arguments),Xe.set(this,void 0)}_parse(e){if(typeof e.data!="string"){let n=this._getOrReturnCtx(e),r=this._def.values;return h(n,{expected:k.joinValues(r),received:n.parsedType,code:m.invalid_type}),w}if(ut(this,Xe,"f")||Mn(this,Xe,new Set(this._def.values),"f"),!ut(this,Xe,"f").has(e.data)){let n=this._getOrReturnCtx(e),r=this._def.values;return h(n,{received:n.data,code:m.invalid_enum_value,options:r}),w}return $(e.data)}get options(){return this._def.values}get enum(){let e={};for(let n of this._def.values)e[n]=n;return e}get Values(){let e={};for(let n of this._def.values)e[n]=n;return e}get Enum(){let e={};for(let n of this._def.values)e[n]=n;return e}extract(e,n=this._def){return t.create(e,{...this._def,...n})}exclude(e,n=this._def){return t.create(this.options.filter(r=>!e.includes(r)),{...this._def,...n})}};Xe=new WeakMap;xe.create=$n;var _e=class extends T{constructor(){super(...arguments),We.set(this,void 0)}_parse(e){let n=k.getValidEnumValues(this._def.values),r=this._getOrReturnCtx(e);if(r.parsedType!==y.string&&r.parsedType!==y.number){let s=k.objectValues(n);return h(r,{expected:k.joinValues(s),received:r.parsedType,code:m.invalid_type}),w}if(ut(this,We,"f")||Mn(this,We,new Set(k.getValidEnumValues(this._def.values)),"f"),!ut(this,We,"f").has(e.data)){let s=k.objectValues(n);return h(r,{received:r.data,code:m.invalid_enum_value,options:s}),w}return $(e.data)}get enum(){return this._def.values}};We=new WeakMap;_e.create=(t,e)=>new _e({values:t,typeName:_.ZodNativeEnum,...S(e)});var oe=class extends T{unwrap(){return this._def.type}_parse(e){let{ctx:n}=this._processInputParams(e);if(n.parsedType!==y.promise&&n.common.async===!1)return h(n,{code:m.invalid_type,expected:y.promise,received:n.parsedType}),w;let r=n.parsedType===y.promise?n.data:Promise.resolve(n.data);return $(r.then(s=>this._def.type.parseAsync(s,{path:n.path,errorMap:n.common.contextualErrorMap})))}};oe.create=(t,e)=>new oe({type:t,typeName:_.ZodPromise,...S(e)});var H=class extends T{innerType(){return this._def.schema}sourceType(){return this._def.schema._def.typeName===_.ZodEffects?this._def.schema.sourceType():this._def.schema}_parse(e){let{status:n,ctx:r}=this._processInputParams(e),s=this._def.effect||null,a={addIssue:o=>{h(r,o),o.fatal?n.abort():n.dirty()},get path(){return r.path}};if(a.addIssue=a.addIssue.bind(a),s.type==="preprocess"){let o=s.transform(r.data,a);if(r.common.async)return Promise.resolve(o).then(async i=>{if(n.value==="aborted")return w;let l=await this._def.schema._parseAsync({data:i,path:r.path,parent:r});return l.status==="aborted"?w:l.status==="dirty"||n.value==="dirty"?Pe(l.value):l});{if(n.value==="aborted")return w;let i=this._def.schema._parseSync({data:o,path:r.path,parent:r});return i.status==="aborted"?w:i.status==="dirty"||n.value==="dirty"?Pe(i.value):i}}if(s.type==="refinement"){let o=i=>{let l=s.refinement(i,a);if(r.common.async)return Promise.resolve(l);if(l instanceof Promise)throw new Error("Async refinement encountered during synchronous parse operation. Use .parseAsync instead.");return i};if(r.common.async===!1){let i=this._def.schema._parseSync({data:r.data,path:r.path,parent:r});return i.status==="aborted"?w:(i.status==="dirty"&&n.dirty(),o(i.value),{status:n.value,value:i.value})}else return this._def.schema._parseAsync({data:r.data,path:r.path,parent:r}).then(i=>i.status==="aborted"?w:(i.status==="dirty"&&n.dirty(),o(i.value).then(()=>({status:n.value,value:i.value}))))}if(s.type==="transform")if(r.common.async===!1){let o=this._def.schema._parseSync({data:r.data,path:r.path,parent:r});if(!Ge(o))return o;let i=s.transform(o.value,a);if(i instanceof Promise)throw new Error("Asynchronous transform encountered during synchronous parse operation. Use .parseAsync instead.");return{status:n.value,value:i}}else return this._def.schema._parseAsync({data:r.data,path:r.path,parent:r}).then(o=>Ge(o)?Promise.resolve(s.transform(o.value,a)).then(i=>({status:n.value,value:i})):o);k.assertNever(s)}};H.create=(t,e,n)=>new H({schema:t,typeName:_.ZodEffects,effect:e,...S(n)});H.createWithPreprocess=(t,e,n)=>new H({schema:e,effect:{type:"preprocess",transform:t},typeName:_.ZodEffects,...S(n)});var F=class extends T{_parse(e){return this._getType(e)===y.undefined?$(void 0):this._def.innerType._parse(e)}unwrap(){return this._def.innerType}};F.create=(t,e)=>new F({innerType:t,typeName:_.ZodOptional,...S(e)});var G=class extends T{_parse(e){return this._getType(e)===y.null?$(null):this._def.innerType._parse(e)}unwrap(){return this._def.innerType}};G.create=(t,e)=>new G({innerType:t,typeName:_.ZodNullable,...S(e)});var we=class extends T{_parse(e){let{ctx:n}=this._processInputParams(e),r=n.data;return n.parsedType===y.undefined&&(r=this._def.defaultValue()),this._def.innerType._parse({data:r,path:n.path,parent:n})}removeDefault(){return this._def.innerType}};we.create=(t,e)=>new we({innerType:t,typeName:_.ZodDefault,defaultValue:typeof e.default=="function"?e.default:()=>e.default,...S(e)});var Se=class extends T{_parse(e){let{ctx:n}=this._processInputParams(e),r={...n,common:{...n.common,issues:[]}},s=this._def.innerType._parse({data:r.data,path:r.path,parent:{...r}});return Ye(s)?s.then(a=>({status:"valid",value:a.status==="valid"?a.value:this._def.catchValue({get error(){return new D(r.common.issues)},input:r.data})})):{status:"valid",value:s.status==="valid"?s.value:this._def.catchValue({get error(){return new D(r.common.issues)},input:r.data})}}removeCatch(){return this._def.innerType}};Se.create=(t,e)=>new Se({innerType:t,typeName:_.ZodCatch,catchValue:typeof e.catch=="function"?e.catch:()=>e.catch,...S(e)});var qe=class extends T{_parse(e){if(this._getType(e)!==y.nan){let r=this._getOrReturnCtx(e);return h(r,{code:m.invalid_type,expected:y.nan,received:r.parsedType}),w}return{status:"valid",value:e.data}}};qe.create=t=>new qe({typeName:_.ZodNaN,...S(t)});var Ps=Symbol("zod_brand"),Ke=class extends T{_parse(e){let{ctx:n}=this._processInputParams(e),r=n.data;return this._def.type._parse({data:r,path:n.path,parent:n})}unwrap(){return this._def.type}},Je=class t extends T{_parse(e){let{status:n,ctx:r}=this._processInputParams(e);if(r.common.async)return(async()=>{let a=await this._def.in._parseAsync({data:r.data,path:r.path,parent:r});return a.status==="aborted"?w:a.status==="dirty"?(n.dirty(),Pe(a.value)):this._def.out._parseAsync({data:a.value,path:r.path,parent:r})})();{let s=this._def.in._parseSync({data:r.data,path:r.path,parent:r});return s.status==="aborted"?w:s.status==="dirty"?(n.dirty(),{status:"dirty",value:s.value}):this._def.out._parseSync({data:s.value,path:r.path,parent:r})}}static create(e,n){return new t({in:e,out:n,typeName:_.ZodPipeline})}},Te=class extends T{_parse(e){let n=this._def.innerType._parse(e),r=s=>(Ge(s)&&(s.value=Object.freeze(s.value)),s);return Ye(n)?n.then(s=>r(s)):r(n)}unwrap(){return this._def.innerType}};Te.create=(t,e)=>new Te({innerType:t,typeName:_.ZodReadonly,...S(e)});function Pn(t,e={},n){return t?ae.create().superRefine((r,s)=>{var a,o;if(!t(r)){let i=typeof e=="function"?e(r):typeof e=="string"?{message:e}:e,l=(o=(a=i.fatal)!==null&&a!==void 0?a:n)!==null&&o!==void 0?o:!0,c=typeof i=="string"?{message:i}:i;s.addIssue({code:"custom",...c,fatal:l})}}):ae.create()}var Os={object:O.lazycreate},_;(function(t){t.ZodString="ZodString",t.ZodNumber="ZodNumber",t.ZodNaN="ZodNaN",t.ZodBigInt="ZodBigInt",t.ZodBoolean="ZodBoolean",t.ZodDate="ZodDate",t.ZodSymbol="ZodSymbol",t.ZodUndefined="ZodUndefined",t.ZodNull="ZodNull",t.ZodAny="ZodAny",t.ZodUnknown="ZodUnknown",t.ZodNever="ZodNever",t.ZodVoid="ZodVoid",t.ZodArray="ZodArray",t.ZodObject="ZodObject",t.ZodUnion="ZodUnion",t.ZodDiscriminatedUnion="ZodDiscriminatedUnion",t.ZodIntersection="ZodIntersection",t.ZodTuple="ZodTuple",t.ZodRecord="ZodRecord",t.ZodMap="ZodMap",t.ZodSet="ZodSet",t.ZodFunction="ZodFunction",t.ZodLazy="ZodLazy",t.ZodLiteral="ZodLiteral",t.ZodEnum="ZodEnum",t.ZodEffects="ZodEffects",t.ZodNativeEnum="ZodNativeEnum",t.ZodOptional="ZodOptional",t.ZodNullable="ZodNullable",t.ZodDefault="ZodDefault",t.ZodCatch="ZodCatch",t.ZodPromise="ZodPromise",t.ZodBranded="ZodBranded",t.ZodPipeline="ZodPipeline",t.ZodReadonly="ZodReadonly"})(_||(_={}));var Ds=(t,e={message:`Input not instance of ${t.name}`})=>Pn(n=>n instanceof t,e),On=se.create,Dn=de.create,Hs=qe.create,Ns=ue.create,Hn=pe.create,js=fe.create,qs=De.create,Fs=me.create,Zs=ge.create,Us=ae.create,Vs=Q.create,Bs=z.create,zs=He.create,Xs=ee.create,Ws=O.create,Gs=O.strictCreate,Ys=he.create,Ks=pt.create,Js=ye.create,Qs=W.create,ea=ft.create,ta=Ne.create,na=je.create,ra=mt.create,sa=ve.create,aa=be.create,oa=xe.create,ia=_e.create,la=oe.create,Rn=H.create,ca=F.create,da=G.create,ua=H.createWithPreprocess,pa=Je.create,fa=()=>On().optional(),ma=()=>Dn().optional(),ga=()=>Hn().optional(),ha={string:t=>se.create({...t,coerce:!0}),number:t=>de.create({...t,coerce:!0}),boolean:t=>pe.create({...t,coerce:!0}),bigint:t=>ue.create({...t,coerce:!0}),date:t=>fe.create({...t,coerce:!0})},ya=w,p=Object.freeze({__proto__:null,defaultErrorMap:Oe,setErrorMap:ys,getErrorMap:ct,makeIssue:dt,EMPTY_PATH:vs,addIssueToContext:h,ParseStatus:C,INVALID:w,DIRTY:Pe,OK:$,isAborted:Xt,isDirty:Wt,isValid:Ge,isAsync:Ye,get util(){return k},get objectUtil(){return zt},ZodParsedType:y,getParsedType:re,ZodType:T,datetimeRegex:Cn,ZodString:se,ZodNumber:de,ZodBigInt:ue,ZodBoolean:pe,ZodDate:fe,ZodSymbol:De,ZodUndefined:me,ZodNull:ge,ZodAny:ae,ZodUnknown:Q,ZodNever:z,ZodVoid:He,ZodArray:ee,ZodObject:O,ZodUnion:he,ZodDiscriminatedUnion:pt,ZodIntersection:ye,ZodTuple:W,ZodRecord:ft,ZodMap:Ne,ZodSet:je,ZodFunction:mt,ZodLazy:ve,ZodLiteral:be,ZodEnum:xe,ZodNativeEnum:_e,ZodPromise:oe,ZodEffects:H,ZodTransformer:H,ZodOptional:F,ZodNullable:G,ZodDefault:we,ZodCatch:Se,ZodNaN:qe,BRAND:Ps,ZodBranded:Ke,ZodPipeline:Je,ZodReadonly:Te,custom:Pn,Schema:T,ZodSchema:T,late:Os,get ZodFirstPartyTypeKind(){return _},coerce:ha,any:Us,array:Xs,bigint:Ns,boolean:Hn,date:js,discriminatedUnion:Ks,effect:Rn,enum:oa,function:ra,instanceof:Ds,intersection:Js,lazy:sa,literal:aa,map:ta,nan:Hs,nativeEnum:ia,never:Bs,null:Zs,nullable:da,number:Dn,object:Ws,oboolean:ga,onumber:ma,optional:ca,ostring:fa,pipeline:pa,preprocess:ua,promise:la,record:ea,set:na,strictObject:Gs,string:On,symbol:qs,transformer:Rn,tuple:Qs,undefined:Fs,union:Ys,unknown:Vs,void:zs,NEVER:ya,ZodIssueCode:m,quotelessJson:hs,ZodError:D});function Yt(){try{if(typeof window<"u"&&typeof window.getContext=="function")return window.getContext();let t=window.SillyTavern;if(t&&typeof t.getContext=="function")return t.getContext()}catch(t){console.error("[开局框架] getContext 失败",t)}return null}var Nn=p.object({enabled:p.boolean().default(!0),contextRounds:p.number().int().default(3),group:p.string().default(""),updateFrequency:p.number().int().default(1),skipFloors:p.number().int().default(0),sendLatestRows:p.number().int().default(-1),sendRowsTemplate:p.string().default(""),extractTags:p.string().default(""),extractRules:p.array(p.object({start:p.string(),end:p.string()})).default([]),excludeTags:p.string().default(""),excludeRules:p.array(p.object({start:p.string(),end:p.string()})).default([])}),Kt=Nn.parse({}),gt=p.object({note:p.string().default(""),insertRule:p.string().default(""),updateRule:p.string().default(""),deleteRule:p.string().default("")}),va=p.object({uid:p.string(),name:p.string(),purpose:p.string().default(""),headers:p.array(p.string()),rows:p.array(p.array(p.union([p.string(),p.null()]))),sourceData:gt,updateConfig:Nn}),jn=p.object({version:p.literal(1),sheets:p.record(p.string(),va)});function Fe(){return{version:1,sheets:{}}}var ht=p.object({uid:p.string(),name:p.string(),purpose:p.string().default(""),scope:p.enum(["always","onSeed"]).default("always"),headers:p.array(p.string()),sourceData:gt,updateConfig:p.object({}).catchall(p.any()).default({})}),Qe=p.object({mode:p.enum(["tavern","custom"]).default("custom"),stream:p.boolean().default(!0),proxyPreset:p.string().default(""),apiUrl:p.string().default(""),apiKey:p.string().default(""),model:p.string().default(""),source:p.string().default("openai"),temperature:p.number().default(.6),maxTokens:p.union([p.number(),p.literal("same_as_preset"),p.literal("unset")]).default(2048),topP:p.union([p.number(),p.literal("same_as_preset"),p.literal("unset")]).default("unset")}),yt=Qe.extend({mode:p.enum(["tavern","custom"]).default("tavern")}),vt=p.object({contextRounds:p.number().int().default(3),updateFrequency:p.number().int().default(1),skipFloors:p.number().int().default(0),extractTags:p.string().default(""),excludeTags:p.string().default("")}),ba=p.object({role:p.enum(["system","user","assistant"]),content:p.string(),enabled:p.boolean().default(!0),note:p.string().default("")});var qn=[{name:"{{instructions}}",desc:'填表指令正文（本页下方"填表指令"输入框的内容会替换到这里）'},{name:"{{target_tables}}",desc:"本次要更新的表名清单（自动生成，不用手填）"},{name:"{{table_data}}",desc:"表数据：列定义、维护规则、当前所有行（自动渲染）"},{name:"{{messages}}",desc:'最近对话正文（按表的"读取对话轮数"截取，已做标签过滤）'},{name:"{{floor_info}}",desc:"楼层元信息（AI 回复计数、分组、读取轮数等）"},{name:"{{worldbook}}",desc:"世界书内容（自动读取全局 + 角色卡 + 聊天绑定的世界书：蓝灯条目全发，绿灯条目按关键词匹配最近对话；在下方开启该段才会发送）"},{name:"{{char_description}}",desc:"角色卡描述（在下方段里开启才会发送，当前版本内容为空）"},{name:"{{persona_description}}",desc:"用户设定 / 个人描述（在下方段里开启才会发送，当前版本内容为空）"}],Jt=p.object({segments:p.array(ba),instructions:p.string().default("")}),xo=p.object({fillApi:Qe,dialogueApi:yt,globalDefaults:vt,promptTemplate:Jt,autoFillEnabled:p.boolean().default(!0),maxRetries:p.number().int().default(1)}),xa=p.object({type:p.enum(["insert","update","delete"]),sheet:p.string(),rowId:p.number().int().optional(),cells:p.array(p.union([p.string(),p.null()])).optional()}),Fn=p.object({operations:p.array(xa)}),Zn={name:"table_fill_ops",description:"表格维护操作列表",value:{type:"object",properties:{operations:{type:"array",items:{type:"object",properties:{type:{type:"string",enum:["insert","update","delete"]},sheet:{type:"string",description:"表名或 uid"},rowId:{type:"integer",description:"update/delete 必填，1 基行号；insert 可省"},cells:{type:"array",items:{type:["string","null"]},description:"insert/update 的单元格值，按表头顺序"}},required:["type","sheet"]}}},required:["operations"]}};var Qt=[{role:"system",enabled:!0,note:"填表指令与输出格式",content:`你是表格维护 AI。根据下方【表数据】与【最近对话】更新指定表。
+function ye(t,e,n){return Math.max(e,Math.min(t,n))}function ve(t,e,n,r){return{x:Math.max(0,Math.min(t,Math.max(0,window.innerWidth-n))),y:Math.max(0,Math.min(e,Math.max(0,window.innerHeight-r)))}}var L;(function(t){t.assertEqual=s=>s;function e(s){}t.assertIs=e;function n(s){throw new Error}t.assertNever=n,t.arrayToEnum=s=>{let a={};for(let o of s)a[o]=o;return a},t.getValidEnumValues=s=>{let a=t.objectKeys(s).filter(i=>typeof s[s[i]]!="number"),o={};for(let i of a)o[i]=s[i];return t.objectValues(o)},t.objectValues=s=>t.objectKeys(s).map(function(a){return s[a]}),t.objectKeys=typeof Object.keys=="function"?s=>Object.keys(s):s=>{let a=[];for(let o in s)Object.prototype.hasOwnProperty.call(s,o)&&a.push(o);return a},t.find=(s,a)=>{for(let o of s)if(a(o))return o},t.isInteger=typeof Number.isInteger=="function"?s=>Number.isInteger(s):s=>typeof s=="number"&&isFinite(s)&&Math.floor(s)===s;function r(s,a=" | "){return s.map(o=>typeof o=="string"?`'${o}'`:o).join(a)}t.joinValues=r,t.jsonStringifyReplacer=(s,a)=>typeof a=="bigint"?a.toString():a})(L||(L={}));var tn;(function(t){t.mergeShapes=(e,n)=>({...e,...n})})(tn||(tn={}));var v=L.arrayToEnum(["string","nan","number","integer","float","boolean","date","bigint","symbol","function","undefined","null","array","object","unknown","promise","void","never","map","set"]),ue=t=>{switch(typeof t){case"undefined":return v.undefined;case"string":return v.string;case"number":return isNaN(t)?v.nan:v.number;case"boolean":return v.boolean;case"function":return v.function;case"bigint":return v.bigint;case"symbol":return v.symbol;case"object":return Array.isArray(t)?v.array:t===null?v.null:t.then&&typeof t.then=="function"&&t.catch&&typeof t.catch=="function"?v.promise:typeof Map<"u"&&t instanceof Map?v.map:typeof Set<"u"&&t instanceof Set?v.set:typeof Date<"u"&&t instanceof Date?v.date:v.object;default:return v.unknown}},g=L.arrayToEnum(["invalid_type","invalid_literal","custom","invalid_union","invalid_union_discriminator","invalid_enum_value","unrecognized_keys","invalid_arguments","invalid_return_type","invalid_date","invalid_string","too_small","too_big","invalid_intersection_types","not_multiple_of","not_finite"]),Ns=t=>JSON.stringify(t,null,2).replace(/"([^"]+)":/g,"$1:"),$=class t extends Error{constructor(e){super(),this.issues=[],this.addIssue=r=>{this.issues=[...this.issues,r]},this.addIssues=(r=[])=>{this.issues=[...this.issues,...r]};let n=new.target.prototype;Object.setPrototypeOf?Object.setPrototypeOf(this,n):this.__proto__=n,this.name="ZodError",this.issues=e}get errors(){return this.issues}format(e){let n=e||function(a){return a.message},r={_errors:[]},s=a=>{for(let o of a.issues)if(o.code==="invalid_union")o.unionErrors.map(s);else if(o.code==="invalid_return_type")s(o.returnTypeError);else if(o.code==="invalid_arguments")s(o.argumentsError);else if(o.path.length===0)r._errors.push(n(o));else{let i=r,l=0;for(;l<o.path.length;){let c=o.path[l];l===o.path.length-1?(i[c]=i[c]||{_errors:[]},i[c]._errors.push(n(o))):i[c]=i[c]||{_errors:[]},i=i[c],l++}}};return s(this),r}static assert(e){if(!(e instanceof t))throw new Error(`Not a ZodError: ${e}`)}toString(){return this.message}get message(){return JSON.stringify(this.issues,L.jsonStringifyReplacer,2)}get isEmpty(){return this.issues.length===0}flatten(e=n=>n.message){let n={},r=[];for(let s of this.issues)s.path.length>0?(n[s.path[0]]=n[s.path[0]]||[],n[s.path[0]].push(e(s))):r.push(e(s));return{formErrors:r,fieldErrors:n}}get formErrors(){return this.flatten()}};$.create=t=>new $(t);var Fe=(t,e)=>{let n;switch(t.code){case g.invalid_type:t.received===v.undefined?n="Required":n=`Expected ${t.expected}, received ${t.received}`;break;case g.invalid_literal:n=`Invalid literal value, expected ${JSON.stringify(t.expected,L.jsonStringifyReplacer)}`;break;case g.unrecognized_keys:n=`Unrecognized key(s) in object: ${L.joinValues(t.keys,", ")}`;break;case g.invalid_union:n="Invalid input";break;case g.invalid_union_discriminator:n=`Invalid discriminator value. Expected ${L.joinValues(t.options)}`;break;case g.invalid_enum_value:n=`Invalid enum value. Expected ${L.joinValues(t.options)}, received '${t.received}'`;break;case g.invalid_arguments:n="Invalid function arguments";break;case g.invalid_return_type:n="Invalid function return type";break;case g.invalid_date:n="Invalid date";break;case g.invalid_string:typeof t.validation=="object"?"includes"in t.validation?(n=`Invalid input: must include "${t.validation.includes}"`,typeof t.validation.position=="number"&&(n=`${n} at one or more positions greater than or equal to ${t.validation.position}`)):"startsWith"in t.validation?n=`Invalid input: must start with "${t.validation.startsWith}"`:"endsWith"in t.validation?n=`Invalid input: must end with "${t.validation.endsWith}"`:L.assertNever(t.validation):t.validation!=="regex"?n=`Invalid ${t.validation}`:n="Invalid";break;case g.too_small:t.type==="array"?n=`Array must contain ${t.exact?"exactly":t.inclusive?"at least":"more than"} ${t.minimum} element(s)`:t.type==="string"?n=`String must contain ${t.exact?"exactly":t.inclusive?"at least":"over"} ${t.minimum} character(s)`:t.type==="number"?n=`Number must be ${t.exact?"exactly equal to ":t.inclusive?"greater than or equal to ":"greater than "}${t.minimum}`:t.type==="date"?n=`Date must be ${t.exact?"exactly equal to ":t.inclusive?"greater than or equal to ":"greater than "}${new Date(Number(t.minimum))}`:n="Invalid input";break;case g.too_big:t.type==="array"?n=`Array must contain ${t.exact?"exactly":t.inclusive?"at most":"less than"} ${t.maximum} element(s)`:t.type==="string"?n=`String must contain ${t.exact?"exactly":t.inclusive?"at most":"under"} ${t.maximum} character(s)`:t.type==="number"?n=`Number must be ${t.exact?"exactly":t.inclusive?"less than or equal to":"less than"} ${t.maximum}`:t.type==="bigint"?n=`BigInt must be ${t.exact?"exactly":t.inclusive?"less than or equal to":"less than"} ${t.maximum}`:t.type==="date"?n=`Date must be ${t.exact?"exactly":t.inclusive?"smaller than or equal to":"smaller than"} ${new Date(Number(t.maximum))}`:n="Invalid input";break;case g.custom:n="Invalid input";break;case g.invalid_intersection_types:n="Intersection results could not be merged";break;case g.not_multiple_of:n=`Number must be a multiple of ${t.multipleOf}`;break;case g.not_finite:n="Number must be finite";break;default:n=e.defaultError,L.assertNever(t)}return{message:n}},Un=Fe;function $s(t){Un=t}function ft(){return Un}var mt=t=>{let{data:e,path:n,errorMaps:r,issueData:s}=t,a=[...n,...s.path||[]],o={...s,path:a};if(s.message!==void 0)return{...s,path:a,message:s.message};let i="",l=r.filter(c=>!!c).slice().reverse();for(let c of l)i=c(o,{data:e,defaultError:i}).message;return{...s,path:a,message:i}},Us=[];function y(t,e){let n=ft(),r=mt({issueData:e,data:t.data,path:t.path,errorMaps:[t.common.contextualErrorMap,t.schemaErrorMap,n,n===Fe?void 0:Fe].filter(s=>!!s)});t.common.issues.push(r)}var P=class t{constructor(){this.value="valid"}dirty(){this.value==="valid"&&(this.value="dirty")}abort(){this.value!=="aborted"&&(this.value="aborted")}static mergeArray(e,n){let r=[];for(let s of n){if(s.status==="aborted")return x;s.status==="dirty"&&e.dirty(),r.push(s.value)}return{status:e.value,value:r}}static async mergeObjectAsync(e,n){let r=[];for(let s of n){let a=await s.key,o=await s.value;r.push({key:a,value:o})}return t.mergeObjectSync(e,r)}static mergeObjectSync(e,n){let r={};for(let s of n){let{key:a,value:o}=s;if(a.status==="aborted"||o.status==="aborted")return x;a.status==="dirty"&&e.dirty(),o.status==="dirty"&&e.dirty(),a.value!=="__proto__"&&(typeof o.value<"u"||s.alwaysSet)&&(r[a.value]=o.value)}return{status:e.value,value:r}}},x=Object.freeze({status:"aborted"}),Ue=t=>({status:"dirty",value:t}),H=t=>({status:"valid",value:t}),nn=t=>t.status==="aborted",rn=t=>t.status==="dirty",et=t=>t.status==="valid",tt=t=>typeof Promise<"u"&&t instanceof Promise;function gt(t,e,n,r){if(n==="a"&&!r)throw new TypeError("Private accessor was defined without a getter");if(typeof e=="function"?t!==e||!r:!e.has(t))throw new TypeError("Cannot read private member from an object whose class did not declare it");return n==="m"?r:n==="a"?r.call(t):r?r.value:e.get(t)}function Fn(t,e,n,r,s){if(r==="m")throw new TypeError("Private method is not writable");if(r==="a"&&!s)throw new TypeError("Private accessor was defined without a setter");if(typeof e=="function"?t!==e||!s:!e.has(t))throw new TypeError("Cannot write private member to an object whose class did not declare it");return r==="a"?s.call(t,n):s?s.value=n:e.set(t,n),n}var E;(function(t){t.errToObj=e=>typeof e=="string"?{message:e}:e||{},t.toString=e=>typeof e=="string"?e:e?.message})(E||(E={}));var Ke,Je,Q=class{constructor(e,n,r,s){this._cachedPath=[],this.parent=e,this.data=n,this._path=r,this._key=s}get path(){return this._cachedPath.length||(this._key instanceof Array?this._cachedPath.push(...this._path,...this._key):this._cachedPath.push(...this._path,this._key)),this._cachedPath}},Nn=(t,e)=>{if(et(e))return{success:!0,data:e.value};if(!t.common.issues.length)throw new Error("Validation failed but no issues detected.");return{success:!1,get error(){if(this._error)return this._error;let n=new $(t.common.issues);return this._error=n,this._error}}};function S(t){if(!t)return{};let{errorMap:e,invalid_type_error:n,required_error:r,description:s}=t;if(e&&(n||r))throw new Error(`Can't use "invalid_type_error" or "required_error" in conjunction with custom error map.`);return e?{errorMap:e,description:s}:{errorMap:(o,i)=>{var l,c;let{message:d}=t;return o.code==="invalid_enum_value"?{message:d??i.defaultError}:typeof i.data>"u"?{message:(l=d??r)!==null&&l!==void 0?l:i.defaultError}:o.code!=="invalid_type"?{message:i.defaultError}:{message:(c=d??n)!==null&&c!==void 0?c:i.defaultError}},description:s}}var w=class{constructor(e){this.spa=this.safeParseAsync,this._def=e,this.parse=this.parse.bind(this),this.safeParse=this.safeParse.bind(this),this.parseAsync=this.parseAsync.bind(this),this.safeParseAsync=this.safeParseAsync.bind(this),this.spa=this.spa.bind(this),this.refine=this.refine.bind(this),this.refinement=this.refinement.bind(this),this.superRefine=this.superRefine.bind(this),this.optional=this.optional.bind(this),this.nullable=this.nullable.bind(this),this.nullish=this.nullish.bind(this),this.array=this.array.bind(this),this.promise=this.promise.bind(this),this.or=this.or.bind(this),this.and=this.and.bind(this),this.transform=this.transform.bind(this),this.brand=this.brand.bind(this),this.default=this.default.bind(this),this.catch=this.catch.bind(this),this.describe=this.describe.bind(this),this.pipe=this.pipe.bind(this),this.readonly=this.readonly.bind(this),this.isNullable=this.isNullable.bind(this),this.isOptional=this.isOptional.bind(this)}get description(){return this._def.description}_getType(e){return ue(e.data)}_getOrReturnCtx(e,n){return n||{common:e.parent.common,data:e.data,parsedType:ue(e.data),schemaErrorMap:this._def.errorMap,path:e.path,parent:e.parent}}_processInputParams(e){return{status:new P,ctx:{common:e.parent.common,data:e.data,parsedType:ue(e.data),schemaErrorMap:this._def.errorMap,path:e.path,parent:e.parent}}}_parseSync(e){let n=this._parse(e);if(tt(n))throw new Error("Synchronous parse encountered promise.");return n}_parseAsync(e){let n=this._parse(e);return Promise.resolve(n)}parse(e,n){let r=this.safeParse(e,n);if(r.success)return r.data;throw r.error}safeParse(e,n){var r;let s={common:{issues:[],async:(r=n?.async)!==null&&r!==void 0?r:!1,contextualErrorMap:n?.errorMap},path:n?.path||[],schemaErrorMap:this._def.errorMap,parent:null,data:e,parsedType:ue(e)},a=this._parseSync({data:e,path:s.path,parent:s});return Nn(s,a)}async parseAsync(e,n){let r=await this.safeParseAsync(e,n);if(r.success)return r.data;throw r.error}async safeParseAsync(e,n){let r={common:{issues:[],contextualErrorMap:n?.errorMap,async:!0},path:n?.path||[],schemaErrorMap:this._def.errorMap,parent:null,data:e,parsedType:ue(e)},s=this._parse({data:e,path:r.path,parent:r}),a=await(tt(s)?s:Promise.resolve(s));return Nn(r,a)}refine(e,n){let r=s=>typeof n=="string"||typeof n>"u"?{message:n}:typeof n=="function"?n(s):n;return this._refinement((s,a)=>{let o=e(s),i=()=>a.addIssue({code:g.custom,...r(s)});return typeof Promise<"u"&&o instanceof Promise?o.then(l=>l?!0:(i(),!1)):o?!0:(i(),!1)})}refinement(e,n){return this._refinement((r,s)=>e(r)?!0:(s.addIssue(typeof n=="function"?n(r,s):n),!1))}_refinement(e){return new U({schema:this,typeName:_.ZodEffects,effect:{type:"refinement",refinement:e}})}superRefine(e){return this._refinement(e)}optional(){return j.create(this,this._def)}nullable(){return K.create(this,this._def)}nullish(){return this.nullable().optional()}array(){return se.create(this,this._def)}promise(){return me.create(this,this._def)}or(e){return Te.create([this,e],this._def)}and(e){return Re.create(this,e,this._def)}transform(e){return new U({...S(this._def),schema:this,typeName:_.ZodEffects,effect:{type:"transform",transform:e}})}default(e){let n=typeof e=="function"?e:()=>e;return new Ce({...S(this._def),innerType:this,defaultValue:n,typeName:_.ZodDefault})}brand(){return new nt({typeName:_.ZodBranded,type:this,...S(this._def)})}catch(e){let n=typeof e=="function"?e:()=>e;return new De({...S(this._def),innerType:this,catchValue:n,typeName:_.ZodCatch})}describe(e){let n=this.constructor;return new n({...this._def,description:e})}pipe(e){return rt.create(this,e)}readonly(){return Pe.create(this)}isOptional(){return this.safeParse(void 0).success}isNullable(){return this.safeParse(null).success}},Fs=/^c[^\s-]{8,}$/i,qs=/^[0-9a-z]+$/,Ws=/^[0-9A-HJKMNP-TV-Z]{26}$/,js=/^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/i,Qs=/^[a-z0-9_-]{21}$/i,Xs=/^[-+]?P(?!$)(?:(?:[-+]?\d+Y)|(?:[-+]?\d+[.,]\d+Y$))?(?:(?:[-+]?\d+M)|(?:[-+]?\d+[.,]\d+M$))?(?:(?:[-+]?\d+W)|(?:[-+]?\d+[.,]\d+W$))?(?:(?:[-+]?\d+D)|(?:[-+]?\d+[.,]\d+D$))?(?:T(?=[\d+-])(?:(?:[-+]?\d+H)|(?:[-+]?\d+[.,]\d+H$))?(?:(?:[-+]?\d+M)|(?:[-+]?\d+[.,]\d+M$))?(?:[-+]?\d+(?:[.,]\d+)?S)?)??$/,Vs=/^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$/i,Bs="^(\\p{Extended_Pictographic}|\\p{Emoji_Component})+$",en,Zs=/^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$/,zs=/^(([a-f0-9]{1,4}:){7}|::([a-f0-9]{1,4}:){0,6}|([a-f0-9]{1,4}:){1}:([a-f0-9]{1,4}:){0,5}|([a-f0-9]{1,4}:){2}:([a-f0-9]{1,4}:){0,4}|([a-f0-9]{1,4}:){3}:([a-f0-9]{1,4}:){0,3}|([a-f0-9]{1,4}:){4}:([a-f0-9]{1,4}:){0,2}|([a-f0-9]{1,4}:){5}:([a-f0-9]{1,4}:){0,1})([a-f0-9]{1,4}|(((25[0-5])|(2[0-4][0-9])|(1[0-9]{2})|([0-9]{1,2}))\.){3}((25[0-5])|(2[0-4][0-9])|(1[0-9]{2})|([0-9]{1,2})))$/,Ys=/^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/,qn="((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))",Gs=new RegExp(`^${qn}$`);function Wn(t){let e="([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d";return t.precision?e=`${e}\\.\\d{${t.precision}}`:t.precision==null&&(e=`${e}(\\.\\d+)?`),e}function Ks(t){return new RegExp(`^${Wn(t)}$`)}function jn(t){let e=`${qn}T${Wn(t)}`,n=[];return n.push(t.local?"Z?":"Z"),t.offset&&n.push("([+-]\\d{2}:?\\d{2})"),e=`${e}(${n.join("|")})`,new RegExp(`^${e}$`)}function Js(t,e){return!!((e==="v4"||!e)&&Zs.test(t)||(e==="v6"||!e)&&zs.test(t))}var pe=class t extends w{_parse(e){if(this._def.coerce&&(e.data=String(e.data)),this._getType(e)!==v.string){let a=this._getOrReturnCtx(e);return y(a,{code:g.invalid_type,expected:v.string,received:a.parsedType}),x}let r=new P,s;for(let a of this._def.checks)if(a.kind==="min")e.data.length<a.value&&(s=this._getOrReturnCtx(e,s),y(s,{code:g.too_small,minimum:a.value,type:"string",inclusive:!0,exact:!1,message:a.message}),r.dirty());else if(a.kind==="max")e.data.length>a.value&&(s=this._getOrReturnCtx(e,s),y(s,{code:g.too_big,maximum:a.value,type:"string",inclusive:!0,exact:!1,message:a.message}),r.dirty());else if(a.kind==="length"){let o=e.data.length>a.value,i=e.data.length<a.value;(o||i)&&(s=this._getOrReturnCtx(e,s),o?y(s,{code:g.too_big,maximum:a.value,type:"string",inclusive:!0,exact:!0,message:a.message}):i&&y(s,{code:g.too_small,minimum:a.value,type:"string",inclusive:!0,exact:!0,message:a.message}),r.dirty())}else if(a.kind==="email")Vs.test(e.data)||(s=this._getOrReturnCtx(e,s),y(s,{validation:"email",code:g.invalid_string,message:a.message}),r.dirty());else if(a.kind==="emoji")en||(en=new RegExp(Bs,"u")),en.test(e.data)||(s=this._getOrReturnCtx(e,s),y(s,{validation:"emoji",code:g.invalid_string,message:a.message}),r.dirty());else if(a.kind==="uuid")js.test(e.data)||(s=this._getOrReturnCtx(e,s),y(s,{validation:"uuid",code:g.invalid_string,message:a.message}),r.dirty());else if(a.kind==="nanoid")Qs.test(e.data)||(s=this._getOrReturnCtx(e,s),y(s,{validation:"nanoid",code:g.invalid_string,message:a.message}),r.dirty());else if(a.kind==="cuid")Fs.test(e.data)||(s=this._getOrReturnCtx(e,s),y(s,{validation:"cuid",code:g.invalid_string,message:a.message}),r.dirty());else if(a.kind==="cuid2")qs.test(e.data)||(s=this._getOrReturnCtx(e,s),y(s,{validation:"cuid2",code:g.invalid_string,message:a.message}),r.dirty());else if(a.kind==="ulid")Ws.test(e.data)||(s=this._getOrReturnCtx(e,s),y(s,{validation:"ulid",code:g.invalid_string,message:a.message}),r.dirty());else if(a.kind==="url")try{new URL(e.data)}catch{s=this._getOrReturnCtx(e,s),y(s,{validation:"url",code:g.invalid_string,message:a.message}),r.dirty()}else a.kind==="regex"?(a.regex.lastIndex=0,a.regex.test(e.data)||(s=this._getOrReturnCtx(e,s),y(s,{validation:"regex",code:g.invalid_string,message:a.message}),r.dirty())):a.kind==="trim"?e.data=e.data.trim():a.kind==="includes"?e.data.includes(a.value,a.position)||(s=this._getOrReturnCtx(e,s),y(s,{code:g.invalid_string,validation:{includes:a.value,position:a.position},message:a.message}),r.dirty()):a.kind==="toLowerCase"?e.data=e.data.toLowerCase():a.kind==="toUpperCase"?e.data=e.data.toUpperCase():a.kind==="startsWith"?e.data.startsWith(a.value)||(s=this._getOrReturnCtx(e,s),y(s,{code:g.invalid_string,validation:{startsWith:a.value},message:a.message}),r.dirty()):a.kind==="endsWith"?e.data.endsWith(a.value)||(s=this._getOrReturnCtx(e,s),y(s,{code:g.invalid_string,validation:{endsWith:a.value},message:a.message}),r.dirty()):a.kind==="datetime"?jn(a).test(e.data)||(s=this._getOrReturnCtx(e,s),y(s,{code:g.invalid_string,validation:"datetime",message:a.message}),r.dirty()):a.kind==="date"?Gs.test(e.data)||(s=this._getOrReturnCtx(e,s),y(s,{code:g.invalid_string,validation:"date",message:a.message}),r.dirty()):a.kind==="time"?Ks(a).test(e.data)||(s=this._getOrReturnCtx(e,s),y(s,{code:g.invalid_string,validation:"time",message:a.message}),r.dirty()):a.kind==="duration"?Xs.test(e.data)||(s=this._getOrReturnCtx(e,s),y(s,{validation:"duration",code:g.invalid_string,message:a.message}),r.dirty()):a.kind==="ip"?Js(e.data,a.version)||(s=this._getOrReturnCtx(e,s),y(s,{validation:"ip",code:g.invalid_string,message:a.message}),r.dirty()):a.kind==="base64"?Ys.test(e.data)||(s=this._getOrReturnCtx(e,s),y(s,{validation:"base64",code:g.invalid_string,message:a.message}),r.dirty()):L.assertNever(a);return{status:r.value,value:e.data}}_regex(e,n,r){return this.refinement(s=>e.test(s),{validation:n,code:g.invalid_string,...E.errToObj(r)})}_addCheck(e){return new t({...this._def,checks:[...this._def.checks,e]})}email(e){return this._addCheck({kind:"email",...E.errToObj(e)})}url(e){return this._addCheck({kind:"url",...E.errToObj(e)})}emoji(e){return this._addCheck({kind:"emoji",...E.errToObj(e)})}uuid(e){return this._addCheck({kind:"uuid",...E.errToObj(e)})}nanoid(e){return this._addCheck({kind:"nanoid",...E.errToObj(e)})}cuid(e){return this._addCheck({kind:"cuid",...E.errToObj(e)})}cuid2(e){return this._addCheck({kind:"cuid2",...E.errToObj(e)})}ulid(e){return this._addCheck({kind:"ulid",...E.errToObj(e)})}base64(e){return this._addCheck({kind:"base64",...E.errToObj(e)})}ip(e){return this._addCheck({kind:"ip",...E.errToObj(e)})}datetime(e){var n,r;return typeof e=="string"?this._addCheck({kind:"datetime",precision:null,offset:!1,local:!1,message:e}):this._addCheck({kind:"datetime",precision:typeof e?.precision>"u"?null:e?.precision,offset:(n=e?.offset)!==null&&n!==void 0?n:!1,local:(r=e?.local)!==null&&r!==void 0?r:!1,...E.errToObj(e?.message)})}date(e){return this._addCheck({kind:"date",message:e})}time(e){return typeof e=="string"?this._addCheck({kind:"time",precision:null,message:e}):this._addCheck({kind:"time",precision:typeof e?.precision>"u"?null:e?.precision,...E.errToObj(e?.message)})}duration(e){return this._addCheck({kind:"duration",...E.errToObj(e)})}regex(e,n){return this._addCheck({kind:"regex",regex:e,...E.errToObj(n)})}includes(e,n){return this._addCheck({kind:"includes",value:e,position:n?.position,...E.errToObj(n?.message)})}startsWith(e,n){return this._addCheck({kind:"startsWith",value:e,...E.errToObj(n)})}endsWith(e,n){return this._addCheck({kind:"endsWith",value:e,...E.errToObj(n)})}min(e,n){return this._addCheck({kind:"min",value:e,...E.errToObj(n)})}max(e,n){return this._addCheck({kind:"max",value:e,...E.errToObj(n)})}length(e,n){return this._addCheck({kind:"length",value:e,...E.errToObj(n)})}nonempty(e){return this.min(1,E.errToObj(e))}trim(){return new t({...this._def,checks:[...this._def.checks,{kind:"trim"}]})}toLowerCase(){return new t({...this._def,checks:[...this._def.checks,{kind:"toLowerCase"}]})}toUpperCase(){return new t({...this._def,checks:[...this._def.checks,{kind:"toUpperCase"}]})}get isDatetime(){return!!this._def.checks.find(e=>e.kind==="datetime")}get isDate(){return!!this._def.checks.find(e=>e.kind==="date")}get isTime(){return!!this._def.checks.find(e=>e.kind==="time")}get isDuration(){return!!this._def.checks.find(e=>e.kind==="duration")}get isEmail(){return!!this._def.checks.find(e=>e.kind==="email")}get isURL(){return!!this._def.checks.find(e=>e.kind==="url")}get isEmoji(){return!!this._def.checks.find(e=>e.kind==="emoji")}get isUUID(){return!!this._def.checks.find(e=>e.kind==="uuid")}get isNANOID(){return!!this._def.checks.find(e=>e.kind==="nanoid")}get isCUID(){return!!this._def.checks.find(e=>e.kind==="cuid")}get isCUID2(){return!!this._def.checks.find(e=>e.kind==="cuid2")}get isULID(){return!!this._def.checks.find(e=>e.kind==="ulid")}get isIP(){return!!this._def.checks.find(e=>e.kind==="ip")}get isBase64(){return!!this._def.checks.find(e=>e.kind==="base64")}get minLength(){let e=null;for(let n of this._def.checks)n.kind==="min"&&(e===null||n.value>e)&&(e=n.value);return e}get maxLength(){let e=null;for(let n of this._def.checks)n.kind==="max"&&(e===null||n.value<e)&&(e=n.value);return e}};pe.create=t=>{var e;return new pe({checks:[],typeName:_.ZodString,coerce:(e=t?.coerce)!==null&&e!==void 0?e:!1,...S(t)})};function ea(t,e){let n=(t.toString().split(".")[1]||"").length,r=(e.toString().split(".")[1]||"").length,s=n>r?n:r,a=parseInt(t.toFixed(s).replace(".","")),o=parseInt(e.toFixed(s).replace(".",""));return a%o/Math.pow(10,s)}var Ee=class t extends w{constructor(){super(...arguments),this.min=this.gte,this.max=this.lte,this.step=this.multipleOf}_parse(e){if(this._def.coerce&&(e.data=Number(e.data)),this._getType(e)!==v.number){let a=this._getOrReturnCtx(e);return y(a,{code:g.invalid_type,expected:v.number,received:a.parsedType}),x}let r,s=new P;for(let a of this._def.checks)a.kind==="int"?L.isInteger(e.data)||(r=this._getOrReturnCtx(e,r),y(r,{code:g.invalid_type,expected:"integer",received:"float",message:a.message}),s.dirty()):a.kind==="min"?(a.inclusive?e.data<a.value:e.data<=a.value)&&(r=this._getOrReturnCtx(e,r),y(r,{code:g.too_small,minimum:a.value,type:"number",inclusive:a.inclusive,exact:!1,message:a.message}),s.dirty()):a.kind==="max"?(a.inclusive?e.data>a.value:e.data>=a.value)&&(r=this._getOrReturnCtx(e,r),y(r,{code:g.too_big,maximum:a.value,type:"number",inclusive:a.inclusive,exact:!1,message:a.message}),s.dirty()):a.kind==="multipleOf"?ea(e.data,a.value)!==0&&(r=this._getOrReturnCtx(e,r),y(r,{code:g.not_multiple_of,multipleOf:a.value,message:a.message}),s.dirty()):a.kind==="finite"?Number.isFinite(e.data)||(r=this._getOrReturnCtx(e,r),y(r,{code:g.not_finite,message:a.message}),s.dirty()):L.assertNever(a);return{status:s.value,value:e.data}}gte(e,n){return this.setLimit("min",e,!0,E.toString(n))}gt(e,n){return this.setLimit("min",e,!1,E.toString(n))}lte(e,n){return this.setLimit("max",e,!0,E.toString(n))}lt(e,n){return this.setLimit("max",e,!1,E.toString(n))}setLimit(e,n,r,s){return new t({...this._def,checks:[...this._def.checks,{kind:e,value:n,inclusive:r,message:E.toString(s)}]})}_addCheck(e){return new t({...this._def,checks:[...this._def.checks,e]})}int(e){return this._addCheck({kind:"int",message:E.toString(e)})}positive(e){return this._addCheck({kind:"min",value:0,inclusive:!1,message:E.toString(e)})}negative(e){return this._addCheck({kind:"max",value:0,inclusive:!1,message:E.toString(e)})}nonpositive(e){return this._addCheck({kind:"max",value:0,inclusive:!0,message:E.toString(e)})}nonnegative(e){return this._addCheck({kind:"min",value:0,inclusive:!0,message:E.toString(e)})}multipleOf(e,n){return this._addCheck({kind:"multipleOf",value:e,message:E.toString(n)})}finite(e){return this._addCheck({kind:"finite",message:E.toString(e)})}safe(e){return this._addCheck({kind:"min",inclusive:!0,value:Number.MIN_SAFE_INTEGER,message:E.toString(e)})._addCheck({kind:"max",inclusive:!0,value:Number.MAX_SAFE_INTEGER,message:E.toString(e)})}get minValue(){let e=null;for(let n of this._def.checks)n.kind==="min"&&(e===null||n.value>e)&&(e=n.value);return e}get maxValue(){let e=null;for(let n of this._def.checks)n.kind==="max"&&(e===null||n.value<e)&&(e=n.value);return e}get isInt(){return!!this._def.checks.find(e=>e.kind==="int"||e.kind==="multipleOf"&&L.isInteger(e.value))}get isFinite(){let e=null,n=null;for(let r of this._def.checks){if(r.kind==="finite"||r.kind==="int"||r.kind==="multipleOf")return!0;r.kind==="min"?(n===null||r.value>n)&&(n=r.value):r.kind==="max"&&(e===null||r.value<e)&&(e=r.value)}return Number.isFinite(n)&&Number.isFinite(e)}};Ee.create=t=>new Ee({checks:[],typeName:_.ZodNumber,coerce:t?.coerce||!1,...S(t)});var be=class t extends w{constructor(){super(...arguments),this.min=this.gte,this.max=this.lte}_parse(e){if(this._def.coerce&&(e.data=BigInt(e.data)),this._getType(e)!==v.bigint){let a=this._getOrReturnCtx(e);return y(a,{code:g.invalid_type,expected:v.bigint,received:a.parsedType}),x}let r,s=new P;for(let a of this._def.checks)a.kind==="min"?(a.inclusive?e.data<a.value:e.data<=a.value)&&(r=this._getOrReturnCtx(e,r),y(r,{code:g.too_small,type:"bigint",minimum:a.value,inclusive:a.inclusive,message:a.message}),s.dirty()):a.kind==="max"?(a.inclusive?e.data>a.value:e.data>=a.value)&&(r=this._getOrReturnCtx(e,r),y(r,{code:g.too_big,type:"bigint",maximum:a.value,inclusive:a.inclusive,message:a.message}),s.dirty()):a.kind==="multipleOf"?e.data%a.value!==BigInt(0)&&(r=this._getOrReturnCtx(e,r),y(r,{code:g.not_multiple_of,multipleOf:a.value,message:a.message}),s.dirty()):L.assertNever(a);return{status:s.value,value:e.data}}gte(e,n){return this.setLimit("min",e,!0,E.toString(n))}gt(e,n){return this.setLimit("min",e,!1,E.toString(n))}lte(e,n){return this.setLimit("max",e,!0,E.toString(n))}lt(e,n){return this.setLimit("max",e,!1,E.toString(n))}setLimit(e,n,r,s){return new t({...this._def,checks:[...this._def.checks,{kind:e,value:n,inclusive:r,message:E.toString(s)}]})}_addCheck(e){return new t({...this._def,checks:[...this._def.checks,e]})}positive(e){return this._addCheck({kind:"min",value:BigInt(0),inclusive:!1,message:E.toString(e)})}negative(e){return this._addCheck({kind:"max",value:BigInt(0),inclusive:!1,message:E.toString(e)})}nonpositive(e){return this._addCheck({kind:"max",value:BigInt(0),inclusive:!0,message:E.toString(e)})}nonnegative(e){return this._addCheck({kind:"min",value:BigInt(0),inclusive:!0,message:E.toString(e)})}multipleOf(e,n){return this._addCheck({kind:"multipleOf",value:e,message:E.toString(n)})}get minValue(){let e=null;for(let n of this._def.checks)n.kind==="min"&&(e===null||n.value>e)&&(e=n.value);return e}get maxValue(){let e=null;for(let n of this._def.checks)n.kind==="max"&&(e===null||n.value<e)&&(e=n.value);return e}};be.create=t=>{var e;return new be({checks:[],typeName:_.ZodBigInt,coerce:(e=t?.coerce)!==null&&e!==void 0?e:!1,...S(t)})};var _e=class extends w{_parse(e){if(this._def.coerce&&(e.data=!!e.data),this._getType(e)!==v.boolean){let r=this._getOrReturnCtx(e);return y(r,{code:g.invalid_type,expected:v.boolean,received:r.parsedType}),x}return H(e.data)}};_e.create=t=>new _e({typeName:_.ZodBoolean,coerce:t?.coerce||!1,...S(t)});var xe=class t extends w{_parse(e){if(this._def.coerce&&(e.data=new Date(e.data)),this._getType(e)!==v.date){let a=this._getOrReturnCtx(e);return y(a,{code:g.invalid_type,expected:v.date,received:a.parsedType}),x}if(isNaN(e.data.getTime())){let a=this._getOrReturnCtx(e);return y(a,{code:g.invalid_date}),x}let r=new P,s;for(let a of this._def.checks)a.kind==="min"?e.data.getTime()<a.value&&(s=this._getOrReturnCtx(e,s),y(s,{code:g.too_small,message:a.message,inclusive:!0,exact:!1,minimum:a.value,type:"date"}),r.dirty()):a.kind==="max"?e.data.getTime()>a.value&&(s=this._getOrReturnCtx(e,s),y(s,{code:g.too_big,message:a.message,inclusive:!0,exact:!1,maximum:a.value,type:"date"}),r.dirty()):L.assertNever(a);return{status:r.value,value:new Date(e.data.getTime())}}_addCheck(e){return new t({...this._def,checks:[...this._def.checks,e]})}min(e,n){return this._addCheck({kind:"min",value:e.getTime(),message:E.toString(n)})}max(e,n){return this._addCheck({kind:"max",value:e.getTime(),message:E.toString(n)})}get minDate(){let e=null;for(let n of this._def.checks)n.kind==="min"&&(e===null||n.value>e)&&(e=n.value);return e!=null?new Date(e):null}get maxDate(){let e=null;for(let n of this._def.checks)n.kind==="max"&&(e===null||n.value<e)&&(e=n.value);return e!=null?new Date(e):null}};xe.create=t=>new xe({checks:[],coerce:t?.coerce||!1,typeName:_.ZodDate,...S(t)});var qe=class extends w{_parse(e){if(this._getType(e)!==v.symbol){let r=this._getOrReturnCtx(e);return y(r,{code:g.invalid_type,expected:v.symbol,received:r.parsedType}),x}return H(e.data)}};qe.create=t=>new qe({typeName:_.ZodSymbol,...S(t)});var Se=class extends w{_parse(e){if(this._getType(e)!==v.undefined){let r=this._getOrReturnCtx(e);return y(r,{code:g.invalid_type,expected:v.undefined,received:r.parsedType}),x}return H(e.data)}};Se.create=t=>new Se({typeName:_.ZodUndefined,...S(t)});var we=class extends w{_parse(e){if(this._getType(e)!==v.null){let r=this._getOrReturnCtx(e);return y(r,{code:g.invalid_type,expected:v.null,received:r.parsedType}),x}return H(e.data)}};we.create=t=>new we({typeName:_.ZodNull,...S(t)});var fe=class extends w{constructor(){super(...arguments),this._any=!0}_parse(e){return H(e.data)}};fe.create=t=>new fe({typeName:_.ZodAny,...S(t)});var re=class extends w{constructor(){super(...arguments),this._unknown=!0}_parse(e){return H(e.data)}};re.create=t=>new re({typeName:_.ZodUnknown,...S(t)});var Z=class extends w{_parse(e){let n=this._getOrReturnCtx(e);return y(n,{code:g.invalid_type,expected:v.never,received:n.parsedType}),x}};Z.create=t=>new Z({typeName:_.ZodNever,...S(t)});var We=class extends w{_parse(e){if(this._getType(e)!==v.undefined){let r=this._getOrReturnCtx(e);return y(r,{code:g.invalid_type,expected:v.void,received:r.parsedType}),x}return H(e.data)}};We.create=t=>new We({typeName:_.ZodVoid,...S(t)});var se=class t extends w{_parse(e){let{ctx:n,status:r}=this._processInputParams(e),s=this._def;if(n.parsedType!==v.array)return y(n,{code:g.invalid_type,expected:v.array,received:n.parsedType}),x;if(s.exactLength!==null){let o=n.data.length>s.exactLength.value,i=n.data.length<s.exactLength.value;(o||i)&&(y(n,{code:o?g.too_big:g.too_small,minimum:i?s.exactLength.value:void 0,maximum:o?s.exactLength.value:void 0,type:"array",inclusive:!0,exact:!0,message:s.exactLength.message}),r.dirty())}if(s.minLength!==null&&n.data.length<s.minLength.value&&(y(n,{code:g.too_small,minimum:s.minLength.value,type:"array",inclusive:!0,exact:!1,message:s.minLength.message}),r.dirty()),s.maxLength!==null&&n.data.length>s.maxLength.value&&(y(n,{code:g.too_big,maximum:s.maxLength.value,type:"array",inclusive:!0,exact:!1,message:s.maxLength.message}),r.dirty()),n.common.async)return Promise.all([...n.data].map((o,i)=>s.type._parseAsync(new Q(n,o,n.path,i)))).then(o=>P.mergeArray(r,o));let a=[...n.data].map((o,i)=>s.type._parseSync(new Q(n,o,n.path,i)));return P.mergeArray(r,a)}get element(){return this._def.type}min(e,n){return new t({...this._def,minLength:{value:e,message:E.toString(n)}})}max(e,n){return new t({...this._def,maxLength:{value:e,message:E.toString(n)}})}length(e,n){return new t({...this._def,exactLength:{value:e,message:E.toString(n)}})}nonempty(e){return this.min(1,e)}};se.create=(t,e)=>new se({type:t,minLength:null,maxLength:null,exactLength:null,typeName:_.ZodArray,...S(e)});function $e(t){if(t instanceof N){let e={};for(let n in t.shape){let r=t.shape[n];e[n]=j.create($e(r))}return new N({...t._def,shape:()=>e})}else return t instanceof se?new se({...t._def,type:$e(t.element)}):t instanceof j?j.create($e(t.unwrap())):t instanceof K?K.create($e(t.unwrap())):t instanceof G?G.create(t.items.map(e=>$e(e))):t}var N=class t extends w{constructor(){super(...arguments),this._cached=null,this.nonstrict=this.passthrough,this.augment=this.extend}_getCached(){if(this._cached!==null)return this._cached;let e=this._def.shape(),n=L.objectKeys(e);return this._cached={shape:e,keys:n}}_parse(e){if(this._getType(e)!==v.object){let c=this._getOrReturnCtx(e);return y(c,{code:g.invalid_type,expected:v.object,received:c.parsedType}),x}let{status:r,ctx:s}=this._processInputParams(e),{shape:a,keys:o}=this._getCached(),i=[];if(!(this._def.catchall instanceof Z&&this._def.unknownKeys==="strip"))for(let c in s.data)o.includes(c)||i.push(c);let l=[];for(let c of o){let d=a[c],u=s.data[c];l.push({key:{status:"valid",value:c},value:d._parse(new Q(s,u,s.path,c)),alwaysSet:c in s.data})}if(this._def.catchall instanceof Z){let c=this._def.unknownKeys;if(c==="passthrough")for(let d of i)l.push({key:{status:"valid",value:d},value:{status:"valid",value:s.data[d]}});else if(c==="strict")i.length>0&&(y(s,{code:g.unrecognized_keys,keys:i}),r.dirty());else if(c!=="strip")throw new Error("Internal ZodObject error: invalid unknownKeys value.")}else{let c=this._def.catchall;for(let d of i){let u=s.data[d];l.push({key:{status:"valid",value:d},value:c._parse(new Q(s,u,s.path,d)),alwaysSet:d in s.data})}}return s.common.async?Promise.resolve().then(async()=>{let c=[];for(let d of l){let u=await d.key,h=await d.value;c.push({key:u,value:h,alwaysSet:d.alwaysSet})}return c}).then(c=>P.mergeObjectSync(r,c)):P.mergeObjectSync(r,l)}get shape(){return this._def.shape()}strict(e){return E.errToObj,new t({...this._def,unknownKeys:"strict",...e!==void 0?{errorMap:(n,r)=>{var s,a,o,i;let l=(o=(a=(s=this._def).errorMap)===null||a===void 0?void 0:a.call(s,n,r).message)!==null&&o!==void 0?o:r.defaultError;return n.code==="unrecognized_keys"?{message:(i=E.errToObj(e).message)!==null&&i!==void 0?i:l}:{message:l}}}:{}})}strip(){return new t({...this._def,unknownKeys:"strip"})}passthrough(){return new t({...this._def,unknownKeys:"passthrough"})}extend(e){return new t({...this._def,shape:()=>({...this._def.shape(),...e})})}merge(e){return new t({unknownKeys:e._def.unknownKeys,catchall:e._def.catchall,shape:()=>({...this._def.shape(),...e._def.shape()}),typeName:_.ZodObject})}setKey(e,n){return this.augment({[e]:n})}catchall(e){return new t({...this._def,catchall:e})}pick(e){let n={};return L.objectKeys(e).forEach(r=>{e[r]&&this.shape[r]&&(n[r]=this.shape[r])}),new t({...this._def,shape:()=>n})}omit(e){let n={};return L.objectKeys(this.shape).forEach(r=>{e[r]||(n[r]=this.shape[r])}),new t({...this._def,shape:()=>n})}deepPartial(){return $e(this)}partial(e){let n={};return L.objectKeys(this.shape).forEach(r=>{let s=this.shape[r];e&&!e[r]?n[r]=s:n[r]=s.optional()}),new t({...this._def,shape:()=>n})}required(e){let n={};return L.objectKeys(this.shape).forEach(r=>{if(e&&!e[r])n[r]=this.shape[r];else{let a=this.shape[r];for(;a instanceof j;)a=a._def.innerType;n[r]=a}}),new t({...this._def,shape:()=>n})}keyof(){return Qn(L.objectKeys(this.shape))}};N.create=(t,e)=>new N({shape:()=>t,unknownKeys:"strip",catchall:Z.create(),typeName:_.ZodObject,...S(e)});N.strictCreate=(t,e)=>new N({shape:()=>t,unknownKeys:"strict",catchall:Z.create(),typeName:_.ZodObject,...S(e)});N.lazycreate=(t,e)=>new N({shape:t,unknownKeys:"strip",catchall:Z.create(),typeName:_.ZodObject,...S(e)});var Te=class extends w{_parse(e){let{ctx:n}=this._processInputParams(e),r=this._def.options;function s(a){for(let i of a)if(i.result.status==="valid")return i.result;for(let i of a)if(i.result.status==="dirty")return n.common.issues.push(...i.ctx.common.issues),i.result;let o=a.map(i=>new $(i.ctx.common.issues));return y(n,{code:g.invalid_union,unionErrors:o}),x}if(n.common.async)return Promise.all(r.map(async a=>{let o={...n,common:{...n.common,issues:[]},parent:null};return{result:await a._parseAsync({data:n.data,path:n.path,parent:o}),ctx:o}})).then(s);{let a,o=[];for(let l of r){let c={...n,common:{...n.common,issues:[]},parent:null},d=l._parseSync({data:n.data,path:n.path,parent:c});if(d.status==="valid")return d;d.status==="dirty"&&!a&&(a={result:d,ctx:c}),c.common.issues.length&&o.push(c.common.issues)}if(a)return n.common.issues.push(...a.ctx.common.issues),a.result;let i=o.map(l=>new $(l));return y(n,{code:g.invalid_union,unionErrors:i}),x}}get options(){return this._def.options}};Te.create=(t,e)=>new Te({options:t,typeName:_.ZodUnion,...S(e)});var ne=t=>t instanceof Le?ne(t.schema):t instanceof U?ne(t.innerType()):t instanceof ke?[t.value]:t instanceof Ae?t.options:t instanceof Me?L.objectValues(t.enum):t instanceof Ce?ne(t._def.innerType):t instanceof Se?[void 0]:t instanceof we?[null]:t instanceof j?[void 0,...ne(t.unwrap())]:t instanceof K?[null,...ne(t.unwrap())]:t instanceof nt||t instanceof Pe?ne(t.unwrap()):t instanceof De?ne(t._def.innerType):[],ht=class t extends w{_parse(e){let{ctx:n}=this._processInputParams(e);if(n.parsedType!==v.object)return y(n,{code:g.invalid_type,expected:v.object,received:n.parsedType}),x;let r=this.discriminator,s=n.data[r],a=this.optionsMap.get(s);return a?n.common.async?a._parseAsync({data:n.data,path:n.path,parent:n}):a._parseSync({data:n.data,path:n.path,parent:n}):(y(n,{code:g.invalid_union_discriminator,options:Array.from(this.optionsMap.keys()),path:[r]}),x)}get discriminator(){return this._def.discriminator}get options(){return this._def.options}get optionsMap(){return this._def.optionsMap}static create(e,n,r){let s=new Map;for(let a of n){let o=ne(a.shape[e]);if(!o.length)throw new Error(`A discriminator value for key \`${e}\` could not be extracted from all schema options`);for(let i of o){if(s.has(i))throw new Error(`Discriminator property ${String(e)} has duplicate value ${String(i)}`);s.set(i,a)}}return new t({typeName:_.ZodDiscriminatedUnion,discriminator:e,options:n,optionsMap:s,...S(r)})}};function sn(t,e){let n=ue(t),r=ue(e);if(t===e)return{valid:!0,data:t};if(n===v.object&&r===v.object){let s=L.objectKeys(e),a=L.objectKeys(t).filter(i=>s.indexOf(i)!==-1),o={...t,...e};for(let i of a){let l=sn(t[i],e[i]);if(!l.valid)return{valid:!1};o[i]=l.data}return{valid:!0,data:o}}else if(n===v.array&&r===v.array){if(t.length!==e.length)return{valid:!1};let s=[];for(let a=0;a<t.length;a++){let o=t[a],i=e[a],l=sn(o,i);if(!l.valid)return{valid:!1};s.push(l.data)}return{valid:!0,data:s}}else return n===v.date&&r===v.date&&+t==+e?{valid:!0,data:t}:{valid:!1}}var Re=class extends w{_parse(e){let{status:n,ctx:r}=this._processInputParams(e),s=(a,o)=>{if(nn(a)||nn(o))return x;let i=sn(a.value,o.value);return i.valid?((rn(a)||rn(o))&&n.dirty(),{status:n.value,value:i.data}):(y(r,{code:g.invalid_intersection_types}),x)};return r.common.async?Promise.all([this._def.left._parseAsync({data:r.data,path:r.path,parent:r}),this._def.right._parseAsync({data:r.data,path:r.path,parent:r})]).then(([a,o])=>s(a,o)):s(this._def.left._parseSync({data:r.data,path:r.path,parent:r}),this._def.right._parseSync({data:r.data,path:r.path,parent:r}))}};Re.create=(t,e,n)=>new Re({left:t,right:e,typeName:_.ZodIntersection,...S(n)});var G=class t extends w{_parse(e){let{status:n,ctx:r}=this._processInputParams(e);if(r.parsedType!==v.array)return y(r,{code:g.invalid_type,expected:v.array,received:r.parsedType}),x;if(r.data.length<this._def.items.length)return y(r,{code:g.too_small,minimum:this._def.items.length,inclusive:!0,exact:!1,type:"array"}),x;!this._def.rest&&r.data.length>this._def.items.length&&(y(r,{code:g.too_big,maximum:this._def.items.length,inclusive:!0,exact:!1,type:"array"}),n.dirty());let a=[...r.data].map((o,i)=>{let l=this._def.items[i]||this._def.rest;return l?l._parse(new Q(r,o,r.path,i)):null}).filter(o=>!!o);return r.common.async?Promise.all(a).then(o=>P.mergeArray(n,o)):P.mergeArray(n,a)}get items(){return this._def.items}rest(e){return new t({...this._def,rest:e})}};G.create=(t,e)=>{if(!Array.isArray(t))throw new Error("You must pass an array of schemas to z.tuple([ ... ])");return new G({items:t,typeName:_.ZodTuple,rest:null,...S(e)})};var yt=class t extends w{get keySchema(){return this._def.keyType}get valueSchema(){return this._def.valueType}_parse(e){let{status:n,ctx:r}=this._processInputParams(e);if(r.parsedType!==v.object)return y(r,{code:g.invalid_type,expected:v.object,received:r.parsedType}),x;let s=[],a=this._def.keyType,o=this._def.valueType;for(let i in r.data)s.push({key:a._parse(new Q(r,i,r.path,i)),value:o._parse(new Q(r,r.data[i],r.path,i)),alwaysSet:i in r.data});return r.common.async?P.mergeObjectAsync(n,s):P.mergeObjectSync(n,s)}get element(){return this._def.valueType}static create(e,n,r){return n instanceof w?new t({keyType:e,valueType:n,typeName:_.ZodRecord,...S(r)}):new t({keyType:pe.create(),valueType:e,typeName:_.ZodRecord,...S(n)})}},je=class extends w{get keySchema(){return this._def.keyType}get valueSchema(){return this._def.valueType}_parse(e){let{status:n,ctx:r}=this._processInputParams(e);if(r.parsedType!==v.map)return y(r,{code:g.invalid_type,expected:v.map,received:r.parsedType}),x;let s=this._def.keyType,a=this._def.valueType,o=[...r.data.entries()].map(([i,l],c)=>({key:s._parse(new Q(r,i,r.path,[c,"key"])),value:a._parse(new Q(r,l,r.path,[c,"value"]))}));if(r.common.async){let i=new Map;return Promise.resolve().then(async()=>{for(let l of o){let c=await l.key,d=await l.value;if(c.status==="aborted"||d.status==="aborted")return x;(c.status==="dirty"||d.status==="dirty")&&n.dirty(),i.set(c.value,d.value)}return{status:n.value,value:i}})}else{let i=new Map;for(let l of o){let c=l.key,d=l.value;if(c.status==="aborted"||d.status==="aborted")return x;(c.status==="dirty"||d.status==="dirty")&&n.dirty(),i.set(c.value,d.value)}return{status:n.value,value:i}}}};je.create=(t,e,n)=>new je({valueType:e,keyType:t,typeName:_.ZodMap,...S(n)});var Qe=class t extends w{_parse(e){let{status:n,ctx:r}=this._processInputParams(e);if(r.parsedType!==v.set)return y(r,{code:g.invalid_type,expected:v.set,received:r.parsedType}),x;let s=this._def;s.minSize!==null&&r.data.size<s.minSize.value&&(y(r,{code:g.too_small,minimum:s.minSize.value,type:"set",inclusive:!0,exact:!1,message:s.minSize.message}),n.dirty()),s.maxSize!==null&&r.data.size>s.maxSize.value&&(y(r,{code:g.too_big,maximum:s.maxSize.value,type:"set",inclusive:!0,exact:!1,message:s.maxSize.message}),n.dirty());let a=this._def.valueType;function o(l){let c=new Set;for(let d of l){if(d.status==="aborted")return x;d.status==="dirty"&&n.dirty(),c.add(d.value)}return{status:n.value,value:c}}let i=[...r.data.values()].map((l,c)=>a._parse(new Q(r,l,r.path,c)));return r.common.async?Promise.all(i).then(l=>o(l)):o(i)}min(e,n){return new t({...this._def,minSize:{value:e,message:E.toString(n)}})}max(e,n){return new t({...this._def,maxSize:{value:e,message:E.toString(n)}})}size(e,n){return this.min(e,n).max(e,n)}nonempty(e){return this.min(1,e)}};Qe.create=(t,e)=>new Qe({valueType:t,minSize:null,maxSize:null,typeName:_.ZodSet,...S(e)});var vt=class t extends w{constructor(){super(...arguments),this.validate=this.implement}_parse(e){let{ctx:n}=this._processInputParams(e);if(n.parsedType!==v.function)return y(n,{code:g.invalid_type,expected:v.function,received:n.parsedType}),x;function r(i,l){return mt({data:i,path:n.path,errorMaps:[n.common.contextualErrorMap,n.schemaErrorMap,ft(),Fe].filter(c=>!!c),issueData:{code:g.invalid_arguments,argumentsError:l}})}function s(i,l){return mt({data:i,path:n.path,errorMaps:[n.common.contextualErrorMap,n.schemaErrorMap,ft(),Fe].filter(c=>!!c),issueData:{code:g.invalid_return_type,returnTypeError:l}})}let a={errorMap:n.common.contextualErrorMap},o=n.data;if(this._def.returns instanceof me){let i=this;return H(async function(...l){let c=new $([]),d=await i._def.args.parseAsync(l,a).catch(f=>{throw c.addIssue(r(l,f)),c}),u=await Reflect.apply(o,this,d);return await i._def.returns._def.type.parseAsync(u,a).catch(f=>{throw c.addIssue(s(u,f)),c})})}else{let i=this;return H(function(...l){let c=i._def.args.safeParse(l,a);if(!c.success)throw new $([r(l,c.error)]);let d=Reflect.apply(o,this,c.data),u=i._def.returns.safeParse(d,a);if(!u.success)throw new $([s(d,u.error)]);return u.data})}}parameters(){return this._def.args}returnType(){return this._def.returns}args(...e){return new t({...this._def,args:G.create(e).rest(re.create())})}returns(e){return new t({...this._def,returns:e})}implement(e){return this.parse(e)}strictImplement(e){return this.parse(e)}static create(e,n,r){return new t({args:e||G.create([]).rest(re.create()),returns:n||re.create(),typeName:_.ZodFunction,...S(r)})}},Le=class extends w{get schema(){return this._def.getter()}_parse(e){let{ctx:n}=this._processInputParams(e);return this._def.getter()._parse({data:n.data,path:n.path,parent:n})}};Le.create=(t,e)=>new Le({getter:t,typeName:_.ZodLazy,...S(e)});var ke=class extends w{_parse(e){if(e.data!==this._def.value){let n=this._getOrReturnCtx(e);return y(n,{received:n.data,code:g.invalid_literal,expected:this._def.value}),x}return{status:"valid",value:e.data}}get value(){return this._def.value}};ke.create=(t,e)=>new ke({value:t,typeName:_.ZodLiteral,...S(e)});function Qn(t,e){return new Ae({values:t,typeName:_.ZodEnum,...S(e)})}var Ae=class t extends w{constructor(){super(...arguments),Ke.set(this,void 0)}_parse(e){if(typeof e.data!="string"){let n=this._getOrReturnCtx(e),r=this._def.values;return y(n,{expected:L.joinValues(r),received:n.parsedType,code:g.invalid_type}),x}if(gt(this,Ke,"f")||Fn(this,Ke,new Set(this._def.values),"f"),!gt(this,Ke,"f").has(e.data)){let n=this._getOrReturnCtx(e),r=this._def.values;return y(n,{received:n.data,code:g.invalid_enum_value,options:r}),x}return H(e.data)}get options(){return this._def.values}get enum(){let e={};for(let n of this._def.values)e[n]=n;return e}get Values(){let e={};for(let n of this._def.values)e[n]=n;return e}get Enum(){let e={};for(let n of this._def.values)e[n]=n;return e}extract(e,n=this._def){return t.create(e,{...this._def,...n})}exclude(e,n=this._def){return t.create(this.options.filter(r=>!e.includes(r)),{...this._def,...n})}};Ke=new WeakMap;Ae.create=Qn;var Me=class extends w{constructor(){super(...arguments),Je.set(this,void 0)}_parse(e){let n=L.getValidEnumValues(this._def.values),r=this._getOrReturnCtx(e);if(r.parsedType!==v.string&&r.parsedType!==v.number){let s=L.objectValues(n);return y(r,{expected:L.joinValues(s),received:r.parsedType,code:g.invalid_type}),x}if(gt(this,Je,"f")||Fn(this,Je,new Set(L.getValidEnumValues(this._def.values)),"f"),!gt(this,Je,"f").has(e.data)){let s=L.objectValues(n);return y(r,{received:r.data,code:g.invalid_enum_value,options:s}),x}return H(e.data)}get enum(){return this._def.values}};Je=new WeakMap;Me.create=(t,e)=>new Me({values:t,typeName:_.ZodNativeEnum,...S(e)});var me=class extends w{unwrap(){return this._def.type}_parse(e){let{ctx:n}=this._processInputParams(e);if(n.parsedType!==v.promise&&n.common.async===!1)return y(n,{code:g.invalid_type,expected:v.promise,received:n.parsedType}),x;let r=n.parsedType===v.promise?n.data:Promise.resolve(n.data);return H(r.then(s=>this._def.type.parseAsync(s,{path:n.path,errorMap:n.common.contextualErrorMap})))}};me.create=(t,e)=>new me({type:t,typeName:_.ZodPromise,...S(e)});var U=class extends w{innerType(){return this._def.schema}sourceType(){return this._def.schema._def.typeName===_.ZodEffects?this._def.schema.sourceType():this._def.schema}_parse(e){let{status:n,ctx:r}=this._processInputParams(e),s=this._def.effect||null,a={addIssue:o=>{y(r,o),o.fatal?n.abort():n.dirty()},get path(){return r.path}};if(a.addIssue=a.addIssue.bind(a),s.type==="preprocess"){let o=s.transform(r.data,a);if(r.common.async)return Promise.resolve(o).then(async i=>{if(n.value==="aborted")return x;let l=await this._def.schema._parseAsync({data:i,path:r.path,parent:r});return l.status==="aborted"?x:l.status==="dirty"||n.value==="dirty"?Ue(l.value):l});{if(n.value==="aborted")return x;let i=this._def.schema._parseSync({data:o,path:r.path,parent:r});return i.status==="aborted"?x:i.status==="dirty"||n.value==="dirty"?Ue(i.value):i}}if(s.type==="refinement"){let o=i=>{let l=s.refinement(i,a);if(r.common.async)return Promise.resolve(l);if(l instanceof Promise)throw new Error("Async refinement encountered during synchronous parse operation. Use .parseAsync instead.");return i};if(r.common.async===!1){let i=this._def.schema._parseSync({data:r.data,path:r.path,parent:r});return i.status==="aborted"?x:(i.status==="dirty"&&n.dirty(),o(i.value),{status:n.value,value:i.value})}else return this._def.schema._parseAsync({data:r.data,path:r.path,parent:r}).then(i=>i.status==="aborted"?x:(i.status==="dirty"&&n.dirty(),o(i.value).then(()=>({status:n.value,value:i.value}))))}if(s.type==="transform")if(r.common.async===!1){let o=this._def.schema._parseSync({data:r.data,path:r.path,parent:r});if(!et(o))return o;let i=s.transform(o.value,a);if(i instanceof Promise)throw new Error("Asynchronous transform encountered during synchronous parse operation. Use .parseAsync instead.");return{status:n.value,value:i}}else return this._def.schema._parseAsync({data:r.data,path:r.path,parent:r}).then(o=>et(o)?Promise.resolve(s.transform(o.value,a)).then(i=>({status:n.value,value:i})):o);L.assertNever(s)}};U.create=(t,e,n)=>new U({schema:t,typeName:_.ZodEffects,effect:e,...S(n)});U.createWithPreprocess=(t,e,n)=>new U({schema:e,effect:{type:"preprocess",transform:t},typeName:_.ZodEffects,...S(n)});var j=class extends w{_parse(e){return this._getType(e)===v.undefined?H(void 0):this._def.innerType._parse(e)}unwrap(){return this._def.innerType}};j.create=(t,e)=>new j({innerType:t,typeName:_.ZodOptional,...S(e)});var K=class extends w{_parse(e){return this._getType(e)===v.null?H(null):this._def.innerType._parse(e)}unwrap(){return this._def.innerType}};K.create=(t,e)=>new K({innerType:t,typeName:_.ZodNullable,...S(e)});var Ce=class extends w{_parse(e){let{ctx:n}=this._processInputParams(e),r=n.data;return n.parsedType===v.undefined&&(r=this._def.defaultValue()),this._def.innerType._parse({data:r,path:n.path,parent:n})}removeDefault(){return this._def.innerType}};Ce.create=(t,e)=>new Ce({innerType:t,typeName:_.ZodDefault,defaultValue:typeof e.default=="function"?e.default:()=>e.default,...S(e)});var De=class extends w{_parse(e){let{ctx:n}=this._processInputParams(e),r={...n,common:{...n.common,issues:[]}},s=this._def.innerType._parse({data:r.data,path:r.path,parent:{...r}});return tt(s)?s.then(a=>({status:"valid",value:a.status==="valid"?a.value:this._def.catchValue({get error(){return new $(r.common.issues)},input:r.data})})):{status:"valid",value:s.status==="valid"?s.value:this._def.catchValue({get error(){return new $(r.common.issues)},input:r.data})}}removeCatch(){return this._def.innerType}};De.create=(t,e)=>new De({innerType:t,typeName:_.ZodCatch,catchValue:typeof e.catch=="function"?e.catch:()=>e.catch,...S(e)});var Xe=class extends w{_parse(e){if(this._getType(e)!==v.nan){let r=this._getOrReturnCtx(e);return y(r,{code:g.invalid_type,expected:v.nan,received:r.parsedType}),x}return{status:"valid",value:e.data}}};Xe.create=t=>new Xe({typeName:_.ZodNaN,...S(t)});var ta=Symbol("zod_brand"),nt=class extends w{_parse(e){let{ctx:n}=this._processInputParams(e),r=n.data;return this._def.type._parse({data:r,path:n.path,parent:n})}unwrap(){return this._def.type}},rt=class t extends w{_parse(e){let{status:n,ctx:r}=this._processInputParams(e);if(r.common.async)return(async()=>{let a=await this._def.in._parseAsync({data:r.data,path:r.path,parent:r});return a.status==="aborted"?x:a.status==="dirty"?(n.dirty(),Ue(a.value)):this._def.out._parseAsync({data:a.value,path:r.path,parent:r})})();{let s=this._def.in._parseSync({data:r.data,path:r.path,parent:r});return s.status==="aborted"?x:s.status==="dirty"?(n.dirty(),{status:"dirty",value:s.value}):this._def.out._parseSync({data:s.value,path:r.path,parent:r})}}static create(e,n){return new t({in:e,out:n,typeName:_.ZodPipeline})}},Pe=class extends w{_parse(e){let n=this._def.innerType._parse(e),r=s=>(et(s)&&(s.value=Object.freeze(s.value)),s);return tt(n)?n.then(s=>r(s)):r(n)}unwrap(){return this._def.innerType}};Pe.create=(t,e)=>new Pe({innerType:t,typeName:_.ZodReadonly,...S(e)});function Xn(t,e={},n){return t?fe.create().superRefine((r,s)=>{var a,o;if(!t(r)){let i=typeof e=="function"?e(r):typeof e=="string"?{message:e}:e,l=(o=(a=i.fatal)!==null&&a!==void 0?a:n)!==null&&o!==void 0?o:!0,c=typeof i=="string"?{message:i}:i;s.addIssue({code:"custom",...c,fatal:l})}}):fe.create()}var na={object:N.lazycreate},_;(function(t){t.ZodString="ZodString",t.ZodNumber="ZodNumber",t.ZodNaN="ZodNaN",t.ZodBigInt="ZodBigInt",t.ZodBoolean="ZodBoolean",t.ZodDate="ZodDate",t.ZodSymbol="ZodSymbol",t.ZodUndefined="ZodUndefined",t.ZodNull="ZodNull",t.ZodAny="ZodAny",t.ZodUnknown="ZodUnknown",t.ZodNever="ZodNever",t.ZodVoid="ZodVoid",t.ZodArray="ZodArray",t.ZodObject="ZodObject",t.ZodUnion="ZodUnion",t.ZodDiscriminatedUnion="ZodDiscriminatedUnion",t.ZodIntersection="ZodIntersection",t.ZodTuple="ZodTuple",t.ZodRecord="ZodRecord",t.ZodMap="ZodMap",t.ZodSet="ZodSet",t.ZodFunction="ZodFunction",t.ZodLazy="ZodLazy",t.ZodLiteral="ZodLiteral",t.ZodEnum="ZodEnum",t.ZodEffects="ZodEffects",t.ZodNativeEnum="ZodNativeEnum",t.ZodOptional="ZodOptional",t.ZodNullable="ZodNullable",t.ZodDefault="ZodDefault",t.ZodCatch="ZodCatch",t.ZodPromise="ZodPromise",t.ZodBranded="ZodBranded",t.ZodPipeline="ZodPipeline",t.ZodReadonly="ZodReadonly"})(_||(_={}));var ra=(t,e={message:`Input not instance of ${t.name}`})=>Xn(n=>n instanceof t,e),Vn=pe.create,Bn=Ee.create,sa=Xe.create,aa=be.create,Zn=_e.create,oa=xe.create,ia=qe.create,la=Se.create,ca=we.create,da=fe.create,ua=re.create,pa=Z.create,fa=We.create,ma=se.create,ga=N.create,ha=N.strictCreate,ya=Te.create,va=ht.create,Ea=Re.create,ba=G.create,_a=yt.create,xa=je.create,Sa=Qe.create,wa=vt.create,Ta=Le.create,Ra=ke.create,La=Ae.create,ka=Me.create,Aa=me.create,$n=U.create,Ma=j.create,Ca=K.create,Da=U.createWithPreprocess,Pa=rt.create,Ia=()=>Vn().optional(),Ha=()=>Bn().optional(),Oa=()=>Zn().optional(),Na={string:t=>pe.create({...t,coerce:!0}),number:t=>Ee.create({...t,coerce:!0}),boolean:t=>_e.create({...t,coerce:!0}),bigint:t=>be.create({...t,coerce:!0}),date:t=>xe.create({...t,coerce:!0})},$a=x,p=Object.freeze({__proto__:null,defaultErrorMap:Fe,setErrorMap:$s,getErrorMap:ft,makeIssue:mt,EMPTY_PATH:Us,addIssueToContext:y,ParseStatus:P,INVALID:x,DIRTY:Ue,OK:H,isAborted:nn,isDirty:rn,isValid:et,isAsync:tt,get util(){return L},get objectUtil(){return tn},ZodParsedType:v,getParsedType:ue,ZodType:w,datetimeRegex:jn,ZodString:pe,ZodNumber:Ee,ZodBigInt:be,ZodBoolean:_e,ZodDate:xe,ZodSymbol:qe,ZodUndefined:Se,ZodNull:we,ZodAny:fe,ZodUnknown:re,ZodNever:Z,ZodVoid:We,ZodArray:se,ZodObject:N,ZodUnion:Te,ZodDiscriminatedUnion:ht,ZodIntersection:Re,ZodTuple:G,ZodRecord:yt,ZodMap:je,ZodSet:Qe,ZodFunction:vt,ZodLazy:Le,ZodLiteral:ke,ZodEnum:Ae,ZodNativeEnum:Me,ZodPromise:me,ZodEffects:U,ZodTransformer:U,ZodOptional:j,ZodNullable:K,ZodDefault:Ce,ZodCatch:De,ZodNaN:Xe,BRAND:ta,ZodBranded:nt,ZodPipeline:rt,ZodReadonly:Pe,custom:Xn,Schema:w,ZodSchema:w,late:na,get ZodFirstPartyTypeKind(){return _},coerce:Na,any:da,array:ma,bigint:aa,boolean:Zn,date:oa,discriminatedUnion:va,effect:$n,enum:La,function:wa,instanceof:ra,intersection:Ea,lazy:Ta,literal:Ra,map:xa,nan:sa,nativeEnum:ka,never:pa,null:ca,nullable:Ca,number:Bn,object:ga,oboolean:Oa,onumber:Ha,optional:Ma,ostring:Ia,pipeline:Pa,preprocess:Da,promise:Aa,record:_a,set:Sa,strictObject:ha,string:Vn,symbol:ia,transformer:$n,tuple:ba,undefined:la,union:ya,unknown:ua,void:fa,NEVER:$a,ZodIssueCode:g,quotelessJson:Ns,ZodError:$});function an(){try{if(typeof window<"u"&&typeof window.getContext=="function")return window.getContext();let t=window.SillyTavern;if(t&&typeof t.getContext=="function")return t.getContext()}catch(t){console.error("[开局框架] getContext 失败",t)}return null}var zn=p.object({enabled:p.boolean().default(!0),contextRounds:p.number().int().default(3),group:p.string().default(""),updateFrequency:p.number().int().default(1),skipFloors:p.number().int().default(0),sendLatestRows:p.number().int().default(-1),sendRowsTemplate:p.string().default(""),extractTags:p.string().default(""),extractRules:p.array(p.object({start:p.string(),end:p.string()})).default([]),excludeTags:p.string().default(""),excludeRules:p.array(p.object({start:p.string(),end:p.string()})).default([])}),on=zn.parse({}),Et=p.object({note:p.string().default(""),insertRule:p.string().default(""),updateRule:p.string().default(""),deleteRule:p.string().default("")}),Ua=p.object({uid:p.string(),name:p.string(),purpose:p.string().default(""),headers:p.array(p.string()),rows:p.array(p.array(p.union([p.string(),p.null()]))),sourceData:Et,updateConfig:zn}),Yn=p.object({version:p.literal(1),sheets:p.record(p.string(),Ua)});function Ve(){return{version:1,sheets:{}}}var bt=p.object({uid:p.string(),name:p.string(),purpose:p.string().default(""),scope:p.enum(["always","onSeed"]).default("always"),headers:p.array(p.string()),sourceData:Et,updateConfig:p.object({}).catchall(p.any()).default({})}),st=p.object({mode:p.enum(["tavern","custom"]).default("custom"),stream:p.boolean().default(!0),proxyPreset:p.string().default(""),apiUrl:p.string().default(""),apiKey:p.string().default(""),model:p.string().default(""),source:p.string().default("openai"),temperature:p.number().default(.6),maxTokens:p.union([p.number(),p.literal("same_as_preset"),p.literal("unset")]).default(2048),topP:p.union([p.number(),p.literal("same_as_preset"),p.literal("unset")]).default("unset")}),_t=st.extend({mode:p.enum(["tavern","custom"]).default("tavern")}),xt=p.object({contextRounds:p.number().int().default(3),updateFrequency:p.number().int().default(1),skipFloors:p.number().int().default(0),extractTags:p.string().default(""),excludeTags:p.string().default("")}),Fa=p.object({role:p.enum(["system","user","assistant"]),content:p.string(),enabled:p.boolean().default(!0),note:p.string().default("")});var Gn=[{name:"{{instructions}}",desc:'填表指令正文（本页下方"填表指令"输入框的内容会替换到这里）'},{name:"{{target_tables}}",desc:"本次要更新的表名清单（自动生成，不用手填）"},{name:"{{table_data}}",desc:"表数据：列定义、维护规则、当前所有行（自动渲染）"},{name:"{{messages}}",desc:'最近对话正文（按表的"读取对话轮数"截取，已做标签过滤）'},{name:"{{floor_info}}",desc:"楼层元信息（AI 回复计数、分组、读取轮数等）"},{name:"{{worldbook}}",desc:"世界书内容（自动读取全局 + 角色卡 + 聊天绑定的世界书：蓝灯条目全发，绿灯条目按关键词匹配最近对话；在下方开启该段才会发送）"},{name:"{{char_description}}",desc:"角色卡描述（在下方段里开启才会发送，当前版本内容为空）"},{name:"{{persona_description}}",desc:"用户设定 / 个人描述（在下方段里开启才会发送，当前版本内容为空）"}],ln=p.object({segments:p.array(Fa),instructions:p.string().default("")}),Go=p.object({fillApi:st,dialogueApi:_t,globalDefaults:xt,promptTemplate:ln,autoFillEnabled:p.boolean().default(!0),maxRetries:p.number().int().default(1)}),qa=p.object({type:p.enum(["insert","update","delete"]),sheet:p.string(),rowId:p.number().int().optional(),cells:p.array(p.union([p.string(),p.null()])).optional()}),Kn=p.object({operations:p.array(qa)}),Jn={name:"table_fill_ops",description:"表格维护操作列表",value:{type:"object",properties:{operations:{type:"array",items:{type:"object",properties:{type:{type:"string",enum:["insert","update","delete"]},sheet:{type:"string",description:"表名或 uid"},rowId:{type:"integer",description:"update/delete 必填，1 基行号；insert 可省"},cells:{type:"array",items:{type:["string","null"]},description:"insert/update 的单元格值，按表头顺序"}},required:["type","sheet"]}}},required:["operations"]}};var cn=[{role:"system",enabled:!0,note:"填表指令与输出格式",content:`你是表格维护 AI。根据下方【表数据】与【最近对话】更新指定表。
 {{instructions}}
 
 输出要求：只输出一个 JSON 对象，不要输出任何其他文字、不要代码块围栏。
@@ -14,20 +14,20 @@ JSON 必须符合此结构：
 {{worldbook}}`},{role:"system",enabled:!1,note:"角色描述（默认关）",content:`【角色】
 {{char_description}}`},{role:"system",enabled:!1,note:"用户设定（默认关）",content:`【用户设定】
 {{persona_description}}`},{role:"user",enabled:!0,note:"元信息 + 触发请求",content:`当前层数：{{floor_info}}
-请按上述表数据与对话，输出本次需要执行的操作 JSON。`}],en=`更新原则：
+请按上述表数据与对话，输出本次需要执行的操作 JSON。`}],dn=`更新原则：
 1. 只在确实发生变化时才产生操作；无变化返回空 operations。
 2. 严格遵循每张表 Note / Insert触发 / Update触发 / Delete触发 中的规则与约束。
 3. 不要凭空创造规则里没有的字段或取值；不确定时宁可不改。
-4. 数值类字段（如信任度、属性）单次变化幅度遵循表内约束，不越界。`,Un={segments:Qt,instructions:en};var tn=p.object({id:p.string().min(1,"缺少 id"),name:p.string().min(1,"缺少 name"),description:p.string().default(""),rulesText:p.string().default(""),tables:p.array(ht).default([]),settlementStartMark:p.string().default("【自定义开局结算开始】"),settlementEndMark:p.string().default("【自定义开局结算结束】"),requiredKeys:p.array(p.string()).default([]),seedRows:p.record(p.string(),p.array(p.array(p.union([p.string(),p.null()])))).default({}),builtin:p.boolean().default(!1)}),et="custom-opening";var tt="opening-framework",nn=p.object({windowX:p.number().nullable().default(null),windowY:p.number().nullable().default(null),windowWidth:p.number().min(280).max(4096).default(420),windowHeight:p.number().min(320).max(4096).default(660),floatingToggleEnabled:p.boolean().default(!0),toggleX:p.number().nullable().default(null),toggleY:p.number().nullable().default(null),toggleSize:p.number().min(32).max(72).default(44),autoFillEnabled:p.boolean().default(!0),maxRetries:p.number().int().min(0).max(5).default(1),fillApi:Qe.catch(Qe.parse({})),dialogueApi:yt.catch(yt.parse({})),globalDefaults:vt.catch(vt.parse({})),promptTemplate:Jt.catch(Un),activeRulePackageId:p.string().catch(et).default(et),rulePackages:p.array(p.unknown()).catch([]),autoSyncEnabled:p.boolean().default(!1),statusPlaceholderEnabled:p.boolean().default(!1)});function _a(){let e=Yt()?.extensionSettings?.[tt];return e&&typeof e=="object"?e:{}}function I(){try{let t=nn.safeParse(_a());return t.success?t.data:(console.warn("[开局框架] 设置校验失败，使用默认值：",t.error.message),nn.parse({}))}catch(t){return console.error("[开局框架] loadSettings 异常：",t),nn.parse({})}}function A(t,e){let n=Yt();if(!n?.extensionSettings){console.warn("[开局框架] extensionSettings 不可用，设置未持久化");return}(!n.extensionSettings[tt]||typeof n.extensionSettings[tt]!="object")&&(n.extensionSettings[tt]={}),n.extensionSettings[tt][t]=e,typeof n.saveSettingsDebounced=="function"&&n.saveSettingsDebounced()}function Ze(t){for(let[e,n]of Object.entries(t))A(e,n)}var U={root:"of-root",window:"of-window",content:"of-content",titlebar:"of-titlebar"},Vn=320,Bn=420;function rn(){let t=document.getElementById(U.root);return t||(t=document.createElement("div"),t.id=U.root,t.className="of-root",document.body.appendChild(t),t)}function wa(){let t=document.getElementById(U.window);if(t)return t;let e=rn();t=document.createElement("div"),t.id=U.window,t.className="of-window";let n=I(),r=le(n.windowWidth,Vn,window.innerWidth),s=le(n.windowHeight,Bn,window.innerHeight),a=n.windowX??Math.max(10,window.innerWidth-r-40),o=n.windowY??Math.max(60,Math.floor((window.innerHeight-s)/2)),i=ce(a,o,r,s);return t.style.left=i.x+"px",t.style.top=i.y+"px",t.style.width=r+"px",t.style.height=s+"px",t.innerHTML=`
-    <div class="of-window-titlebar" id="${U.titlebar}">
+4. 数值类字段（如信任度、属性）单次变化幅度遵循表内约束，不越界。`,er={segments:cn,instructions:dn};var un=p.object({id:p.string().min(1,"缺少 id"),name:p.string().min(1,"缺少 name"),description:p.string().default(""),rulesText:p.string().default(""),tables:p.array(bt).default([]),settlementStartMark:p.string().default("【自定义开局结算开始】"),settlementEndMark:p.string().default("【自定义开局结算结束】"),requiredKeys:p.array(p.string()).default([]),seedRows:p.record(p.string(),p.array(p.array(p.union([p.string(),p.null()])))).default({}),builtin:p.boolean().default(!1)}),at="custom-opening";var ot="opening-framework",pn=p.object({windowX:p.number().nullable().default(null),windowY:p.number().nullable().default(null),windowWidth:p.number().min(280).max(4096).default(420),windowHeight:p.number().min(320).max(4096).default(660),floatingToggleEnabled:p.boolean().default(!0),toggleX:p.number().nullable().default(null),toggleY:p.number().nullable().default(null),toggleSize:p.number().min(32).max(72).default(44),autoFillEnabled:p.boolean().default(!0),maxRetries:p.number().int().min(0).max(5).default(1),fillApi:st.catch(st.parse({})),dialogueApi:_t.catch(_t.parse({})),globalDefaults:xt.catch(xt.parse({})),promptTemplate:ln.catch(er),activeRulePackageId:p.string().catch(at).default(at),rulePackages:p.array(p.unknown()).catch([]),autoSyncEnabled:p.boolean().default(!1),statusPlaceholderEnabled:p.boolean().default(!1)});function Wa(){let e=an()?.extensionSettings?.[ot];return e&&typeof e=="object"?e:{}}function D(){try{let t=pn.safeParse(Wa());return t.success?t.data:(console.warn("[开局框架] 设置校验失败，使用默认值：",t.error.message),pn.parse({}))}catch(t){return console.error("[开局框架] loadSettings 异常：",t),pn.parse({})}}function A(t,e){let n=an();if(!n?.extensionSettings){console.warn("[开局框架] extensionSettings 不可用，设置未持久化");return}(!n.extensionSettings[ot]||typeof n.extensionSettings[ot]!="object")&&(n.extensionSettings[ot]={}),n.extensionSettings[ot][t]=e,typeof n.saveSettingsDebounced=="function"&&n.saveSettingsDebounced()}function Be(t){for(let[e,n]of Object.entries(t))A(e,n)}var X={root:"of-root",window:"of-window",content:"of-content",titlebar:"of-titlebar"},tr=320,nr=420;function fn(){let t=document.getElementById(X.root);return t||(t=document.createElement("div"),t.id=X.root,t.className="of-root",document.body.appendChild(t),t)}function ja(){let t=document.getElementById(X.window);if(t)return t;let e=fn();t=document.createElement("div"),t.id=X.window,t.className="of-window";let n=D(),r=ye(n.windowWidth,tr,window.innerWidth),s=ye(n.windowHeight,nr,window.innerHeight),a=n.windowX??Math.max(10,window.innerWidth-r-40),o=n.windowY??Math.max(60,Math.floor((window.innerHeight-s)/2)),i=ve(a,o,r,s);return t.style.left=i.x+"px",t.style.top=i.y+"px",t.style.width=r+"px",t.style.height=s+"px",t.innerHTML=`
+    <div class="of-window-titlebar" id="${X.titlebar}">
       <span class="of-window-title">🎬 开局框架</span>
       <button class="of-window-close" id="of-window-close" title="关闭">✕</button>
     </div>
-    <div class="of-window-content" id="${U.content}"></div>
+    <div class="of-window-content" id="${X.content}"></div>
     <div class="of-window-resize" data-dir="e" title="左右拉伸"></div>
     <div class="of-window-resize" data-dir="s" title="上下拉伸"></div>
     <div class="of-window-resize" data-dir="se" title="斜角拉伸"></div>
-  `,t.querySelector("#of-window-close")?.addEventListener("click",l=>{l.stopPropagation(),nt(!1)}),e.appendChild(t),t}function Sa(){let t=document.getElementById(U.window),e=t?.querySelector("#"+U.titlebar);if(!t||!e)return;let n=!1,r=0,s=0,a=null;e.addEventListener("pointerdown",i=>{if(i.target.closest(".of-window-close")||t.classList.contains("resizing"))return;n=!0,a=i.pointerId;let c=t.getBoundingClientRect();r=i.clientX-c.left,s=i.clientY-c.top,i.target.setPointerCapture(i.pointerId),t.classList.add("dragging"),i.preventDefault()}),e.addEventListener("pointermove",i=>{if(!n||i.pointerId!==a)return;let l=ce(i.clientX-r,i.clientY-s,t.offsetWidth,t.offsetHeight);t.style.left=l.x+"px",t.style.top=l.y+"px",i.preventDefault()});let o=i=>{if(!(!n||i.pointerId!==a)){n=!1;try{i.target.releasePointerCapture(i.pointerId)}catch{}t.classList.remove("dragging"),A("windowX",parseInt(t.style.left,10)),A("windowY",parseInt(t.style.top,10)),a=null}};e.addEventListener("pointerup",o),e.addEventListener("pointercancel",o),e.addEventListener("contextmenu",i=>i.preventDefault())}function Ta(){let t=document.getElementById(U.window);t&&t.querySelectorAll(".of-window-resize").forEach(e=>{let n=!1,r=null,s="",a=0,o=0,i=0,l=0;e.addEventListener("pointerdown",d=>{d.preventDefault(),d.stopPropagation(),s=e.getAttribute("data-dir")||"";let u=t.getBoundingClientRect();n=!0,r=d.pointerId,a=d.clientX,o=d.clientY,i=u.width,l=u.height,e.setPointerCapture(d.pointerId),t.classList.add("resizing")}),e.addEventListener("pointermove",d=>{if(!n||d.pointerId!==r)return;d.preventDefault();let u=d.clientX-a,v=d.clientY-o,f=i,g=l;s.includes("e")&&(f=le(i+u,Vn,window.innerWidth)),s.includes("s")&&(g=le(l+v,Bn,window.innerHeight)),t.style.width=Math.round(f)+"px",t.style.height=Math.round(g)+"px"});let c=d=>{if(!n||d.pointerId!==r)return;n=!1;try{e.releasePointerCapture(d.pointerId)}catch{}t.classList.remove("resizing");let u=ce(parseInt(t.style.left,10)||0,parseInt(t.style.top,10)||0,t.offsetWidth,t.offsetHeight);t.style.left=u.x+"px",t.style.top=u.y+"px",A("windowX",u.x),A("windowY",u.y),A("windowWidth",t.offsetWidth),A("windowHeight",t.offsetHeight),r=null,s=""};e.addEventListener("pointerup",c),e.addEventListener("pointercancel",c),e.addEventListener("contextmenu",d=>d.preventDefault())})}function nt(t){let e=document.getElementById(U.window);if(!e)return!1;let n=t??!e.classList.contains("visible");return e.classList.toggle("visible",n),n}function zn(){let t=wa();return Sa(),Ta(),t}function Xn(){document.getElementById(U.window)?.remove();let t=document.getElementById(U.root);t&&t.childElementCount===0&&t.remove()}var bt="of-toggle",Wn=5,Ea=300;function Gn({onToggle:t}={}){let e=document.getElementById(bt);if(e)return e;let n=rn();e=document.createElement("div"),e.id=bt,e.className="of-toggle",e.title="拖拽移动 / 点击打开",e.innerHTML='<span class="of-toggle-icon">🎬</span>';let r=I(),s=le(r.toggleSize,32,72),a=Math.max(10,window.innerWidth-s-40),i=ce(r.toggleX??a,r.toggleY??60,s,s);return e.style.width=s+"px",e.style.height=s+"px",e.style.left=i.x+"px",e.style.top=i.y+"px",n.appendChild(e),ka(e,t),Yn(e,r.floatingToggleEnabled),e}function ka(t,e){let n=!1,r=0,s=0,a=0,o=0,i=null,l=0;t.addEventListener("pointerdown",d=>{l=Date.now(),n=!1,i=d.pointerId;let u=t.getBoundingClientRect();a=d.clientX-u.left,o=d.clientY-u.top,r=d.clientX,s=d.clientY,t.setPointerCapture(d.pointerId),t.classList.add("dragging"),d.preventDefault()}),t.addEventListener("pointermove",d=>{if(d.pointerId!==i||((Math.abs(d.clientX-r)>Wn||Math.abs(d.clientY-s)>Wn)&&(n=!0),!n))return;let u=ce(d.clientX-a,d.clientY-o,t.offsetWidth,t.offsetHeight);t.style.left=u.x+"px",t.style.top=u.y+"px",d.preventDefault()});let c=d=>{if(d.pointerId===i){try{t.releasePointerCapture(d.pointerId)}catch{}t.classList.remove("dragging"),n&&(A("toggleX",parseInt(t.style.left,10)),A("toggleY",parseInt(t.style.top,10))),!n&&Date.now()-l<Ea&&typeof e=="function"&&e(),n=!1,i=null}};t.addEventListener("pointerup",c),t.addEventListener("pointercancel",c),t.addEventListener("contextmenu",d=>d.preventDefault())}function Yn(t,e){let n=t??document.getElementById(bt);if(!n)return;let r=e===!1;n.hidden=r,n.style.display=r?"none":""}function Kn(t){A("floatingToggleEnabled",t),Yn(null,t)}function Jn(){document.getElementById(bt)?.remove()}var rt="1.6.3";var xt=class{handlers=[];add(e,n,r,s){e.addEventListener(n,r,s),this.handlers.push(()=>e.removeEventListener(n,r,s))}on(e,n,r){e.on(n,r),this.handlers.push(()=>{try{e.removeListener?.(n,r)}catch{}})}addDisposer(e){this.handlers.push(e)}dispose(){this.handlers.forEach(e=>{try{e()}catch{}}),this.handlers=[]}};var Qn=new URL("../../../../",import.meta.url),wt=!1,_t=null;async function er(){if(!wt)try{let t=await import(new URL("slash-commands.js",Qn).href),e=await import(new URL("slash-commands/SlashCommand.js",Qn).href),n=t?.SlashCommandParser,r=e?.SlashCommand;if(!n?.addCommandObject||!r?.fromProps)throw new Error("酒馆核心 SlashCommand 模块不可用");n.addCommandObject(r.fromProps({name:"opening",aliases:["开局"],callback:()=>nt()?"已打开开局框架窗口":"已关闭开局框架窗口",helpString:"开关开局框架窗口（可拖拽、可缩放）"})),_t=n,wt=!0,console.info("[开局框架] Slash 命令已注册：/opening（别名 /开局）")}catch(t){console.warn("[开局框架] Slash 命令注册失败（不影响其他功能）：",t)}}function tr(){if(!(!wt||!_t)){try{_t.removeCommand?.("opening")}catch(t){console.warn("[开局框架] Slash 命令注销失败：",t)}wt=!1,_t=null}}var Ue=null;function sn(){if(Ue)return Ue;try{if(typeof window<"u"&&window.TavernHelper)return Ue=window.TavernHelper,Ue;let t=window.SillyTavern;if(t&&typeof t.getContext=="function"){let e=t.getContext();if(e&&e.TavernHelper)return Ue=e.TavernHelper,Ue}}catch(t){console.error("[开局框架] 获取 TavernHelper 失败",t)}return null}function nr(){return!!sn()}function X(t){let e=sn();if(!e)return null;let n=e[t];return typeof n=="function"?n:null}function st(t,...e){let n=X(t);if(!n)return null;try{return Promise.resolve(n(...e))}catch(r){return console.warn(`[开局框架] TavernHelper.${t} 调用失败：`,r),null}}function Ee(t){let e=X("getVariables");if(e)try{return e(t)??{}}catch{return{}}return console.error("[开局框架] getVariables 不可用（TavernHelper 未注入主页面？）"),{}}function ke(t,e){let n=X("updateVariablesWith");if(n){try{n(t,e)}catch(s){console.error("[开局框架] updateVariablesWith 失败",s)}return}let r=X("replaceVariables");if(r){let s=Ee(e),a=t(s)||s;try{r(a,e)}catch(o){console.error("[开局框架] replaceVariables 失败",o)}}}function Re(t,e){let n=X("getChatMessages");if(n)try{return n(t,e)??[]}catch(r){return console.error("[开局框架] getChatMessages 失败",r),[]}try{let r=window.SillyTavern;if(r&&Array.isArray(r.chat))return r.chat.map((s,a)=>({message_id:a,name:s.name,role:s.is_user?"user":"assistant",is_user:!!s.is_user,is_hidden:!!s.is_hidden,message:s.mes}))}catch{}return console.error("[开局框架] getChatMessages 不可用"),[]}async function rr(t,e){let n=X("setChatMessages");if(n)try{return await n(t,e)}catch(r){console.error("[开局框架] setChatMessages 失败",r);return}console.error("[开局框架] setChatMessages 不可用（TavernHelper 未注入？）")}function Ve(){let t=X("getLastMessageId");if(t)try{let e=t();if(typeof e=="number"&&e>=-1)return e}catch{}try{return Re("0-{{lastMessageId}}").length-1}catch{}return-1}async function St(t){let e=X("generateRaw");if(!e)throw console.error("[开局框架] generateRaw 不可用"),new Error("generateRaw 不可用（TavernHelper 未注入）");return e(t)}function an(t){let e=X("stopGenerationById");if(e)try{return e(t)}catch{return!1}return!1}var Tt={MESSAGE_RECEIVED:"message_received",MESSAGE_DELETED:"message_deleted",MESSAGE_UPDATED:"message_updated",MESSAGE_SWIPED:"message_swiped",CHAT_CHANGED:"chat_id_changed",MESSAGE_SENT:"message_sent",GENERATION_ENDED:"generation_ended"};function Ra(){try{if(typeof window<"u"&&window.eventSource)return window.eventSource;let t=window.SillyTavern;if(t&&typeof t.getContext=="function"){let e=t.getContext();if(e&&e.eventSource)return e.eventSource}}catch{}return null}function te(t,e){let n=Ra();if(n&&typeof n.on=="function"){let r=(...s)=>{try{e(...s)}catch(a){console.error("[开局框架] 事件回调出错",a)}};return n.on(t,r),{stop:()=>{try{n.removeListener?.(t,r)}catch{}}}}return console.error("[开局框架] eventSource 不可用，无法监听 "+t),{stop:()=>{}}}function Aa(){try{let t=sn();if(t?.iframe_events?.STREAM_TOKEN_RECEIVED_FULLY)return String(t.iframe_events.STREAM_TOKEN_RECEIVED_FULLY);if(window.iframe_events?.STREAM_TOKEN_RECEIVED_FULLY)return String(window.iframe_events.STREAM_TOKEN_RECEIVED_FULLY)}catch{}return"js_stream_token_received_fully"}function sr(t,e){let n=Aa(),r=(...a)=>{let o=typeof a[0]=="string"?a[0]:"",i=typeof a[1]=="string"?a[1]:void 0;if(!(i&&t&&i!==t))try{e(o)}catch(l){console.error("[开局框架] 流式回调出错",l)}},s=X("eventOn");if(s)try{let a=s(n,r);return{stop:()=>{try{a?.stop?.()}catch{}try{X("eventRemoveListener")?.(n,r)}catch{}}}}catch{}return te(n,r)}var ar="__of_tables__";function M(){try{let t=Ee({type:"chat"}),e=t&&t[ar];if(!e)return Fe();let n=jn.safeParse(e);return n.success?n.data:(console.warn("[开局框架] 表格存储校验失败，返回空 store：",n.error.message),Fe())}catch(t){return console.error("[开局框架] loadStore 异常：",t),Fe()}}function N(t){ke(e=>(e[ar]=structuredClone(t),e),{type:"chat"})}function Y(t=M()){return Object.values(t.sheets)}function V(t,e){let n=t.sheets[e];return n||(Y(t).find(r=>r.name===e||r.uid===e)??null)}function or(t,e){let n=structuredClone(t);for(let r of e){let s=V(n,r.sheet);if(!s)throw new Error(`操作目标表不存在：${r.sheet}`);let a=s.headers.length;if(r.type==="insert"){if(!r.cells)throw new Error(`insert 缺少 cells（表 ${s.name}）`);let o=at(r.cells,a);s.rows.push(o)}else if(r.type==="update"){if(r.rowId==null)throw new Error(`update 缺少 rowId（表 ${s.name}）`);if(!r.cells)throw new Error(`update 缺少 cells（表 ${s.name}）`);let o=r.rowId-1;if(o<0||o>=s.rows.length)throw new Error(`update 行号越界：${r.rowId}（表 ${s.name}）`);s.rows[o]=at(r.cells,a)}else if(r.type==="delete"){if(r.rowId==null)throw new Error(`delete 缺少 rowId（表 ${s.name}）`);let o=r.rowId-1;if(o<0||o>=s.rows.length)throw new Error(`delete 行号越界：${r.rowId}（表 ${s.name}）`);s.rows.splice(o,1)}}return n}function at(t,e){let n=t.slice(0,e);for(;n.length<e;)n.push(null);return n}function Ae(t){let e=Fe();for(let n of t){let r={...n,sourceData:n?.sourceData??{}},s=ht.safeParse(r);if(!s.success){console.warn("[开局框架] 模板表校验失败，已跳过：",s.error.message,n);continue}let a=s.data,o={...Kt,...a.updateConfig},i={uid:a.uid,name:a.name,purpose:a.purpose,headers:a.headers,rows:[],sourceData:a.sourceData,updateConfig:o};e.sheets[`sheet_${a.uid}`]=i}return N(e),console.info(`[开局框架] 已导入模板：${Object.keys(e.sheets).length}/${t.length} 张表`),e}function ir(t,e){let n=M(),r=n.sheets[t]??V(n,t);if(!r)throw new Error(`seedInitialRows 目标表不存在：${t}`);let s=r.headers.length;r.rows=e.map(a=>at(a,s)),N(n)}function lr(t,e){let n=M(),r=n.sheets[t]??V(n,t);if(!r)throw new Error(`表不存在：${t}`);let s=e.rowId-1;if(s<0||s>=r.rows.length)throw new Error(`行号越界：${e.rowId}`);if(e.colIndex<0||e.colIndex>=r.headers.length)throw new Error(`列号越界：${e.colIndex}`);r.rows[s][e.colIndex]=e.value,N(n)}function cr(t,e,n){let r=M(),s=r.sheets[t]??V(r,t);if(!s)throw new Error(`表不存在：${t}`);let a=at(e,s.headers.length);n==null?s.rows.push(a):s.rows.splice(n-1,0,a),N(r)}function dr(t,e){let n=M(),r=n.sheets[t]??V(n,t);if(!r)throw new Error(`表不存在：${t}`);let s=e-1;if(s<0||s>=r.rows.length)throw new Error(`行号越界：${e}`);r.rows.splice(s,1),N(n)}function ur(t,e){let n=M(),r=n.sheets[t]??V(n,t);if(!r)throw new Error(`表不存在：${t}`);e.name!=null&&(r.name=e.name),e.purpose!=null&&(r.purpose=e.purpose),e.headers!=null&&(r.headers=e.headers,r.rows=r.rows.map(s=>at(s,e.headers.length))),N(n)}function pr(t,e){let n=M(),r=n.sheets[t]??V(n,t);if(!r)throw new Error(`表不存在：${t}`);r.sourceData={...r.sourceData,...e},N(n)}function fr(t,e){let n=M(),r=n.sheets[t]??V(n,t);if(!r)throw new Error(`表不存在：${t}`);r.updateConfig={...r.updateConfig,...e},N(n)}function mr(t){let e=M(),n=`sheet_${t.uid}`;if(e.sheets[n])throw new Error(`表 uid 已存在：${t.uid}`);let r={...Kt,...t.updateConfig};return e.sheets[n]={uid:t.uid,name:t.name,purpose:t.purpose??"",headers:t.headers,rows:[],sourceData:gt.parse(t.sourceData??{}),updateConfig:r},N(e),n}function gr(t){let e=M();delete e.sheets[t],N(e)}function hr(){N(Fe())}function B(){let t=I();return{fillApi:t.fillApi,dialogueApi:t.dialogueApi,globalDefaults:t.globalDefaults,promptTemplate:t.promptTemplate,autoFillEnabled:t.autoFillEnabled,maxRetries:t.maxRetries}}function on(t){Ze({fillApi:t.fillApi,dialogueApi:t.dialogueApi,globalDefaults:t.globalDefaults,promptTemplate:t.promptTemplate,autoFillEnabled:t.autoFillEnabled,maxRetries:t.maxRetries})}function ln(t){let e=B();return e.dialogueApi={...e.dialogueApi,...t},on(e),e}function yr(t){let e=B();return e.promptTemplate=t,on(e),e}function vr(){let t=B();return t.promptTemplate={segments:Qt,instructions:en},on(t),t}function Ma(t,e={}){let n=e.sendLatestRows??t.updateConfig.sendLatestRows,r=e.sendRowsTemplate??t.updateConfig.sendRowsTemplate,s=t.rows;n>0&&s.length>n&&(s=s.slice(-n));let a=t.headers,o=a.map((c,d)=>`[${d}:${c}]`).join(", "),i=`[表名: ${t.name}]
+  `,t.querySelector("#of-window-close")?.addEventListener("click",l=>{l.stopPropagation(),it(!1)}),e.appendChild(t),t}function Qa(){let t=document.getElementById(X.window),e=t?.querySelector("#"+X.titlebar);if(!t||!e)return;let n=!1,r=0,s=0,a=null;e.addEventListener("pointerdown",i=>{if(i.target.closest(".of-window-close")||t.classList.contains("resizing"))return;n=!0,a=i.pointerId;let c=t.getBoundingClientRect();r=i.clientX-c.left,s=i.clientY-c.top,i.target.setPointerCapture(i.pointerId),t.classList.add("dragging"),i.preventDefault()}),e.addEventListener("pointermove",i=>{if(!n||i.pointerId!==a)return;let l=ve(i.clientX-r,i.clientY-s,t.offsetWidth,t.offsetHeight);t.style.left=l.x+"px",t.style.top=l.y+"px",i.preventDefault()});let o=i=>{if(!(!n||i.pointerId!==a)){n=!1;try{i.target.releasePointerCapture(i.pointerId)}catch{}t.classList.remove("dragging"),A("windowX",parseInt(t.style.left,10)),A("windowY",parseInt(t.style.top,10)),a=null}};e.addEventListener("pointerup",o),e.addEventListener("pointercancel",o),e.addEventListener("contextmenu",i=>i.preventDefault())}function Xa(){let t=document.getElementById(X.window);t&&t.querySelectorAll(".of-window-resize").forEach(e=>{let n=!1,r=null,s="",a=0,o=0,i=0,l=0;e.addEventListener("pointerdown",d=>{d.preventDefault(),d.stopPropagation(),s=e.getAttribute("data-dir")||"";let u=t.getBoundingClientRect();n=!0,r=d.pointerId,a=d.clientX,o=d.clientY,i=u.width,l=u.height,e.setPointerCapture(d.pointerId),t.classList.add("resizing")}),e.addEventListener("pointermove",d=>{if(!n||d.pointerId!==r)return;d.preventDefault();let u=d.clientX-a,h=d.clientY-o,f=i,m=l;s.includes("e")&&(f=ye(i+u,tr,window.innerWidth)),s.includes("s")&&(m=ye(l+h,nr,window.innerHeight)),t.style.width=Math.round(f)+"px",t.style.height=Math.round(m)+"px"});let c=d=>{if(!n||d.pointerId!==r)return;n=!1;try{e.releasePointerCapture(d.pointerId)}catch{}t.classList.remove("resizing");let u=ve(parseInt(t.style.left,10)||0,parseInt(t.style.top,10)||0,t.offsetWidth,t.offsetHeight);t.style.left=u.x+"px",t.style.top=u.y+"px",A("windowX",u.x),A("windowY",u.y),A("windowWidth",t.offsetWidth),A("windowHeight",t.offsetHeight),r=null,s=""};e.addEventListener("pointerup",c),e.addEventListener("pointercancel",c),e.addEventListener("contextmenu",d=>d.preventDefault())})}function it(t){let e=document.getElementById(X.window);if(!e)return!1;let n=t??!e.classList.contains("visible");return e.classList.toggle("visible",n),n}function rr(){let t=ja();return Qa(),Xa(),t}function sr(){document.getElementById(X.window)?.remove();let t=document.getElementById(X.root);t&&t.childElementCount===0&&t.remove()}var St="of-toggle",ar=5,Va=300;function or({onToggle:t}={}){let e=document.getElementById(St);if(e)return e;let n=fn();e=document.createElement("div"),e.id=St,e.className="of-toggle",e.title="拖拽移动 / 点击打开",e.innerHTML='<span class="of-toggle-icon">🎬</span>';let r=D(),s=ye(r.toggleSize,32,72),a=Math.max(10,window.innerWidth-s-40),i=ve(r.toggleX??a,r.toggleY??60,s,s);return e.style.width=s+"px",e.style.height=s+"px",e.style.left=i.x+"px",e.style.top=i.y+"px",n.appendChild(e),Ba(e,t),ir(e,r.floatingToggleEnabled),e}function Ba(t,e){let n=!1,r=0,s=0,a=0,o=0,i=null,l=0;t.addEventListener("pointerdown",d=>{l=Date.now(),n=!1,i=d.pointerId;let u=t.getBoundingClientRect();a=d.clientX-u.left,o=d.clientY-u.top,r=d.clientX,s=d.clientY,t.setPointerCapture(d.pointerId),t.classList.add("dragging"),d.preventDefault()}),t.addEventListener("pointermove",d=>{if(d.pointerId!==i||((Math.abs(d.clientX-r)>ar||Math.abs(d.clientY-s)>ar)&&(n=!0),!n))return;let u=ve(d.clientX-a,d.clientY-o,t.offsetWidth,t.offsetHeight);t.style.left=u.x+"px",t.style.top=u.y+"px",d.preventDefault()});let c=d=>{if(d.pointerId===i){try{t.releasePointerCapture(d.pointerId)}catch{}t.classList.remove("dragging"),n&&(A("toggleX",parseInt(t.style.left,10)),A("toggleY",parseInt(t.style.top,10))),!n&&Date.now()-l<Va&&typeof e=="function"&&e(),n=!1,i=null}};t.addEventListener("pointerup",c),t.addEventListener("pointercancel",c),t.addEventListener("contextmenu",d=>d.preventDefault())}function ir(t,e){let n=t??document.getElementById(St);if(!n)return;let r=e===!1;n.hidden=r,n.style.display=r?"none":""}function lr(t){A("floatingToggleEnabled",t),ir(null,t)}function cr(){document.getElementById(St)?.remove()}var lt="1.7.0";var wt=class{handlers=[];add(e,n,r,s){e.addEventListener(n,r,s),this.handlers.push(()=>e.removeEventListener(n,r,s))}on(e,n,r){e.on(n,r),this.handlers.push(()=>{try{e.removeListener?.(n,r)}catch{}})}addDisposer(e){this.handlers.push(e)}dispose(){this.handlers.forEach(e=>{try{e()}catch{}}),this.handlers=[]}};var dr=new URL("../../../../",import.meta.url),Rt=!1,Tt=null;async function ur(){if(!Rt)try{let t=await import(new URL("slash-commands.js",dr).href),e=await import(new URL("slash-commands/SlashCommand.js",dr).href),n=t?.SlashCommandParser,r=e?.SlashCommand;if(!n?.addCommandObject||!r?.fromProps)throw new Error("酒馆核心 SlashCommand 模块不可用");n.addCommandObject(r.fromProps({name:"opening",aliases:["开局"],callback:()=>it()?"已打开开局框架窗口":"已关闭开局框架窗口",helpString:"开关开局框架窗口（可拖拽、可缩放）"})),Tt=n,Rt=!0,console.info("[开局框架] Slash 命令已注册：/opening（别名 /开局）")}catch(t){console.warn("[开局框架] Slash 命令注册失败（不影响其他功能）：",t)}}function pr(){if(!(!Rt||!Tt)){try{Tt.removeCommand?.("opening")}catch(t){console.warn("[开局框架] Slash 命令注销失败：",t)}Rt=!1,Tt=null}}var Ze=null;function mn(){if(Ze)return Ze;try{if(typeof window<"u"&&window.TavernHelper)return Ze=window.TavernHelper,Ze;let t=window.SillyTavern;if(t&&typeof t.getContext=="function"){let e=t.getContext();if(e&&e.TavernHelper)return Ze=e.TavernHelper,Ze}}catch(t){console.error("[开局框架] 获取 TavernHelper 失败",t)}return null}function fr(){return!!mn()}function z(t){let e=mn();if(!e)return null;let n=e[t];return typeof n=="function"?n:null}function Y(t,...e){let n=z(t);if(!n)return null;try{return Promise.resolve(n(...e))}catch(r){return console.warn(`[开局框架] TavernHelper.${t} 调用失败：`,r),null}}function ae(t){let e=z("getVariables");if(e)try{return e(t)??{}}catch{return{}}return console.error("[开局框架] getVariables 不可用（TavernHelper 未注入主页面？）"),{}}function oe(t,e){let n=z("updateVariablesWith");if(n){try{n(t,e)}catch(s){console.error("[开局框架] updateVariablesWith 失败",s)}return}let r=z("replaceVariables");if(r){let s=ae(e),a=t(s)||s;try{r(a,e)}catch(o){console.error("[开局框架] replaceVariables 失败",o)}}}function ie(t,e){let n=z("getChatMessages");if(n)try{return n(t,e)??[]}catch(r){return console.error("[开局框架] getChatMessages 失败",r),[]}try{let r=window.SillyTavern;if(r&&Array.isArray(r.chat))return r.chat.map((s,a)=>({message_id:a,name:s.name,role:s.is_user?"user":"assistant",is_user:!!s.is_user,is_hidden:!!s.is_hidden,message:s.mes}))}catch{}return console.error("[开局框架] getChatMessages 不可用"),[]}async function Lt(t,e){let n=z("setChatMessages");if(n)try{return await n(t,e)}catch(r){console.error("[开局框架] setChatMessages 失败",r);return}console.error("[开局框架] setChatMessages 不可用（TavernHelper 未注入？）")}function ze(){let t=z("getLastMessageId");if(t)try{let e=t();if(typeof e=="number"&&e>=-1)return e}catch{}try{return ie("0-{{lastMessageId}}").length-1}catch{}return-1}async function kt(t){let e=z("generateRaw");if(!e)throw console.error("[开局框架] generateRaw 不可用"),new Error("generateRaw 不可用（TavernHelper 未注入）");return e(t)}function gn(t){let e=z("stopGenerationById");if(e)try{return e(t)}catch{return!1}return!1}var At={MESSAGE_RECEIVED:"message_received",MESSAGE_DELETED:"message_deleted",MESSAGE_UPDATED:"message_updated",MESSAGE_SWIPED:"message_swiped",CHAT_CHANGED:"chat_id_changed",MESSAGE_SENT:"message_sent",GENERATION_ENDED:"generation_ended"};function Za(){try{if(typeof window<"u"&&window.eventSource)return window.eventSource;let t=window.SillyTavern;if(t&&typeof t.getContext=="function"){let e=t.getContext();if(e&&e.eventSource)return e.eventSource}}catch{}return null}function le(t,e){let n=Za();if(n&&typeof n.on=="function"){let r=(...s)=>{try{e(...s)}catch(a){console.error("[开局框架] 事件回调出错",a)}};return n.on(t,r),{stop:()=>{try{n.removeListener?.(t,r)}catch{}}}}return console.error("[开局框架] eventSource 不可用，无法监听 "+t),{stop:()=>{}}}function za(){try{let t=mn();if(t?.iframe_events?.STREAM_TOKEN_RECEIVED_FULLY)return String(t.iframe_events.STREAM_TOKEN_RECEIVED_FULLY);if(window.iframe_events?.STREAM_TOKEN_RECEIVED_FULLY)return String(window.iframe_events.STREAM_TOKEN_RECEIVED_FULLY)}catch{}return"js_stream_token_received_fully"}function mr(t,e){let n=za(),r=(...a)=>{let o=typeof a[0]=="string"?a[0]:"",i=typeof a[1]=="string"?a[1]:void 0;if(!(i&&t&&i!==t))try{e(o)}catch(l){console.error("[开局框架] 流式回调出错",l)}},s=z("eventOn");if(s)try{let a=s(n,r);return{stop:()=>{try{a?.stop?.()}catch{}try{z("eventRemoveListener")?.(n,r)}catch{}}}}catch{}return le(n,r)}var gr="__of_tables__";function M(){try{let t=ae({type:"chat"}),e=t&&t[gr];if(!e)return Ve();let n=Yn.safeParse(e);return n.success?n.data:(console.warn("[开局框架] 表格存储校验失败，返回空 store：",n.error.message),Ve())}catch(t){return console.error("[开局框架] loadStore 异常：",t),Ve()}}function F(t){oe(e=>(e[gr]=structuredClone(t),e),{type:"chat"})}function J(t=M()){return Object.values(t.sheets)}function V(t,e){let n=t.sheets[e];return n||(J(t).find(r=>r.name===e||r.uid===e)??null)}function hr(t,e){let n=structuredClone(t);for(let r of e){let s=V(n,r.sheet);if(!s)throw new Error(`操作目标表不存在：${r.sheet}`);let a=s.headers.length;if(r.type==="insert"){if(!r.cells)throw new Error(`insert 缺少 cells（表 ${s.name}）`);let o=ct(r.cells,a);s.rows.push(o)}else if(r.type==="update"){if(r.rowId==null)throw new Error(`update 缺少 rowId（表 ${s.name}）`);if(!r.cells)throw new Error(`update 缺少 cells（表 ${s.name}）`);let o=r.rowId-1;if(o<0||o>=s.rows.length)throw new Error(`update 行号越界：${r.rowId}（表 ${s.name}）`);s.rows[o]=ct(r.cells,a)}else if(r.type==="delete"){if(r.rowId==null)throw new Error(`delete 缺少 rowId（表 ${s.name}）`);let o=r.rowId-1;if(o<0||o>=s.rows.length)throw new Error(`delete 行号越界：${r.rowId}（表 ${s.name}）`);s.rows.splice(o,1)}}return n}function ct(t,e){let n=t.slice(0,e);for(;n.length<e;)n.push(null);return n}function ce(t){let e=Ve();for(let n of t){let r={...n,sourceData:n?.sourceData??{}},s=bt.safeParse(r);if(!s.success){console.warn("[开局框架] 模板表校验失败，已跳过：",s.error.message,n);continue}let a=s.data,o={...on,...a.updateConfig},i={uid:a.uid,name:a.name,purpose:a.purpose,headers:a.headers,rows:[],sourceData:a.sourceData,updateConfig:o};e.sheets[`sheet_${a.uid}`]=i}return F(e),console.info(`[开局框架] 已导入模板：${Object.keys(e.sheets).length}/${t.length} 张表`),e}function Mt(t,e){let n=M(),r=n.sheets[t]??V(n,t);if(!r)throw new Error(`seedInitialRows 目标表不存在：${t}`);let s=r.headers.length;r.rows=e.map(a=>ct(a,s)),F(n)}function yr(t,e){let n=M(),r=n.sheets[t]??V(n,t);if(!r)throw new Error(`表不存在：${t}`);let s=e.rowId-1;if(s<0||s>=r.rows.length)throw new Error(`行号越界：${e.rowId}`);if(e.colIndex<0||e.colIndex>=r.headers.length)throw new Error(`列号越界：${e.colIndex}`);r.rows[s][e.colIndex]=e.value,F(n)}function vr(t,e,n){let r=M(),s=r.sheets[t]??V(r,t);if(!s)throw new Error(`表不存在：${t}`);let a=ct(e,s.headers.length);n==null?s.rows.push(a):s.rows.splice(n-1,0,a),F(r)}function Er(t,e){let n=M(),r=n.sheets[t]??V(n,t);if(!r)throw new Error(`表不存在：${t}`);let s=e-1;if(s<0||s>=r.rows.length)throw new Error(`行号越界：${e}`);r.rows.splice(s,1),F(n)}function br(t,e){let n=M(),r=n.sheets[t]??V(n,t);if(!r)throw new Error(`表不存在：${t}`);e.name!=null&&(r.name=e.name),e.purpose!=null&&(r.purpose=e.purpose),e.headers!=null&&(r.headers=e.headers,r.rows=r.rows.map(s=>ct(s,e.headers.length))),F(n)}function _r(t,e){let n=M(),r=n.sheets[t]??V(n,t);if(!r)throw new Error(`表不存在：${t}`);r.sourceData={...r.sourceData,...e},F(n)}function xr(t,e){let n=M(),r=n.sheets[t]??V(n,t);if(!r)throw new Error(`表不存在：${t}`);r.updateConfig={...r.updateConfig,...e},F(n)}function Sr(t){let e=M(),n=`sheet_${t.uid}`;if(e.sheets[n])throw new Error(`表 uid 已存在：${t.uid}`);let r={...on,...t.updateConfig};return e.sheets[n]={uid:t.uid,name:t.name,purpose:t.purpose??"",headers:t.headers,rows:[],sourceData:Et.parse(t.sourceData??{}),updateConfig:r},F(e),n}function wr(t){let e=M();delete e.sheets[t],F(e)}function Tr(){F(Ve())}function B(){let t=D();return{fillApi:t.fillApi,dialogueApi:t.dialogueApi,globalDefaults:t.globalDefaults,promptTemplate:t.promptTemplate,autoFillEnabled:t.autoFillEnabled,maxRetries:t.maxRetries}}function hn(t){Be({fillApi:t.fillApi,dialogueApi:t.dialogueApi,globalDefaults:t.globalDefaults,promptTemplate:t.promptTemplate,autoFillEnabled:t.autoFillEnabled,maxRetries:t.maxRetries})}function yn(t){let e=B();return e.dialogueApi={...e.dialogueApi,...t},hn(e),e}function Rr(t){let e=B();return e.promptTemplate=t,hn(e),e}function Lr(){let t=B();return t.promptTemplate={segments:cn,instructions:dn},hn(t),t}function Ya(t,e={}){let n=e.sendLatestRows??t.updateConfig.sendLatestRows,r=e.sendRowsTemplate??t.updateConfig.sendRowsTemplate,s=t.rows;n>0&&s.length>n&&(s=s.slice(-n));let a=t.headers,o=a.map((c,d)=>`[${d}:${c}]`).join(", "),i=`[表名: ${t.name}]
 `;i+=`Columns: ${o}
 `;let l=t.sourceData;return l.note&&(i+=`Note: ${l.note}
 `),l.insertRule&&(i+=`Insert触发: ${l.insertRule}
@@ -35,26 +35,26 @@ JSON 必须符合此结构：
 `),l.deleteRule&&(i+=`Delete触发: ${l.deleteRule}
 `),s.length===0?(i+=`(该表为空)
 `,i):(r&&r.trim()?(i+=`数据：
-`,s.forEach((c,d)=>{let u=d+1,v={row_index:String(d),row_id:String(u),cells:c.map(f=>f??"").join(", "),row:c.map(f=>f??"").join(", ")};c.forEach((f,g)=>{v[`col_${g}`]=f??""}),a.forEach((f,g)=>{v[f]=c[g]!=null?String(c[g]):""}),i+=Ia(r,v)+`
+`,s.forEach((c,d)=>{let u=d+1,h={row_index:String(d),row_id:String(u),cells:c.map(f=>f??"").join(", "),row:c.map(f=>f??"").join(", ")};c.forEach((f,m)=>{h[`col_${m}`]=f??""}),a.forEach((f,m)=>{h[f]=c[m]!=null?String(c[m]):""}),i+=Ga(r,h)+`
 `})):s.forEach((c,d)=>{i+=`  [${d+1}] ${c.map(u=>u??"").join(", ")}
-`}),i)}function br(t,e={}){return t.map(n=>Ma(n,e)).join(`
-`)}function Ia(t,e){return t.replace(/\{\{\s*([\w\u4e00-\u9fa5]+)\s*\}\}/g,(n,r)=>Object.prototype.hasOwnProperty.call(e,r)?e[r]:n)}function ot(t,e=""){let n=[];if(Array.isArray(t))for(let s of t)s&&typeof s.start=="string"&&typeof s.end=="string"&&n.push({start:s.start,end:s.end});let r=String(e||"").trim();return r&&r.split(`
-`).forEach(s=>{let a=s.indexOf("|");a>0&&n.push({start:s.slice(0,a).trim(),end:s.slice(a+1).trim()})}),n}function La(t,e,n){if(!t||!e||!n)return null;let r=t.toLowerCase(),s=e.toLowerCase(),a=n.toLowerCase(),o=r.lastIndexOf(a);if(o===-1)return null;let i=r.lastIndexOf(s,Math.max(0,o-1));if(i===-1)return null;let l=o+n.length;return l<=i?null:t.slice(i,l)}function Ca(t,e,n){if(!t||!e||!n)return t;let r=t.toLowerCase(),s=e.toLowerCase(),a=n.toLowerCase(),o=r.lastIndexOf(a);if(o===-1)return t;let i=r.lastIndexOf(s,Math.max(0,o-1));if(i===-1)return t;let l=o+n.length;return l<=i?t:(t.slice(0,i)+t.slice(l)).replace(/\n{3,}/g,`
+`}),i)}function kr(t,e={}){return t.map(n=>Ya(n,e)).join(`
+`)}function Ga(t,e){return t.replace(/\{\{\s*([\w\u4e00-\u9fa5]+)\s*\}\}/g,(n,r)=>Object.prototype.hasOwnProperty.call(e,r)?e[r]:n)}function dt(t,e=""){let n=[];if(Array.isArray(t))for(let s of t)s&&typeof s.start=="string"&&typeof s.end=="string"&&n.push({start:s.start,end:s.end});let r=String(e||"").trim();return r&&r.split(`
+`).forEach(s=>{let a=s.indexOf("|");a>0&&n.push({start:s.slice(0,a).trim(),end:s.slice(a+1).trim()})}),n}function Ka(t,e,n){if(!t||!e||!n)return null;let r=t.toLowerCase(),s=e.toLowerCase(),a=n.toLowerCase(),o=r.lastIndexOf(a);if(o===-1)return null;let i=r.lastIndexOf(s,Math.max(0,o-1));if(i===-1)return null;let l=o+n.length;return l<=i?null:t.slice(i,l)}function Ja(t,e,n){if(!t||!e||!n)return t;let r=t.toLowerCase(),s=e.toLowerCase(),a=n.toLowerCase(),o=r.lastIndexOf(a);if(o===-1)return t;let i=r.lastIndexOf(s,Math.max(0,o-1));if(i===-1)return t;let l=o+n.length;return l<=i?t:(t.slice(0,i)+t.slice(l)).replace(/\n{3,}/g,`
 
-`).trim()}function $a(t,e){if(!t||e.length===0)return t;let n=[];for(let r of e){let s=La(t,r.start,r.end);s!==null&&n.push(s)}return n.length>0?n.join(`
+`).trim()}function eo(t,e){if(!t||e.length===0)return t;let n=[];for(let r of e){let s=Ka(t,r.start,r.end);s!==null&&n.push(s)}return n.length>0?n.join(`
 
-`):t}function Pa(t,e){let n=String(t??"");for(let r of e)n=Ca(n,r.start,r.end);return n}function xr(t,e={}){let n=String(t??""),r=ot(e.extractRules,e.extractTags);n=$a(n,r);let s=ot(e.excludeRules,e.excludeTags);return n=Pa(n,s),n}function _r(t){let{contextRounds:e,skipFloors:n,extractTags:r,extractRules:s,excludeTags:a,excludeRules:o}=t;if(e<=0)return"(无最新对话内容)";let i=Re("0-{{lastMessageId}}");if(!i||i.length===0)return"(无最新对话内容)";let l=n>0?i.slice(0,-n):i;if(l.length===0)return"(无最新对话内容)";let c=[],d=0;for(let g=l.length-1;g>=0;g--){let x=l[g];if(x.is_user&&(d++,d>e))break;c.push(x)}let u=c.reverse();if(u.length===0)return"(无最新对话内容)";let v=Oa();return u.map(g=>{let x=g.is_user?v:g.name||"角色",E=g.message||"";return!g.is_user&&(r||s&&s.length||a||o&&o.length)&&(E=xr(E,{extractTags:r,extractRules:s,excludeTags:a,excludeRules:o})),`${x}: ${E}`}).join(`
-`)}function wr(t){if(t<=0)return"";let e=Re("0-{{lastMessageId}}");if(!e||e.length===0)return"";let n=[],r=0;for(let s=e.length-1;s>=0&&!(e[s].is_user&&(r++,r>t));s--)n.push(e[s]);return n.reverse().map(s=>s.message||"").join(`
-`)}function Oa(){try{let t=SillyTavern?.getContext?.()?.name1||window.name1||"用户";return String(t||"用户")}catch{return"用户"}}function Sr(t){return t||"默认组"}function Tr(t){let e=new Map;for(let r of t.sheets){if(!r.updateConfig.enabled)continue;let s=(r.updateConfig.group||"").trim();e.has(s)||e.set(s,[]),e.get(s).push(r)}let n=[];for(let[r,s]of e)n.push(Da(r,s,t));return n}function Da(t,e,n){let{settings:r,floorInfo:s}=n,a=r.globalDefaults,o=Math.max(1,...e.map(f=>f.updateConfig.contextRounds??a.contextRounds)),i=br(e),l=e.map(f=>`- ${f.name}（uid:${f.uid}，${f.rows.length} 行）`).join(`
-`),c=Ha(e,a,o),d=_r(c),u={"{{instructions}}":r.promptTemplate.instructions||"","{{table_data}}":i,"{{messages}}":d,"{{worldbook}}":n.worldbookText||"","{{char_description}}":n.charDescription||"","{{persona_description}}":n.personaDescription||"","{{target_tables}}":l,"{{floor_info}}":s||""},v=r.promptTemplate.segments.filter(f=>f.enabled).map(f=>({role:f.role,content:Na(f.content,u)}));return{group:t,sheets:e,contextRounds:o,orderedPrompts:v}}function Ha(t,e,n){let r=t.flatMap(o=>ot(o.updateConfig.extractRules,o.updateConfig.extractTags)),s=t.flatMap(o=>ot(o.updateConfig.excludeRules,o.updateConfig.excludeTags)),a=Math.max(0,...t.map(o=>o.updateConfig.skipFloors??0),e.skipFloors);return{contextRounds:n,skipFloors:a,extractRules:r,excludeRules:s}}function Na(t,e){return t.replace(/\{\{[^}]+\}\}/g,n=>Object.prototype.hasOwnProperty.call(e,n)?e[n]:n)}function ja(){return window.EjsTemplate??window.TavernHelper?.EjsTemplate}function qa(t){try{let e=SillyTavern?.getContext?.(),n=e?.substituteParams;if(typeof n=="function")return n.call(e,t)}catch{}return t}async function Fa(t,e,n,r){let s=t;if(s.includes("<%")&&n&&r)try{s=await n.evaltemplate(s,r)}catch(a){console.warn(`[开局框架] 世界书条目「${e}」EJS 渲染失败（原样发送）：`,a)}return s.includes("{{")&&(s=qa(s)),s}async function Za(){let t=[],e=a=>{typeof a=="string"&&a&&!t.includes(a)&&t.push(a)},n=await st("getGlobalWorldbookNames");Array.isArray(n)&&n.forEach(e);let r=await st("getCharWorldbookNames","current");r&&(e(r.primary),Array.isArray(r.additional)&&r.additional.forEach(e));let s=await st("getChatWorldbookName","current");return e(s),t}function Ua(t,e){try{if(t instanceof RegExp)return t.test(e);if(typeof t=="string"&&t.length>0)return e.toLowerCase().includes(t.toLowerCase())}catch{}return!1}async function Er(t={}){let e=t.matchText??"";try{let n=await Za();if(n.length===0)return console.info("[开局框架] 没有可读取的世界书（全局/角色卡/聊天都未绑定）"),"";let r=ja(),s=typeof r?.evaltemplate=="function"&&typeof r?.prepareContext=="function",a=null;if(s)try{a=await r.prepareContext()}catch(i){console.warn("[开局框架] EjsTemplate.prepareContext 失败，EJS 条目将原样发送：",i)}let o=[];for(let i of n){let l=await st("getWorldbook",i);if(Array.isArray(l))for(let c of l){if(!c||c.enabled===!1||!c.content)continue;let d=c.strategy?.type;if(d==="vectorized")continue;if(d==="selective"){let f=c.strategy?.keys??[];if(f.length===0||!e||!f.some(g=>Ua(g,e)))continue}if(typeof c.probability=="number"&&c.probability<100&&Math.random()*100>=c.probability)continue;let u=c.name||"未命名条目",v=await Fa(c.content,u,s?r:null,a);o.push(`【${u}】
-${v}`)}}return console.info(`[开局框架] 世界书读取：${n.length} 本，采纳 ${o.length} 条（蓝灯全发/绿灯按关键词；EJS ${s?"已编译":"未安装插件→原样发送"}；宏已替换；不截断）`),o.join(`
+`):t}function to(t,e){let n=String(t??"");for(let r of e)n=Ja(n,r.start,r.end);return n}function Ar(t,e={}){let n=String(t??""),r=dt(e.extractRules,e.extractTags);n=eo(n,r);let s=dt(e.excludeRules,e.excludeTags);return n=to(n,s),n}function Mr(t){let{contextRounds:e,skipFloors:n,extractTags:r,extractRules:s,excludeTags:a,excludeRules:o}=t;if(e<=0)return"(无最新对话内容)";let i=ie("0-{{lastMessageId}}");if(!i||i.length===0)return"(无最新对话内容)";let l=n>0?i.slice(0,-n):i;if(l.length===0)return"(无最新对话内容)";let c=[],d=0;for(let m=l.length-1;m>=0;m--){let b=l[m];if(b.is_user&&(d++,d>e))break;c.push(b)}let u=c.reverse();if(u.length===0)return"(无最新对话内容)";let h=no();return u.map(m=>{let b=m.is_user?h:m.name||"角色",T=m.message||"";return!m.is_user&&(r||s&&s.length||a||o&&o.length)&&(T=Ar(T,{extractTags:r,extractRules:s,excludeTags:a,excludeRules:o})),`${b}: ${T}`}).join(`
+`)}function Cr(t){if(t<=0)return"";let e=ie("0-{{lastMessageId}}");if(!e||e.length===0)return"";let n=[],r=0;for(let s=e.length-1;s>=0&&!(e[s].is_user&&(r++,r>t));s--)n.push(e[s]);return n.reverse().map(s=>s.message||"").join(`
+`)}function no(){try{let t=SillyTavern?.getContext?.()?.name1||window.name1||"用户";return String(t||"用户")}catch{return"用户"}}function Dr(t){return t||"默认组"}function Pr(t){let e=new Map;for(let r of t.sheets){if(!r.updateConfig.enabled)continue;let s=(r.updateConfig.group||"").trim();e.has(s)||e.set(s,[]),e.get(s).push(r)}let n=[];for(let[r,s]of e)n.push(ro(r,s,t));return n}function ro(t,e,n){let{settings:r,floorInfo:s}=n,a=r.globalDefaults,o=Math.max(1,...e.map(f=>f.updateConfig.contextRounds??a.contextRounds)),i=kr(e),l=e.map(f=>`- ${f.name}（uid:${f.uid}，${f.rows.length} 行）`).join(`
+`),c=so(e,a,o),d=Mr(c),u={"{{instructions}}":r.promptTemplate.instructions||"","{{table_data}}":i,"{{messages}}":d,"{{worldbook}}":n.worldbookText||"","{{char_description}}":n.charDescription||"","{{persona_description}}":n.personaDescription||"","{{target_tables}}":l,"{{floor_info}}":s||""},h=r.promptTemplate.segments.filter(f=>f.enabled).map(f=>({role:f.role,content:ao(f.content,u)}));return{group:t,sheets:e,contextRounds:o,orderedPrompts:h}}function so(t,e,n){let r=t.flatMap(o=>dt(o.updateConfig.extractRules,o.updateConfig.extractTags)),s=t.flatMap(o=>dt(o.updateConfig.excludeRules,o.updateConfig.excludeTags)),a=Math.max(0,...t.map(o=>o.updateConfig.skipFloors??0),e.skipFloors);return{contextRounds:n,skipFloors:a,extractRules:r,excludeRules:s}}function ao(t,e){return t.replace(/\{\{[^}]+\}\}/g,n=>Object.prototype.hasOwnProperty.call(e,n)?e[n]:n)}function oo(){return window.EjsTemplate??window.TavernHelper?.EjsTemplate}function io(t){try{let e=SillyTavern?.getContext?.(),n=e?.substituteParams;if(typeof n=="function")return n.call(e,t)}catch{}return t}async function lo(t,e,n,r){let s=t;if(s.includes("<%")&&n&&r)try{s=await n.evaltemplate(s,r)}catch(a){console.warn(`[开局框架] 世界书条目「${e}」EJS 渲染失败（原样发送）：`,a)}return s.includes("{{")&&(s=io(s)),s}async function co(){let t=[],e=a=>{typeof a=="string"&&a&&!t.includes(a)&&t.push(a)},n=await Y("getGlobalWorldbookNames");Array.isArray(n)&&n.forEach(e);let r=await Y("getCharWorldbookNames","current");r&&(e(r.primary),Array.isArray(r.additional)&&r.additional.forEach(e));let s=await Y("getChatWorldbookName","current");return e(s),t}function uo(t,e){try{if(t instanceof RegExp)return t.test(e);if(typeof t=="string"&&t.length>0)return e.toLowerCase().includes(t.toLowerCase())}catch{}return!1}async function Ir(t={}){let e=t.matchText??"";try{let n=await co();if(n.length===0)return console.info("[开局框架] 没有可读取的世界书（全局/角色卡/聊天都未绑定）"),"";let r=oo(),s=typeof r?.evaltemplate=="function"&&typeof r?.prepareContext=="function",a=null;if(s)try{a=await r.prepareContext()}catch(i){console.warn("[开局框架] EjsTemplate.prepareContext 失败，EJS 条目将原样发送：",i)}let o=[];for(let i of n){let l=await Y("getWorldbook",i);if(Array.isArray(l))for(let c of l){if(!c||c.enabled===!1||!c.content)continue;let d=c.strategy?.type;if(d==="vectorized")continue;if(d==="selective"){let f=c.strategy?.keys??[];if(f.length===0||!e||!f.some(m=>uo(m,e)))continue}if(typeof c.probability=="number"&&c.probability<100&&Math.random()*100>=c.probability)continue;let u=c.name||"未命名条目",h=await lo(c.content,u,s?r:null,a);o.push(`【${u}】
+${h}`)}}return console.info(`[开局框架] 世界书读取：${n.length} 本，采纳 ${o.length} 条（蓝灯全发/绿灯按关键词；EJS ${s?"已编译":"未安装插件→原样发送"}；宏已替换；不截断）`),o.join(`
 
-`)}catch(n){return console.warn("[开局框架] 读取世界书失败（本次填表不带世界书）：",n),""}}var Me="stat_data",it="开局框架",Va=["normal","regenerate","continue","swipe"],kr=0,Et=null;function Ba(t){return t.rows.map(e=>{let n={};return t.headers.forEach((r,s)=>{n[r]=e[s]??""}),n})}function za(){let t=M(),e={};for(let n of Y(t))e[n.name]=Ba(n);return e}async function Rr(t){if(t<0)return{ok:!1,tables:0,error:"当前没有聊天消息"};try{let e=za(),n=Object.keys(e).length;return await ke(r=>{let s=r??{},a=s[Me]&&typeof s[Me]=="object"?s[Me]:{};return a[it]=e,s[Me]=a,s},{type:"message",message_id:t}),{ok:!0,tables:n}}catch(e){return console.error("[数据同步] 写入楼层变量失败：",e),{ok:!1,tables:0,error:e.message}}}async function cn(){let t=Ve(),e=await Rr(t);return e.ok?(console.info(`[数据同步] 已将 ${e.tables} 张表写入第 ${t} 楼变量（stat_data.${it}）`),{...e,floor:t}):e}async function Ar(t,e){let n=Math.max(0,Math.min(t,e)),r=Math.min(Ve(),Math.max(t,e)),s=0,a=0;for(let o=n;o<=r;o++){a++;try{let l=Ee({type:"message",message_id:o})?.[Me];if(!l||typeof l!="object"||!(it in l))continue;await ke(c=>{let d=c??{},u=d[Me];return u&&typeof u=="object"&&it in u&&(delete u[it],Object.keys(u).length===0&&delete d[Me]),d},{type:"message",message_id:o}),s++}catch(i){console.warn(`[数据同步] 清除第 ${o} 楼失败：`,i)}}return console.info(`[数据同步] 清除完成：扫描 ${a} 楼，清除 ${s} 楼的同步数据`),{cleared:s,scanned:a}}function dn(){return I().autoSyncEnabled}function Mr(){Et||(Et=te("message_received",(t,e)=>{if(!Va.includes(e)||!dn())return;let n=Date.now();n-kr<1500||(kr=n,Rr(typeof t=="number"?t:Ve()))}),console.info("[数据同步] 自动同步已开启（收到 AI 回复后写入该楼变量）"))}function Xa(){Et?.stop(),Et=null}function Ir(t){A("autoSyncEnabled",t),t?Mr():Xa()}function Lr(){dn()&&Mr()}async function Cr(){dn()&&await cn()}function un(t){let e={};return t.proxyPreset?e.proxy_preset=t.proxyPreset:(t.apiUrl&&(e.apiurl=t.apiUrl),t.apiKey&&(e.key=t.apiKey)),t.model&&(e.model=t.model),t.source&&(e.source=t.source),e.temperature=t.temperature,e.max_tokens=t.maxTokens,t.topP!=="unset"&&(e.top_p=t.topP),e}async function pn(t){let{settings:e,orderedPrompts:n,generationId:r}=t,s=e.fillApi.mode==="custom"?un(e.fillApi):void 0;try{let a=await St({ordered_prompts:n,should_stream:e.fillApi.stream!==!1,should_silence:!0,...r?{generation_id:r}:{},...s?{custom_api:s}:{},json_schema:Zn});if(typeof a=="string")return{ok:!0,text:a};if(a&&typeof a=="object"){let o=a;if(typeof o.content=="string"&&o.content)return{ok:!0,text:o.content};if(Array.isArray(o.tool_calls)&&o.tool_calls.length>0){let i=o.tool_calls[0]?.function?.arguments;if(typeof i=="string")return{ok:!0,text:i}}return{ok:!1,error:"返回为非文本对象，无法解析"}}return{ok:!1,error:"返回为空"}}catch(a){return{ok:!1,error:`generateRaw 异常：${a.message}`}}}function Wa(t){if(!t||!t.trim())return{ok:!1,error:"返回为空",raw:t};let e=t.trim();e=Ga(e);let n;try{n=JSON.parse(e)}catch(s){let a=e.match(/\{[\s\S]*\}/);if(a)try{n=JSON.parse(a[0])}catch(o){return{ok:!1,error:`JSON.parse 失败：${o.message}`,raw:t}}else return{ok:!1,error:`JSON.parse 失败：${s.message}`,raw:t}}let r=Fn.safeParse(n);return r.success?{ok:!0,operations:r.data.operations}:{ok:!1,error:`结构校验失败：${r.error.message}`,raw:t}}function Ga(t){let e=t.match(/^```(?:json)?\s*\n?([\s\S]*?)\n?```\s*$/i);return e?e[1].trim():t}function Ya(t){let e=M(),n=[];for(let r of t){let s=V(e,r.sheet);s?((r.type==="update"||r.type==="delete")&&(r.rowId==null?n.push(`${r.type} 缺 rowId（${s.name}）`):(r.rowId<1||r.rowId>s.rows.length)&&n.push(`${r.type} 行号越界 ${r.rowId}（${s.name}）`)),(r.type==="insert"||r.type==="update")&&!r.cells&&n.push(`${r.type} 缺 cells（${s.name}）`)):n.push(`表不存在：${r.sheet}`)}return n}function fn(t){let e=Wa(t);if(!e.ok||!e.operations)return{ok:!1,applied:0,error:e.error};if(e.operations.length===0)return console.info("[开局框架] AI 返回空操作，无需更新"),{ok:!0,applied:0};let n=Ya(e.operations);if(n.length>0)return{ok:!1,applied:0,error:`预检失败：${n.join("; ")}`};let r=M();try{let s=or(r,e.operations);return N(s),console.info(`[开局框架] 已应用 ${e.operations.length} 条操作`),{ok:!0,applied:e.operations.length}}catch(s){return{ok:!1,applied:0,error:`应用失败：${s.message}`}}}var kt=!1,Be=0,Rt=-1,lt=null;async function mn(t={}){if(kt)return toastr?.warning?.("正在填表中，请稍候"),{ok:!1,applied:0,errors:["busy"]};let e=M(),n=Y(e).filter(i=>i.updateConfig.enabled);if(t.targetSheetKeys&&t.targetSheetKeys.length>0&&(n=t.targetSheetKeys.map(i=>V(e,i)).filter(i=>!!i).filter(i=>i.updateConfig.enabled)),n.length===0)return toastr?.info?.("没有需要填写的表"),{ok:!0,applied:0,errors:[]};let r=B();if(!r.autoFillEnabled&&t.reason!=="manual")return{ok:!1,applied:0,errors:["auto disabled"]};kt=!0;let s=[],a=0,o=`of_fill_${Date.now()}`;try{let i=`AI 回复计数=${Be}，上次填表=${Rt}`,c=r.promptTemplate.segments.some(u=>u.enabled&&u.content.includes("{{worldbook}}"))?await Er({matchText:wr(r.globalDefaults.contextRounds)}):"",d=Tr({sheets:n,settings:r,floorInfo:i,worldbookText:c,charDescription:"",personaDescription:""});for(let u of d){let v=Sr(u.group),f=encodeURIComponent(u.group||"_"),g=await pn({orderedPrompts:u.orderedPrompts,settings:r,generationId:`${o}_g${f}`});if(!g.ok||!g.text){if(s.push(`分组[${v}]: ${g.error}`),r.maxRetries>0){let E=await pn({orderedPrompts:u.orderedPrompts,settings:r,generationId:`${o}_g${f}_r`});if(E.ok&&E.text){let R=fn(E.text);R.ok?a+=R.applied:s.push(`分组[${v}] 重试后应用失败: ${R.error}`)}else s.push(`分组[${v}] 重试失败: ${E.error}`)}continue}let x=fn(g.text);x.ok?(a+=x.applied,console.info(`[开局框架] 分组[${v}] 完成（${u.sheets.length} 张表，读取 ${u.contextRounds} 轮）`)):s.push(`分组[${v}] 应用失败: ${x.error}`)}return Rt=Be,Cr(),s.length===0?toastr?.success?.(`填表完成，应用 ${a} 条操作`):toastr?.warning?.(`填表完成（${s.length} 个错误）`),console.info("[开局框架] runFill 完成",{applied:a,errors:s,reason:t.reason}),{ok:s.length===0,applied:a,errors:s}}catch(i){let l=i.message;return s.push(l),console.error("[开局框架] runFill 异常:",i),{ok:!1,applied:a,errors:s}}finally{kt=!1}}function $r(){return kt}function At(){lt||(lt=te(Tt.MESSAGE_RECEIVED,(t,e)=>{if(e==="normal"||e==="regenerate"||e==="continue"||e==="swipe"){Be+=1;let n=M(),r=Y(n).filter(o=>{if(!o.updateConfig.enabled)return!1;let i=Math.max(1,o.updateConfig.updateFrequency||1);return Be%i===0});if(r.length===0)return;let s=Be-Rt,a=Math.max(0,...r.map(o=>o.updateConfig.skipFloors||0));if(s<a)return;mn({targetSheetKeys:r.map(o=>o.uid),reason:"auto"})}}),console.info("[开局框架] 自动填表已启动"))}function Mt(){lt&&(lt.stop(),lt=null)}function Pr(){Be=0,Rt=-1}var gn="<StatusPlaceHolderImpl/>",Ka=["normal","regenerate","continue","swipe"],It=null;function Or(){return I().statusPlaceholderEnabled}async function Dr(t){try{let n=Re(t)?.[0];if(!n||n.is_user)return;let r=n.message||"";if(r.endsWith(gn))return;await rr([{message_id:t,message:r+`
-`+gn}],{refresh:"affected"}),console.info(`[开局框架] 已为第 ${t} 楼追加状态栏标记`)}catch(e){console.error("[开局框架] 追加状态栏标记失败：",e)}}function Hr(){It||(It=te("message_received",(t,e)=>{Ka.includes(e)&&Or()&&typeof t=="number"&&t>=0&&Dr(t)}),console.info("[开局框架] 状态栏标记已开启（AI 回复末尾追加 <StatusPlaceHolderImpl/>）"))}function Ja(){It?.stop(),It=null}async function Nr(t){if(A("statusPlaceholderEnabled",t),t){Hr();let n=[...Re("0-{{lastMessageId}}")||[]].reverse().find(r=>!r.is_user);n&&!(n.message||"").endsWith(gn)&&await Dr(n.message_id)}else Ja()}function jr(){Or()&&Hr()}var qr="__of_dialogue__",Ie=["选模式","魔法路线","种族与属性","金手指","技能与凭证","身份资产资金","女主/同伴","终审与结算"],Lt={currentStep:0,selections:[],ledger:"",status:"idle",history:[]};function Qa(t){if(!Array.isArray(t))return[];let e=[];for(let n of t)n&&typeof n=="object"&&typeof n.content=="string"&&(n.role==="user"||n.role==="assistant")&&e.push({role:n.role,content:n.content});return e.slice(-200)}function P(){try{let e=Ee({type:"chat"})?.[qr];if(!e)return structuredClone(Lt);let n=typeof e=="object"&&e!==null?e:null;return!n||typeof n.currentStep!="number"||!["idle","in_progress","settled"].includes(n.status)?structuredClone(Lt):{currentStep:n.currentStep,selections:Array.isArray(n.selections)?n.selections:[],ledger:n.ledger||"",status:n.status,settledText:n.settledText,settledAt:n.settledAt,history:Qa(n.history)}}catch(t){return console.warn("[开局对话] 读取对话状态失败",t),structuredClone(Lt)}}function K(t){ke(e=>(e[qr]=structuredClone(t),e),{type:"chat"})}function hn(t,e=P()){let n={...e,currentStep:t,selections:e.selections.slice(0,t)};return t===0&&(n.status="in_progress"),K(n),n}function Fr(t,e=P()){let n={...e,ledger:t};return K(n),n}function Zr(t,e=P()){let n={...e,status:"settled",settledText:t,settledAt:Date.now()};return K(n),n}function Ur(){K({...Lt})}function Vr(t=P()){let e=[];e.push(`【对话进度】当前步骤：第 ${t.currentStep} 步·${Ie[t.currentStep]??""}`);let n=t.selections.map((r,s)=>r?`第${s}步(${Ie[s]})：${r}`:null).filter(Boolean);return n.length>0&&e.push(`已确认选项：
+`)}catch(n){return console.warn("[开局框架] 读取世界书失败（本次填表不带世界书）：",n),""}}var Ie="stat_data",ut="开局框架",po=["normal","regenerate","continue","swipe"],Hr=0,Ct=null;function fo(t){return t.rows.map(e=>{let n={};return t.headers.forEach((r,s)=>{n[r]=e[s]??""}),n})}function mo(){let t=M(),e={};for(let n of J(t))e[n.name]=fo(n);return e}async function Or(t){if(t<0)return{ok:!1,tables:0,error:"当前没有聊天消息"};try{let e=mo(),n=Object.keys(e).length;return await oe(r=>{let s=r??{},a=s[Ie]&&typeof s[Ie]=="object"?s[Ie]:{};return a[ut]=e,s[Ie]=a,s},{type:"message",message_id:t}),{ok:!0,tables:n}}catch(e){return console.error("[数据同步] 写入楼层变量失败：",e),{ok:!1,tables:0,error:e.message}}}async function vn(){let t=ze(),e=await Or(t);return e.ok?(console.info(`[数据同步] 已将 ${e.tables} 张表写入第 ${t} 楼变量（stat_data.${ut}）`),{...e,floor:t}):e}async function Nr(t,e){let n=Math.max(0,Math.min(t,e)),r=Math.min(ze(),Math.max(t,e)),s=0,a=0;for(let o=n;o<=r;o++){a++;try{let l=ae({type:"message",message_id:o})?.[Ie];if(!l||typeof l!="object"||!(ut in l))continue;await oe(c=>{let d=c??{},u=d[Ie];return u&&typeof u=="object"&&ut in u&&(delete u[ut],Object.keys(u).length===0&&delete d[Ie]),d},{type:"message",message_id:o}),s++}catch(i){console.warn(`[数据同步] 清除第 ${o} 楼失败：`,i)}}return console.info(`[数据同步] 清除完成：扫描 ${a} 楼，清除 ${s} 楼的同步数据`),{cleared:s,scanned:a}}function En(){return D().autoSyncEnabled}function $r(){Ct||(Ct=le("message_received",(t,e)=>{if(!po.includes(e)||!En())return;let n=Date.now();n-Hr<1500||(Hr=n,Or(typeof t=="number"?t:ze()))}),console.info("[数据同步] 自动同步已开启（收到 AI 回复后写入该楼变量）"))}function go(){Ct?.stop(),Ct=null}function Ur(t){A("autoSyncEnabled",t),t?$r():go()}function Fr(){En()&&$r()}async function qr(){En()&&await vn()}function bn(t){let e={};return t.proxyPreset?e.proxy_preset=t.proxyPreset:(t.apiUrl&&(e.apiurl=t.apiUrl),t.apiKey&&(e.key=t.apiKey)),t.model&&(e.model=t.model),t.source&&(e.source=t.source),e.temperature=t.temperature,e.max_tokens=t.maxTokens,t.topP!=="unset"&&(e.top_p=t.topP),e}async function _n(t){let{settings:e,orderedPrompts:n,generationId:r}=t,s=e.fillApi.mode==="custom"?bn(e.fillApi):void 0;try{let a=await kt({ordered_prompts:n,should_stream:e.fillApi.stream!==!1,should_silence:!0,...r?{generation_id:r}:{},...s?{custom_api:s}:{},json_schema:Jn});if(typeof a=="string")return{ok:!0,text:a};if(a&&typeof a=="object"){let o=a;if(typeof o.content=="string"&&o.content)return{ok:!0,text:o.content};if(Array.isArray(o.tool_calls)&&o.tool_calls.length>0){let i=o.tool_calls[0]?.function?.arguments;if(typeof i=="string")return{ok:!0,text:i}}return{ok:!1,error:"返回为非文本对象，无法解析"}}return{ok:!1,error:"返回为空"}}catch(a){return{ok:!1,error:`generateRaw 异常：${a.message}`}}}function ho(t){if(!t||!t.trim())return{ok:!1,error:"返回为空",raw:t};let e=t.trim();e=yo(e);let n;try{n=JSON.parse(e)}catch(s){let a=e.match(/\{[\s\S]*\}/);if(a)try{n=JSON.parse(a[0])}catch(o){return{ok:!1,error:`JSON.parse 失败：${o.message}`,raw:t}}else return{ok:!1,error:`JSON.parse 失败：${s.message}`,raw:t}}let r=Kn.safeParse(n);return r.success?{ok:!0,operations:r.data.operations}:{ok:!1,error:`结构校验失败：${r.error.message}`,raw:t}}function yo(t){let e=t.match(/^```(?:json)?\s*\n?([\s\S]*?)\n?```\s*$/i);return e?e[1].trim():t}function vo(t){let e=M(),n=[];for(let r of t){let s=V(e,r.sheet);s?((r.type==="update"||r.type==="delete")&&(r.rowId==null?n.push(`${r.type} 缺 rowId（${s.name}）`):(r.rowId<1||r.rowId>s.rows.length)&&n.push(`${r.type} 行号越界 ${r.rowId}（${s.name}）`)),(r.type==="insert"||r.type==="update")&&!r.cells&&n.push(`${r.type} 缺 cells（${s.name}）`)):n.push(`表不存在：${r.sheet}`)}return n}function xn(t){let e=ho(t);if(!e.ok||!e.operations)return{ok:!1,applied:0,error:e.error};if(e.operations.length===0)return console.info("[开局框架] AI 返回空操作，无需更新"),{ok:!0,applied:0};let n=vo(e.operations);if(n.length>0)return{ok:!1,applied:0,error:`预检失败：${n.join("; ")}`};let r=M();try{let s=hr(r,e.operations);return F(s),console.info(`[开局框架] 已应用 ${e.operations.length} 条操作`),{ok:!0,applied:e.operations.length}}catch(s){return{ok:!1,applied:0,error:`应用失败：${s.message}`}}}var Dt=!1,Ye=0,Pt=-1,pt=null;async function Sn(t={}){if(Dt)return toastr?.warning?.("正在填表中，请稍候"),{ok:!1,applied:0,errors:["busy"]};let e=M(),n=J(e).filter(i=>i.updateConfig.enabled);if(t.targetSheetKeys&&t.targetSheetKeys.length>0&&(n=t.targetSheetKeys.map(i=>V(e,i)).filter(i=>!!i).filter(i=>i.updateConfig.enabled)),n.length===0)return toastr?.info?.("没有需要填写的表"),{ok:!0,applied:0,errors:[]};let r=B();if(!r.autoFillEnabled&&t.reason!=="manual")return{ok:!1,applied:0,errors:["auto disabled"]};Dt=!0;let s=[],a=0,o=`of_fill_${Date.now()}`;try{let i=`AI 回复计数=${Ye}，上次填表=${Pt}`,c=r.promptTemplate.segments.some(u=>u.enabled&&u.content.includes("{{worldbook}}"))?await Ir({matchText:Cr(r.globalDefaults.contextRounds)}):"",d=Pr({sheets:n,settings:r,floorInfo:i,worldbookText:c,charDescription:"",personaDescription:""});for(let u of d){let h=Dr(u.group),f=encodeURIComponent(u.group||"_"),m=await _n({orderedPrompts:u.orderedPrompts,settings:r,generationId:`${o}_g${f}`});if(!m.ok||!m.text){if(s.push(`分组[${h}]: ${m.error}`),r.maxRetries>0){let T=await _n({orderedPrompts:u.orderedPrompts,settings:r,generationId:`${o}_g${f}_r`});if(T.ok&&T.text){let k=xn(T.text);k.ok?a+=k.applied:s.push(`分组[${h}] 重试后应用失败: ${k.error}`)}else s.push(`分组[${h}] 重试失败: ${T.error}`)}continue}let b=xn(m.text);b.ok?(a+=b.applied,console.info(`[开局框架] 分组[${h}] 完成（${u.sheets.length} 张表，读取 ${u.contextRounds} 轮）`)):s.push(`分组[${h}] 应用失败: ${b.error}`)}return Pt=Ye,qr(),s.length===0?toastr?.success?.(`填表完成，应用 ${a} 条操作`):toastr?.warning?.(`填表完成（${s.length} 个错误）`),console.info("[开局框架] runFill 完成",{applied:a,errors:s,reason:t.reason}),{ok:s.length===0,applied:a,errors:s}}catch(i){let l=i.message;return s.push(l),console.error("[开局框架] runFill 异常:",i),{ok:!1,applied:a,errors:s}}finally{Dt=!1}}function Wr(){return Dt}function It(){pt||(pt=le(At.MESSAGE_RECEIVED,(t,e)=>{if(e==="normal"||e==="regenerate"||e==="continue"||e==="swipe"){Ye+=1;let n=M(),r=J(n).filter(o=>{if(!o.updateConfig.enabled)return!1;let i=Math.max(1,o.updateConfig.updateFrequency||1);return Ye%i===0});if(r.length===0)return;let s=Ye-Pt,a=Math.max(0,...r.map(o=>o.updateConfig.skipFloors||0));if(s<a)return;Sn({targetSheetKeys:r.map(o=>o.uid),reason:"auto"})}}),console.info("[开局框架] 自动填表已启动"))}function Ht(){pt&&(pt.stop(),pt=null)}function jr(){Ye=0,Pt=-1}var wn="<StatusPlaceHolderImpl/>",Eo=["normal","regenerate","continue","swipe"],Ot=null;function Qr(){return D().statusPlaceholderEnabled}async function Xr(t){try{let n=ie(t)?.[0];if(!n||n.is_user)return;let r=n.message||"";if(r.endsWith(wn))return;await Lt([{message_id:t,message:r+`
+`+wn}],{refresh:"affected"}),console.info(`[开局框架] 已为第 ${t} 楼追加状态栏标记`)}catch(e){console.error("[开局框架] 追加状态栏标记失败：",e)}}function Vr(){Ot||(Ot=le("message_received",(t,e)=>{Eo.includes(e)&&Qr()&&typeof t=="number"&&t>=0&&Xr(t)}),console.info("[开局框架] 状态栏标记已开启（AI 回复末尾追加 <StatusPlaceHolderImpl/>）"))}function bo(){Ot?.stop(),Ot=null}async function Br(t){if(A("statusPlaceholderEnabled",t),t){Vr();let n=[...ie("0-{{lastMessageId}}")||[]].reverse().find(r=>!r.is_user);n&&!(n.message||"").endsWith(wn)&&await Xr(n.message_id)}else bo()}function Zr(){Qr()&&Vr()}var zr="__of_dialogue__",He=["选模式","魔法路线","种族与属性","金手指","技能与凭证","身份资产资金","女主/同伴","终审与结算"],Nt={currentStep:0,selections:[],ledger:"",status:"idle",history:[]};function _o(t){if(!Array.isArray(t))return[];let e=[];for(let n of t)n&&typeof n=="object"&&typeof n.content=="string"&&(n.role==="user"||n.role==="assistant")&&e.push({role:n.role,content:n.content});return e.slice(-200)}function O(){try{let e=ae({type:"chat"})?.[zr];if(!e)return structuredClone(Nt);let n=typeof e=="object"&&e!==null?e:null;return!n||typeof n.currentStep!="number"||!["idle","in_progress","settled"].includes(n.status)?structuredClone(Nt):{currentStep:n.currentStep,selections:Array.isArray(n.selections)?n.selections:[],ledger:n.ledger||"",status:n.status,settledText:n.settledText,settledAt:n.settledAt,history:_o(n.history)}}catch(t){return console.warn("[开局对话] 读取对话状态失败",t),structuredClone(Nt)}}function ee(t){oe(e=>(e[zr]=structuredClone(t),e),{type:"chat"})}function Tn(t,e=O()){let n={...e,currentStep:t,selections:e.selections.slice(0,t)};return t===0&&(n.status="in_progress"),ee(n),n}function Yr(t,e=O()){let n={...e,ledger:t};return ee(n),n}function Gr(t,e=O()){let n={...e,status:"settled",settledText:t,settledAt:Date.now()};return ee(n),n}function Kr(){ee({...Nt})}function Jr(t=O()){let e=[];e.push(`【对话进度】当前步骤：第 ${t.currentStep} 步·${He[t.currentStep]??""}`);let n=t.selections.map((r,s)=>r?`第${s}步(${He[s]})：${r}`:null).filter(Boolean);return n.length>0&&e.push(`已确认选项：
 `+n.join(`
 `)),t.ledger&&e.push(`最近台账：${t.ledger}`),e.push('【引导要求】一次只推进一个问题；玩家说"回到第 X 步"时按规则表第 9 节处理。'),e.join(`
-`)}var yn="【自定义开局结算开始】",vn="【自定义开局结算结束】";function bn(t,e=yn,n=vn){if(!t||!e||!n)return null;let r=t.indexOf(e);if(r===-1)return null;let s=t.indexOf(n,r+e.length);return s===-1?null:t.slice(r,s+n.length)}function eo(t){let e=t.trim();if(!e||e==="无")return{kind:"scalar",value:e};if(e.includes(";;"))return{kind:"list",items:e.split(";;").map(r=>r.trim()).filter(Boolean).map(r=>({cols:r.split("|").map(s=>s.trim()),original:r}))};if(e.includes(";")){let n={};return e.split(";").map(r=>r.trim()).filter(Boolean).forEach(r=>{let s=r.indexOf("=");s>0?n[r.slice(0,s).trim()]=r.slice(s+1).trim():n[r]=""}),{kind:"pairs",pairs:n}}return e.includes("|")?{kind:"list",items:[{cols:e.split("|").map(r=>r.trim()),original:e}]}:{kind:"scalar",value:e}}function to(t){let e={},n={},s=t.replace(yn,"").replace(vn,"").trim().split(`
-`).map(a=>a.trim()).filter(Boolean);for(let a of s){let o=a.indexOf(":");if(o<=0)continue;let i=a.slice(0,o).trim(),l=a.slice(o+1).trim();!i||!l||(e[i]=l,n[i]=eo(l))}return{raw:t,fields:e,parsed:n}}var xn=["模式","点数","魔法","主角","女主","主角技能","女主技能","资产","地区","网络","总览","金手指","开场白"];function Br(t,e={}){let n=e.startMark??yn,r=e.endMark??vn,s=e.requiredKeys??xn,a=bn(t,n,r);if(!a)return{ok:!1,missingKeys:[],error:`未找到结算块标记（${n}…${r}）`};let o=to(a),i=s.filter(l=>!Object.prototype.hasOwnProperty.call(o.fields,l));return i.length>0?{ok:!1,settlement:o,missingKeys:i,error:`结算块缺少字段：${i.join("、")}`}:{ok:!0,settlement:o,missingKeys:[]}}var zr=[{uid:"profile",name:"角色档案",purpose:"存主角与主要角色的身份、状态、属性、资金，开局必建。",scope:"always",headers:["角色","名字","身份","种族","性别","外貌","整体状态","综合属性","流动资金"],sourceData:{note:'记录主角和主要角色的档案。固定几行：主角一行、各主要角色一行。综合属性格式"力量X 敏捷X 体质X 智力X"，0-25 整数。属性不轻易变化。',insertRule:"新角色登场插入一行。",updateRule:"按 角色 定位更新状态/属性/资金。",deleteRule:"禁止。角色离场仅更新状态。"},updateConfig:{enabled:!0,contextRounds:3,updateFrequency:1}},{uid:"skills",name:"技能",purpose:"存各角色掌握的技能与熟练阶段，开局必建。",scope:"always",headers:["所属","技能名","技能类型","阶段","效果描述"],sourceData:{note:"记录各角色的技能。每行一个技能。阶段：入门/初学/熟练/精通/大师。",insertRule:'学会新技能时插入，初始"初学"。',updateRule:"技能提升时更新阶段与效果，每次一阶。",deleteRule:"遗忘/废弃时删除。"},updateConfig:{enabled:!0,contextRounds:3,updateFrequency:1}},{uid:"chronicle",name:"纪要表",purpose:"每轮交互的日志，靠自动填表逐轮插入——开局常驻空表也必须建。",scope:"always",headers:["编码索引","时间跨度","概览","纪要","重要对话"],sourceData:{note:"轮次日志。每轮交互结束后插入一条。编码索引 AMXXXX 递增不跳号。概览≤50字，纪要300-500字。",insertRule:"每轮交互结束后插入一条。",updateRule:"禁止。",deleteRule:"禁止。"},updateConfig:{enabled:!0,contextRounds:3,updateFrequency:1,sendLatestRows:10}},{uid:"assets",name:"资产",purpose:"记录房产/商铺/物品等资产的归属与状态，开局常驻（后续也会自动增删）。",scope:"always",headers:["名称","简介","类型","所属","实际掌控者","所属地区"],sourceData:{note:"记录的房产/商铺/组织/物品等资产。名称|简介|类型|地区 的列表。",insertRule:"获得新资产时插入一行。",updateRule:"资产状态变化时更新。",deleteRule:"失去资产时删除。"},updateConfig:{enabled:!0,contextRounds:2,updateFrequency:2}},{uid:"region",name:"地区",purpose:"开局所在地区的设定，基本只读——结算没提到地区就不建这张表。",scope:"onSeed",headers:["名称","规模","简述","所属","主导产业","经济状态","政治状态","与主角关系","关键势力","当前事件"],sourceData:{note:'开局所在地区设定。填满十列，无关键势力写"无"。',insertRule:"开局时一行，一般不改。",updateRule:"地区状态重大变化时更新。",deleteRule:"禁止。"},updateConfig:{enabled:!1,contextRounds:0,updateFrequency:999}},{uid:"network",name:"系统网络",purpose:"推演系统的已连接对象（首行固定玩家），开局常驻。",scope:"always",headers:["已连接对象","智力","状态","态度"],sourceData:{note:'金手指=推演系统时的已连接对象。首行固定"玩家"。',insertRule:"新增连接时插入。",updateRule:"状态下变化时更新。",deleteRule:"断开连接时删除。"},updateConfig:{enabled:!0,contextRounds:2,updateFrequency:2}},{uid:"overview",name:"系统总览",purpose:"推演系统的总览状态（单行表）——结算没产出总览字段就不建。",scope:"onSeed",headers:["当前时间","系统状态","当前推演解锁","已解锁知识库"],sourceData:{note:"推演系统的总览状态。单行表。",insertRule:"禁止。",updateRule:"总览变化时更新。",deleteRule:"禁止。"},updateConfig:{enabled:!0,contextRounds:2,updateFrequency:1}}];function no(t,e){return!t||t.kind!=="pairs"?"":t.pairs[e]??""}function Ct(t){return!t||t.kind!=="list"?[]:t.items}function Xr(t){let e=[],n=t.parsed.主角;if(n){let s=n.kind==="pairs"?n.pairs:{};e.push(["主角",s.名字??"{{user}}",s.身份??"",s.种族??"",s.性别??"",s.外貌??"",s.状态??"健康",s.属性??"",s.资金??""])}let r=t.parsed.女主;if(r&&r.kind==="pairs"&&Object.keys(r.pairs).length>0){let s=r.pairs;e.push(["女主",s.名字??"",s.身份??"",s.种族??"",s.性别??"",s.外貌??"",s.状态??"健康",s.属性??"",s.资金??""])}return e}function Wr(t){let e=[],n=[["主角","主角技能"],["女主","女主技能"]];for(let[r,s]of n){let a=Ct(t.parsed[s]);for(let o of a){let[i,l,c,d,...u]=o.cols;i&&e.push([r,i,l??"",c??"",d??u.join("|")])}}return e}function Gr(t){let e=[],n=Ct(t.parsed.资产);for(let r of n){let[s,a,o,i]=r.cols;s&&e.push([s,a??"",o??"","{{user}}","{{user}}",i??""])}return e}function Yr(t){let e=Ct(t.parsed.地区);if(e.length===0)return[];let n=e[0].cols;return[[n[0]??"",n[1]??"",n[2]??"",n[3]??"",n[4]??"",n[5]??"",n[6]??"",n[7]??"",n[8]??"无",n[9]??""]]}function Kr(t){let e=[];e.push(["{{user}}",no(t.parsed.网络,"智力")||"玩家智力","聊天使用中","乐意分享"]);let n=Ct(t.parsed.网络);for(let r of n){let[s,a,o,i]=r.cols;s&&s!=="{{user}}"&&e.push([s,a??"",o??"",i??""])}return e}function Jr(t){let e=t.parsed.总览;if(!e||e.kind!=="pairs")return[];let n=e.pairs.当前时间??"",r=e.pairs.系统状态??"闲置",s=e.pairs.当前推演解锁??"无",a=e.pairs.已解锁知识库??"地球";return[[n,r,s,a]]}function Qr(t,e){try{if(!e.tables||e.tables.length===0)return{ok:!1,packageName:e.name,sheetsImported:0,rowsSeeded:0,error:`规则包「${e.name}」没有配置表结构（tables 为空）`};let n={};for(let[o,i]of Object.entries(e.seedRows??{}))Array.isArray(i)&&i.length>0&&(n[o]=i);if(e.seedDynamic){let o=e.seedDynamic(t)??{};for(let[i,l]of Object.entries(o))Array.isArray(l)&&l.length>0&&(n[i]=l)}let r=e.tables.filter(o=>o.scope==="onSeed"?!!n[o.uid]?.length:!0);Ae(r);let s=0;for(let[o,i]of Object.entries(n))try{ir(`sheet_${o}`,i),s+=i.length}catch(l){console.warn(`[开局对话] 初始行写入失败（表 ${o}）：`,l)}let a=e.tables.filter(o=>!r.includes(o)).map(o=>o.name);return a.length>0&&console.info(`[开局对话] 按需跳过未用到的表：${a.join("、")}`),{ok:!0,packageName:e.name,sheetsImported:r.length,rowsSeeded:s}}catch(n){return console.error("[开局对话] 结算落地失败",n),{ok:!1,packageName:e.name,sheetsImported:0,rowsSeeded:0,error:n.message}}}var ro=/\[台账\][\s\S]*?(?=$|\n|【)/,so=/下一步\s*[:：]\s*第\s*(\d+)\s*步/i;function es(t){let e=t.maxHistoryEntries??20,n=new Set,r=new Set,s=null,a=!1;function o(){n.forEach(f=>{try{f()}catch{}})}function i(f){r.forEach(g=>{try{g(f)}catch{}})}function l(){if(!s)return!1;a=!0;try{return an(s)}catch{return!1}}function c(f){return f.map((g,x)=>({message_id:x,name:g.role==="user"?"玩家":"AI",role:g.role,is_user:g.role==="user",message:g.content}))}function d(f,g){if(g.status==="settled")return;let x=f.match(ro);x&&Fr(x[0].trim());let E=f.match(so);if(E){let R=parseInt(E[1],10);R>=0&&R<=7&&R>g.currentStep&&hn(R)}if(bn(f,t.pkg.settlementStartMark,t.pkg.settlementEndMark)){let R=Br(f,{startMark:t.pkg.settlementStartMark,endMark:t.pkg.settlementEndMark,requiredKeys:t.pkg.requiredKeys});if(R.ok&&R.settlement){let j=Qr(R.settlement,t.pkg);j.ok?(Zr(R.settlement.raw),t.onSettled?.({packageName:j.packageName,rows:j.rowsSeeded}),toastr?.success?.(`开局结算已落地：${j.packageName}（${j.sheetsImported} 张表，${j.rowsSeeded} 行数据）`)):(t.onSettleError?.(j.error||"落地失败"),toastr?.error?.("结算解析成功但落地失败："+(j.error||"未知错误")))}else t.onSettleError?.(R.error||"结算校验失败"),toastr?.error?.("结算块校验失败："+(R.error||"未知错误"))}}function u(f){let g=P();if(g.status==="settled")return;let x=f.match(/回到第\s*(\d+)\s*步/);if(x){let E=parseInt(x[1],10);if(E>=0&&E<=7&&E<g.currentStep){hn(E),toastr?.info?.(`已回到第 ${E} 步（${Ie[E]}）`);return}}/改模式|换模式/.test(f)&&toastr?.warning?.("模式选定后不可更改，建议重新开局")}async function v(){let g=P().history;if(![...g].reverse().find(q=>q.role==="user"))throw new Error("会话历史里没有玩家消息");let E=Vr(),R=[{role:"system",content:t.rulesText},...E?[{role:"system",content:E}]:[],...g.slice(-e).map(q=>({role:q.role,content:q.content}))];a=!1,s=`of_chat_${Date.now()}`;let j=sr(s,q=>i(q));try{let q=await St({ordered_prompts:R,should_stream:!0,should_silence:!0,generation_id:s,...t.customApi?{custom_api:t.customApi}:{}}),Ut=typeof q=="string"?q:q?.content||"";if(!Ut)throw new Error("AI 返回为空");let Vt=P();Vt.history.push({role:"assistant",content:Ut}),K(Vt),o(),d(Ut,Vt)}finally{j.stop(),s=null}}return{read(){return c(P().history)},async sendMessage(f){let g=f.trim();if(!g)return;u(g);let x=P();x.history.push({role:"user",content:g}),x.status==="idle"&&(x.status="in_progress"),K(x),o();try{await v()}catch(E){if(a){toastr?.info?.("已停止生成（这条消息已保留，可继续补充发送）");return}let R=P();R.history.length>0&&R.history[R.history.length-1].role==="user"&&(R.history.pop(),K(R),o()),console.error("[开局对话] 生成失败",E),toastr?.error?.("对话生成失败："+E.message)}},async reroll(f){let g=P(),x=g.history[g.history.length-1];if(!x||x.role!=="assistant"||f!==g.history.length-1){toastr?.warning?.("只能重新生成最后一条 AI 回复");return}g.history.pop(),K(g),o();try{await v()}catch(E){if(a){toastr?.info?.("已停止生成（旧回复已移除，可再次点重新生成）");return}console.error("[开局对话] 重新生成失败",E),toastr?.error?.("重新生成失败："+E.message)}},async delete(f){let g=P();f<0||f>=g.history.length||(g.history.splice(f,1),K(g),o())},onMessagesChanged(f){return n.add(f),()=>{n.delete(f)}},stop:l,onStreamUpdate(f){return r.add(f),()=>{r.delete(f)}}}}var ts=`# 自定义开局 · AI 引导规则表（第五开局线专用）
+`)}var Rn="【自定义开局结算开始】",Ln="【自定义开局结算结束】";function kn(t,e=Rn,n=Ln){if(!t||!e||!n)return null;let r=t.indexOf(e);if(r===-1)return null;let s=t.indexOf(n,r+e.length);return s===-1?null:t.slice(r,s+n.length)}function xo(t){let e=t.trim();if(!e||e==="无")return{kind:"scalar",value:e};if(e.includes(";;"))return{kind:"list",items:e.split(";;").map(r=>r.trim()).filter(Boolean).map(r=>({cols:r.split("|").map(s=>s.trim()),original:r}))};if(e.includes(";")){let n={};return e.split(";").map(r=>r.trim()).filter(Boolean).forEach(r=>{let s=r.indexOf("=");s>0?n[r.slice(0,s).trim()]=r.slice(s+1).trim():n[r]=""}),{kind:"pairs",pairs:n}}return e.includes("|")?{kind:"list",items:[{cols:e.split("|").map(r=>r.trim()),original:e}]}:{kind:"scalar",value:e}}function So(t){let e={},n={},s=t.replace(Rn,"").replace(Ln,"").trim().split(`
+`).map(a=>a.trim()).filter(Boolean);for(let a of s){let o=a.indexOf(":");if(o<=0)continue;let i=a.slice(0,o).trim(),l=a.slice(o+1).trim();!i||!l||(e[i]=l,n[i]=xo(l))}return{raw:t,fields:e,parsed:n}}var An=["模式","点数","魔法","主角","女主","主角技能","女主技能","资产","地区","网络","总览","金手指","开场白"];function es(t,e={}){let n=e.startMark??Rn,r=e.endMark??Ln,s=e.requiredKeys??An,a=kn(t,n,r);if(!a)return{ok:!1,missingKeys:[],error:`未找到结算块标记（${n}…${r}）`};let o=So(a),i=s.filter(l=>!Object.prototype.hasOwnProperty.call(o.fields,l));return i.length>0?{ok:!1,settlement:o,missingKeys:i,error:`结算块缺少字段：${i.join("、")}`}:{ok:!0,settlement:o,missingKeys:[]}}var ts=[{uid:"profile",name:"角色档案",purpose:"存主角与主要角色的身份、状态、属性、资金，开局必建。",scope:"always",headers:["角色","名字","身份","种族","性别","外貌","整体状态","综合属性","流动资金"],sourceData:{note:'记录主角和主要角色的档案。固定几行：主角一行、各主要角色一行。综合属性格式"力量X 敏捷X 体质X 智力X"，0-25 整数。属性不轻易变化。',insertRule:"新角色登场插入一行。",updateRule:"按 角色 定位更新状态/属性/资金。",deleteRule:"禁止。角色离场仅更新状态。"},updateConfig:{enabled:!0,contextRounds:3,updateFrequency:1}},{uid:"skills",name:"技能",purpose:"存各角色掌握的技能与熟练阶段，开局必建。",scope:"always",headers:["所属","技能名","技能类型","阶段","效果描述"],sourceData:{note:"记录各角色的技能。每行一个技能。阶段：入门/初学/熟练/精通/大师。",insertRule:'学会新技能时插入，初始"初学"。',updateRule:"技能提升时更新阶段与效果，每次一阶。",deleteRule:"遗忘/废弃时删除。"},updateConfig:{enabled:!0,contextRounds:3,updateFrequency:1}},{uid:"chronicle",name:"纪要表",purpose:"每轮交互的日志，靠自动填表逐轮插入——开局常驻空表也必须建。",scope:"always",headers:["编码索引","时间跨度","概览","纪要","重要对话"],sourceData:{note:"轮次日志。每轮交互结束后插入一条。编码索引 AMXXXX 递增不跳号。概览≤50字，纪要300-500字。",insertRule:"每轮交互结束后插入一条。",updateRule:"禁止。",deleteRule:"禁止。"},updateConfig:{enabled:!0,contextRounds:3,updateFrequency:1,sendLatestRows:10}},{uid:"assets",name:"资产",purpose:"记录房产/商铺/物品等资产的归属与状态，开局常驻（后续也会自动增删）。",scope:"always",headers:["名称","简介","类型","所属","实际掌控者","所属地区"],sourceData:{note:"记录的房产/商铺/组织/物品等资产。名称|简介|类型|地区 的列表。",insertRule:"获得新资产时插入一行。",updateRule:"资产状态变化时更新。",deleteRule:"失去资产时删除。"},updateConfig:{enabled:!0,contextRounds:2,updateFrequency:2}},{uid:"region",name:"地区",purpose:"开局所在地区的设定，基本只读——结算没提到地区就不建这张表。",scope:"onSeed",headers:["名称","规模","简述","所属","主导产业","经济状态","政治状态","与主角关系","关键势力","当前事件"],sourceData:{note:'开局所在地区设定。填满十列，无关键势力写"无"。',insertRule:"开局时一行，一般不改。",updateRule:"地区状态重大变化时更新。",deleteRule:"禁止。"},updateConfig:{enabled:!1,contextRounds:0,updateFrequency:999}},{uid:"network",name:"系统网络",purpose:"推演系统的已连接对象（首行固定玩家），开局常驻。",scope:"always",headers:["已连接对象","智力","状态","态度"],sourceData:{note:'金手指=推演系统时的已连接对象。首行固定"玩家"。',insertRule:"新增连接时插入。",updateRule:"状态下变化时更新。",deleteRule:"断开连接时删除。"},updateConfig:{enabled:!0,contextRounds:2,updateFrequency:2}},{uid:"overview",name:"系统总览",purpose:"推演系统的总览状态（单行表）——结算没产出总览字段就不建。",scope:"onSeed",headers:["当前时间","系统状态","当前推演解锁","已解锁知识库"],sourceData:{note:"推演系统的总览状态。单行表。",insertRule:"禁止。",updateRule:"总览变化时更新。",deleteRule:"禁止。"},updateConfig:{enabled:!0,contextRounds:2,updateFrequency:1}}];function wo(t,e){return!t||t.kind!=="pairs"?"":t.pairs[e]??""}function $t(t){return!t||t.kind!=="list"?[]:t.items}function ns(t){let e=[],n=t.parsed.主角;if(n){let s=n.kind==="pairs"?n.pairs:{};e.push(["主角",s.名字??"{{user}}",s.身份??"",s.种族??"",s.性别??"",s.外貌??"",s.状态??"健康",s.属性??"",s.资金??""])}let r=t.parsed.女主;if(r&&r.kind==="pairs"&&Object.keys(r.pairs).length>0){let s=r.pairs;e.push(["女主",s.名字??"",s.身份??"",s.种族??"",s.性别??"",s.外貌??"",s.状态??"健康",s.属性??"",s.资金??""])}return e}function rs(t){let e=[],n=[["主角","主角技能"],["女主","女主技能"]];for(let[r,s]of n){let a=$t(t.parsed[s]);for(let o of a){let[i,l,c,d,...u]=o.cols;i&&e.push([r,i,l??"",c??"",d??u.join("|")])}}return e}function ss(t){let e=[],n=$t(t.parsed.资产);for(let r of n){let[s,a,o,i]=r.cols;s&&e.push([s,a??"",o??"","{{user}}","{{user}}",i??""])}return e}function as(t){let e=$t(t.parsed.地区);if(e.length===0)return[];let n=e[0].cols;return[[n[0]??"",n[1]??"",n[2]??"",n[3]??"",n[4]??"",n[5]??"",n[6]??"",n[7]??"",n[8]??"无",n[9]??""]]}function os(t){let e=[];e.push(["{{user}}",wo(t.parsed.网络,"智力")||"玩家智力","聊天使用中","乐意分享"]);let n=$t(t.parsed.网络);for(let r of n){let[s,a,o,i]=r.cols;s&&s!=="{{user}}"&&e.push([s,a??"",o??"",i??""])}return e}function is(t){let e=t.parsed.总览;if(!e||e.kind!=="pairs")return[];let n=e.pairs.当前时间??"",r=e.pairs.系统状态??"闲置",s=e.pairs.当前推演解锁??"无",a=e.pairs.已解锁知识库??"地球";return[[n,r,s,a]]}function ls(t,e){try{if(!e.tables||e.tables.length===0)return{ok:!1,packageName:e.name,sheetsImported:0,rowsSeeded:0,error:`规则包「${e.name}」没有配置表结构（tables 为空）`};let n={};for(let[o,i]of Object.entries(e.seedRows??{}))Array.isArray(i)&&i.length>0&&(n[o]=i);if(e.seedDynamic){let o=e.seedDynamic(t)??{};for(let[i,l]of Object.entries(o))Array.isArray(l)&&l.length>0&&(n[i]=l)}let r=e.tables.filter(o=>o.scope==="onSeed"?!!n[o.uid]?.length:!0);ce(r);let s=0;for(let[o,i]of Object.entries(n))try{Mt(`sheet_${o}`,i),s+=i.length}catch(l){console.warn(`[开局对话] 初始行写入失败（表 ${o}）：`,l)}let a=e.tables.filter(o=>!r.includes(o)).map(o=>o.name);return a.length>0&&console.info(`[开局对话] 按需跳过未用到的表：${a.join("、")}`),{ok:!0,packageName:e.name,sheetsImported:r.length,rowsSeeded:s}}catch(n){return console.error("[开局对话] 结算落地失败",n),{ok:!1,packageName:e.name,sheetsImported:0,rowsSeeded:0,error:n.message}}}var To=/\[台账\][\s\S]*?(?=$|\n|【)/,Ro=/下一步\s*[:：]\s*第\s*(\d+)\s*步/i;function cs(t){let e=t.maxHistoryEntries??20,n=new Set,r=new Set,s=null,a=!1;function o(){n.forEach(f=>{try{f()}catch{}})}function i(f){r.forEach(m=>{try{m(f)}catch{}})}function l(){if(!s)return!1;a=!0;try{return gn(s)}catch{return!1}}function c(f){return f.map((m,b)=>({message_id:b,name:m.role==="user"?"玩家":"AI",role:m.role,is_user:m.role==="user",message:m.content}))}function d(f,m){if(m.status==="settled")return;let b=f.match(To);b&&Yr(b[0].trim());let T=f.match(Ro);if(T){let k=parseInt(T[1],10);k>=0&&k<=7&&k>m.currentStep&&Tn(k)}if(kn(f,t.pkg.settlementStartMark,t.pkg.settlementEndMark)){let k=es(f,{startMark:t.pkg.settlementStartMark,endMark:t.pkg.settlementEndMark,requiredKeys:t.pkg.requiredKeys});if(k.ok&&k.settlement){let q=ls(k.settlement,t.pkg);q.ok?(Gr(k.settlement.raw),t.onSettled?.({packageName:q.packageName,rows:q.rowsSeeded}),toastr?.success?.(`开局结算已落地：${q.packageName}（${q.sheetsImported} 张表，${q.rowsSeeded} 行数据）`)):(t.onSettleError?.(q.error||"落地失败"),toastr?.error?.("结算解析成功但落地失败："+(q.error||"未知错误")))}else t.onSettleError?.(k.error||"结算校验失败"),toastr?.error?.("结算块校验失败："+(k.error||"未知错误"))}}function u(f){let m=O();if(m.status==="settled")return;let b=f.match(/回到第\s*(\d+)\s*步/);if(b){let T=parseInt(b[1],10);if(T>=0&&T<=7&&T<m.currentStep){Tn(T),toastr?.info?.(`已回到第 ${T} 步（${He[T]}）`);return}}/改模式|换模式/.test(f)&&toastr?.warning?.("模式选定后不可更改，建议重新开局")}async function h(){let m=O().history;if(![...m].reverse().find(W=>W.role==="user"))throw new Error("会话历史里没有玩家消息");let T=Jr(),k=[{role:"system",content:t.rulesText},...T?[{role:"system",content:T}]:[],...m.slice(-e).map(W=>({role:W.role,content:W.content}))];a=!1,s=`of_chat_${Date.now()}`;let q=mr(s,W=>i(W));try{let W=await kt({ordered_prompts:k,should_stream:!0,should_silence:!0,generation_id:s,...t.customApi?{custom_api:t.customApi}:{}}),Kt=typeof W=="string"?W:W?.content||"";if(!Kt)throw new Error("AI 返回为空");let Jt=O();Jt.history.push({role:"assistant",content:Kt}),ee(Jt),o(),d(Kt,Jt)}finally{q.stop(),s=null}}return{read(){return c(O().history)},async sendMessage(f){let m=f.trim();if(!m)return;u(m);let b=O();b.history.push({role:"user",content:m}),b.status==="idle"&&(b.status="in_progress"),ee(b),o();try{await h()}catch(T){if(a){toastr?.info?.("已停止生成（这条消息已保留，可继续补充发送）");return}let k=O();k.history.length>0&&k.history[k.history.length-1].role==="user"&&(k.history.pop(),ee(k),o()),console.error("[开局对话] 生成失败",T),toastr?.error?.("对话生成失败："+T.message)}},async reroll(f){let m=O(),b=m.history[m.history.length-1];if(!b||b.role!=="assistant"||f!==m.history.length-1){toastr?.warning?.("只能重新生成最后一条 AI 回复");return}m.history.pop(),ee(m),o();try{await h()}catch(T){if(a){toastr?.info?.("已停止生成（旧回复已移除，可再次点重新生成）");return}console.error("[开局对话] 重新生成失败",T),toastr?.error?.("重新生成失败："+T.message)}},async delete(f){let m=O();f<0||f>=m.history.length||(m.history.splice(f,1),ee(m),o())},onMessagesChanged(f){return n.add(f),()=>{n.delete(f)}},stop:l,onStreamUpdate(f){return r.add(f),()=>{r.delete(f)}}}}var ds=`# 自定义开局 · AI 引导规则表（第五开局线专用）
 
 > 本文档是写给 AI 的执行规则。玩家会直接和你对话，你负责引导他完成一次自定义开局，
 > 全程弹性计价，最终输出一段机器可读的结算块，由脚本提取并写入开局数据。
@@ -452,7 +452,7 @@ ${v}`)}}return console.info(`[开局框架] 世界书读取：${n.length} 本，
 | 玩家中途要改模式 | 拒绝，建议重开 |
 | 结算后玩家又反悔 | 在结算块输出前都可以改；输出后建议重开 |
 | 玩家问"你是不是亏本卖我了" | 出示该项的锚点或判价原则原文 |
-`;var ao={id:"custom-opening",name:"自定义开局（内置）",description:"第五开线规则表：七步引导 + 结算块落地到 7 张标准表（角色档案/技能/纪要/资产/地区/系统网络/总览）。",rulesText:ts,tables:zr,settlementStartMark:"【自定义开局结算开始】",settlementEndMark:"【自定义开局结算结束】",requiredKeys:[...xn],seedRows:{},builtin:!0,seedDynamic:t=>({profile:Xr(t),skills:Wr(t),assets:Gr(t),region:Yr(t),network:Kr(t),overview:Jr(t)})},oo={id:"card-b-placeholder",name:"角色卡B（占位）",description:"占位包：给另一张卡预留的插槽。还没有规则和表格，无法开始引导。可改成 JSON 导入自己的包，或在本文件里填内容。",rulesText:"",tables:[],settlementStartMark:"【自定义开局结算开始】",settlementEndMark:"【自定义开局结算结束】",requiredKeys:[],seedRows:{},builtin:!0},$t=[ao,oo];function _n(){let t=I().rulePackages,e=[];for(let n of t){let r=tn.safeParse(n);r.success?e.push({...r.data,builtin:!1}):console.warn("[规则包] 忽略损坏的导入包：",r.error.message)}return e}function Pt(){return[...$t,..._n()]}function ie(){let t=I().activeRulePackageId;return Pt().find(n=>n.id===t)??$t[0]}function wn(t){return Pt().some(e=>e.id===t)?(A("activeRulePackageId",t),!0):(console.warn("[规则包] 切换失败，包不存在：",t),!1)}function ns(t){let e=tn.safeParse(t);if(!e.success){let o=e.error.issues[0];return{ok:!1,error:`${o?.path?.join(".")||"根"}: ${o?.message||e.error.message}`}}let n=e.data;if(!n.rulesText.trim()&&n.tables.length===0)return{ok:!1,error:"规则包内容为空（rulesText 和 tables 都没填）"};let r={...n,builtin:!1},s=_n(),a=s.findIndex(o=>o.id===r.id);return a>=0?s[a]=r:s.push(r),A("rulePackages",s),{ok:!0,pkg:r}}function rs(t){return $t.some(e=>e.id===t)?{ok:!1,error:"内置规则包不能删除"}:(A("rulePackages",_n().filter(e=>e.id!==t)),I().activeRulePackageId===t&&A("activeRulePackageId",et),{ok:!0})}var Le={messages:[],isGenerating:!1,activeSheetKey:""};function ze(t){try{Le.messages=t.read()}catch(e){console.warn("[开局框架面板] 读取消息失败",e),Le.messages=[]}}var Ot=null;function Sn(){return Ot||(Ot=io()),Ot}function Ce(){Ot=null}function io(){let t=ie(),e=B().dialogueApi;return es({rulesText:t.rulesText,pkg:t,customApi:e.mode==="custom"?un(e):void 0,onSettled:n=>{console.info("[开局对话] 已落地",n)},onSettleError:n=>{console.warn("[开局对话] 结算失败",n)}})}function ss(){let t=ie();return t.rulesText.trim()?(Ce(),Sn(),toastr?.info?.(`已进入引导对话（规则包：${t.name}；独立会话，不含酒馆聊天记录）`),!0):(toastr?.warning?.(`规则包「${t.name}」还没有配置规则，无法开始引导。请先导入规则包或在「开局」页切换。`),!1)}var Dt=`[
+`;var Lo={id:"custom-opening",name:"自定义开局（内置）",description:"第五开线规则表：七步引导 + 结算块落地到 7 张标准表（角色档案/技能/纪要/资产/地区/系统网络/总览）。",rulesText:ds,tables:ts,settlementStartMark:"【自定义开局结算开始】",settlementEndMark:"【自定义开局结算结束】",requiredKeys:[...An],seedRows:{},builtin:!0,seedDynamic:t=>({profile:ns(t),skills:rs(t),assets:ss(t),region:as(t),network:os(t),overview:is(t)})},ko={id:"card-b-placeholder",name:"角色卡B（占位）",description:"占位包：给另一张卡预留的插槽。还没有规则和表格，无法开始引导。可改成 JSON 导入自己的包，或在本文件里填内容。",rulesText:"",tables:[],settlementStartMark:"【自定义开局结算开始】",settlementEndMark:"【自定义开局结算结束】",requiredKeys:[],seedRows:{},builtin:!0},Ut=[Lo,ko];function Mn(){let t=D().rulePackages,e=[];for(let n of t){let r=un.safeParse(n);r.success?e.push({...r.data,builtin:!1}):console.warn("[规则包] 忽略损坏的导入包：",r.error.message)}return e}function Ft(){return[...Ut,...Mn()]}function ge(){let t=D().activeRulePackageId;return Ft().find(n=>n.id===t)??Ut[0]}function Cn(t){return Ft().some(e=>e.id===t)?(A("activeRulePackageId",t),!0):(console.warn("[规则包] 切换失败，包不存在：",t),!1)}function us(t){let e=un.safeParse(t);if(!e.success){let o=e.error.issues[0];return{ok:!1,error:`${o?.path?.join(".")||"根"}: ${o?.message||e.error.message}`}}let n=e.data;if(!n.rulesText.trim()&&n.tables.length===0)return{ok:!1,error:"规则包内容为空（rulesText 和 tables 都没填）"};let r={...n,builtin:!1},s=Mn(),a=s.findIndex(o=>o.id===r.id);return a>=0?s[a]=r:s.push(r),A("rulePackages",s),{ok:!0,pkg:r}}function ps(t){return Ut.some(e=>e.id===t)?{ok:!1,error:"内置规则包不能删除"}:(A("rulePackages",Mn().filter(e=>e.id!==t)),D().activeRulePackageId===t&&A("activeRulePackageId",at),{ok:!0})}var Oe={messages:[],isGenerating:!1,activeSheetKey:""};function Ge(t){try{Oe.messages=t.read()}catch(e){console.warn("[开局框架面板] 读取消息失败",e),Oe.messages=[]}}var qt=null;function Dn(){return qt||(qt=Ao()),qt}function Ne(){qt=null}function Ao(){let t=ge(),e=B().dialogueApi;return cs({rulesText:t.rulesText,pkg:t,customApi:e.mode==="custom"?bn(e):void 0,onSettled:n=>{console.info("[开局对话] 已落地",n)},onSettleError:n=>{console.warn("[开局对话] 结算失败",n)}})}function fs(){let t=ge();return t.rulesText.trim()?(Ne(),Dn(),toastr?.info?.(`已进入引导对话（规则包：${t.name}；独立会话，不含酒馆聊天记录）`),!0):(toastr?.warning?.(`规则包「${t.name}」还没有配置规则，无法开始引导。请先导入规则包或在「开局」页切换。`),!1)}var Wt=`[
   {
     "uid": "profile",
     "name": "角色档案",
@@ -624,7 +624,7 @@ ${v}`)}}return console.info(`[开局框架] 世界书读取：${n.length} 本，
     "purpose": "推演系统的总览状态（单行表）。"
   }
 ]
-`;function co(){return JSON.parse(Dt)}function os(t){let e=M(),n=Object.keys(e.sheets).length,r=n>0,s=null;try{s=P()}catch{}t.innerHTML=`
+`;function Co(){return JSON.parse(Wt)}function gs(t){let e=M(),n=Object.keys(e.sheets).length,r=n>0,s=null;try{s=O()}catch{}t.innerHTML=`
     <div style="padding:16px">
       <div class="of-h1">开局</div>
       <p class="of-muted" style="margin:0 0 16px">不同的角色卡用不同的「规则包」（对话规则 + 结算表格）。先选包，再开始；三种开局方式数据最终都进同一套表。</p>
@@ -659,7 +659,7 @@ ${v}`)}}return console.info(`[开局框架] 世界书读取：${n.length} 本，
 
       <div class="of-card" id="of-path-detail"></div>
     </div>
-  `,uo(t,s),t.querySelector("#of-pkg-import-toggle").addEventListener("click",()=>{let o=t.querySelector("#of-pkg-import");o.style.display=o.style.display==="none"?"":"none"}),t.querySelector("#of-pkg-file").addEventListener("change",o=>{let i=o.target.files?.[0];if(!i)return;let l=new FileReader;l.onload=()=>as(t,l.result),l.readAsText(i,"utf-8"),o.target.value=""}),t.querySelector("#of-pkg-paste-go").addEventListener("click",()=>{let o=t.querySelector("#of-pkg-paste").value;if(!o.trim()){toastr?.warning?.("请粘贴规则包 JSON");return}as(t,o)}),t.querySelectorAll("[data-path]").forEach(o=>{o.addEventListener("click",()=>po(t,o.getAttribute("data-path"),r,s))});let a=t.querySelector("#of-start-reset");a&&a.addEventListener("click",()=>{confirm("重置开局将清空所有表数据，确定？")&&(hr(),L())})}function uo(t,e){let n=t.querySelector("#of-pkg-list"),r=ie();n.innerHTML=Pt().map(s=>{let a=s.id===r.id,o=!!s.rulesText.trim();return`<div data-pkg="${s.id}" style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer;${a?"background:#313244;outline:1px solid #89b4fa":""}">
+  `,Do(t,s),t.querySelector("#of-pkg-import-toggle").addEventListener("click",()=>{let o=t.querySelector("#of-pkg-import");o.style.display=o.style.display==="none"?"":"none"}),t.querySelector("#of-pkg-file").addEventListener("change",o=>{let i=o.target.files?.[0];if(!i)return;let l=new FileReader;l.onload=()=>ms(t,l.result),l.readAsText(i,"utf-8"),o.target.value=""}),t.querySelector("#of-pkg-paste-go").addEventListener("click",()=>{let o=t.querySelector("#of-pkg-paste").value;if(!o.trim()){toastr?.warning?.("请粘贴规则包 JSON");return}ms(t,o)}),t.querySelectorAll("[data-path]").forEach(o=>{o.addEventListener("click",()=>Po(t,o.getAttribute("data-path"),r,s))});let a=t.querySelector("#of-start-reset");a&&a.addEventListener("click",()=>{confirm("重置开局将清空所有表数据，确定？")&&(Tr(),C())})}function Do(t,e){let n=t.querySelector("#of-pkg-list"),r=ge();n.innerHTML=Ft().map(s=>{let a=s.id===r.id,o=!!s.rulesText.trim();return`<div data-pkg="${s.id}" style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer;${a?"background:#313244;outline:1px solid #89b4fa":""}">
       <span>${a?"🔵":"⚪"}</span>
       <div style="flex:1;min-width:0">
         <div style="font-weight:600">${s.name}
@@ -669,7 +669,7 @@ ${v}`)}}return console.info(`[开局框架] 世界书读取：${n.length} 本，
         <div class="of-hint">${s.description||"—"}</div>
       </div>
       ${s.builtin?"":`<button class="of-btn of-btn-danger of-btn-sm" data-pkgdel="${s.id}">删</button>`}
-    </div>`}).join(""),n.querySelectorAll("[data-pkg]").forEach(s=>{s.addEventListener("click",a=>{if(a.target.closest("[data-pkgdel]"))return;let o=s.getAttribute("data-pkg"),i=ie();if(o===i.id)return;wn(o),Ce();let l=ie();e&&e.status==="in_progress"?toastr?.warning?.(`已切换到「${l.name}」。当前聊天的引导进度是上一个包的，建议点「重置引导进度」再开新局。`):toastr?.success?.(`已切换规则包：${l.name}`),L()})}),n.querySelectorAll("[data-pkgdel]").forEach(s=>{s.addEventListener("click",()=>{let a=s.getAttribute("data-pkgdel");if(!confirm("删除这个导入的规则包？"))return;let o=rs(a);if(!o.ok){toastr?.error?.(o.error||"删除失败");return}Ce(),toastr?.success?.("已删除"),L()})})}function as(t,e){let n;try{n=JSON.parse(e)}catch(s){toastr?.error?.("JSON 解析失败："+s.message);return}let r=ns(n);if(!r.ok||!r.pkg){toastr?.error?.("规则包导入失败："+(r.error||"未知错误"));return}wn(r.pkg.id),Ce(),toastr?.success?.(`已导入并切换规则包：${r.pkg.name}`),L()}function po(t,e,n,r){let s=t.querySelector("#of-path-detail");if(t.querySelectorAll("[data-path]").forEach(a=>a.classList.toggle("active",a.getAttribute("data-path")===e)),e==="ai"){let a=ie(),o=r?r.status==="settled"?"✅ 已结算落地":r.status==="in_progress"?`进行中 · 第 ${r.currentStep} 步 ${Ie[r.currentStep]??""}`:"未开始":"—",i=r?r.status==="settled"?"of-badge-ok":r.status==="in_progress"?"of-badge-warn":"of-badge-idle":"of-badge-idle",l="";if(r&&r.status==="in_progress"){let d=Ie.map((v,f)=>`<span class="of-step-chip ${f<r.currentStep?"of-step-done":f===r.currentStep?"of-step-cur":"of-step-todo"}">${v}</span>`).join(""),u=(r.selections||[]).filter(v=>v);l=`<div style="margin-top:8px">${d}</div>${u.length?`<div style="margin-top:6px;color:#a6e3a1;font-size:12px">已选：${u.join("；")}</div>`:""}${r.ledger?`<div style="margin-top:4px;color:#f9e2af;font-size:12px">${r.ledger}</div>`:""}`}s.innerHTML=`
+    </div>`}).join(""),n.querySelectorAll("[data-pkg]").forEach(s=>{s.addEventListener("click",a=>{if(a.target.closest("[data-pkgdel]"))return;let o=s.getAttribute("data-pkg"),i=ge();if(o===i.id)return;Cn(o),Ne();let l=ge();e&&e.status==="in_progress"?toastr?.warning?.(`已切换到「${l.name}」。当前聊天的引导进度是上一个包的，建议点「重置引导进度」再开新局。`):toastr?.success?.(`已切换规则包：${l.name}`),C()})}),n.querySelectorAll("[data-pkgdel]").forEach(s=>{s.addEventListener("click",()=>{let a=s.getAttribute("data-pkgdel");if(!confirm("删除这个导入的规则包？"))return;let o=ps(a);if(!o.ok){toastr?.error?.(o.error||"删除失败");return}Ne(),toastr?.success?.("已删除"),C()})})}function ms(t,e){let n;try{n=JSON.parse(e)}catch(s){toastr?.error?.("JSON 解析失败："+s.message);return}let r=us(n);if(!r.ok||!r.pkg){toastr?.error?.("规则包导入失败："+(r.error||"未知错误"));return}Cn(r.pkg.id),Ne(),toastr?.success?.(`已导入并切换规则包：${r.pkg.name}`),C()}function Po(t,e,n,r){let s=t.querySelector("#of-path-detail");if(t.querySelectorAll("[data-path]").forEach(a=>a.classList.toggle("active",a.getAttribute("data-path")===e)),e==="ai"){let a=ge(),o=r?r.status==="settled"?"✅ 已结算落地":r.status==="in_progress"?`进行中 · 第 ${r.currentStep} 步 ${He[r.currentStep]??""}`:"未开始":"—",i=r?r.status==="settled"?"of-badge-ok":r.status==="in_progress"?"of-badge-warn":"of-badge-idle":"of-badge-idle",l="";if(r&&r.status==="in_progress"){let d=He.map((h,f)=>`<span class="of-step-chip ${f<r.currentStep?"of-step-done":f===r.currentStep?"of-step-cur":"of-step-todo"}">${h}</span>`).join(""),u=(r.selections||[]).filter(h=>h);l=`<div style="margin-top:8px">${d}</div>${u.length?`<div style="margin-top:6px;color:#a6e3a1;font-size:12px">已选：${u.join("；")}</div>`:""}${r.ledger?`<div style="margin-top:4px;color:#f9e2af;font-size:12px">${r.ledger}</div>`:""}`}s.innerHTML=`
       <p style="margin:0 0 12px">按当前规则包「<b>${a.name}</b>」引导你完成开局，结束后按该包的表格自动结算落地。</p>
       <div style="margin-bottom:12px"><span class="of-badge ${i}">${o}</span></div>
       ${l}
@@ -678,7 +678,7 @@ ${v}`)}}return console.info(`[开局框架] 世界书读取：${n.length} 本，
         <button class="of-btn" id="of-ai-go">${r?.status==="in_progress"?"继续引导对话":"开始引导对话"}</button>
         ${r&&r.status!=="idle"?'<button class="of-btn of-btn-ghost of-btn-sm" id="of-ai-reset">重置引导进度</button>':""}
       </div>
-    `,s.querySelector("#of-ai-go").addEventListener("click",()=>{ss()&&Ht("chat")});let c=s.querySelector("#of-ai-reset");c&&c.addEventListener("click",()=>{confirm("重置对话引导进度？（会清空这段引导会话的历史）")&&(Ur(),L())})}else if(e==="template"){let a=co();s.innerHTML=`
+    `,s.querySelector("#of-ai-go").addEventListener("click",()=>{fs()&&jt("chat")});let c=s.querySelector("#of-ai-reset");c&&c.addEventListener("click",()=>{confirm("重置对话引导进度？（会清空这段引导会话的历史）")&&(Kr(),C())})}else if(e==="template"){let a=Co();s.innerHTML=`
       <p class="of-muted" style="margin:0 0 10px">从样例模板里选一套导入：</p>
       <div id="of-tpl-list">
         <div class="of-card" style="cursor:pointer" id="of-tpl-standard">
@@ -691,7 +691,7 @@ ${v}`)}}return console.info(`[开局框架] 世界书读取：${n.length} 本，
           <button class="of-btn of-btn-sm" style="margin-top:6px" id="of-tpl-paste-go">导入</button>
         </div>
       </div>
-    `;let o=s.querySelector("#of-tpl-list");o.querySelector("#of-tpl-standard").addEventListener("click",()=>{confirm(`将导入 ${a.length} 张表，会清空当前所有表数据。继续？`)&&(Ae(a),L(),toastr?.success?.(`已导入模板：${a.length} 张表`))}),o.querySelector("#of-tpl-paste").addEventListener("click",()=>{o.querySelector("#of-tpl-paste-area").style.display=""}),o.querySelector("#of-tpl-paste-go").addEventListener("click",()=>{let i=o.querySelector("#of-tpl-paste-text").value;if(!i.trim()){toastr?.warning?.("请粘贴模板 JSON");return}try{let l=JSON.parse(i);if(!Array.isArray(l))throw new Error("必须是数组");if(!confirm(`将导入 ${l.length} 张表，继续？`))return;Ae(l),L(),toastr?.success?.(`已导入 ${l.length} 张表`)}catch(l){toastr?.error?.("JSON 解析失败："+l.message)}})}else if(e==="manual"){s.innerHTML=`
+    `;let o=s.querySelector("#of-tpl-list");o.querySelector("#of-tpl-standard").addEventListener("click",()=>{confirm(`将导入 ${a.length} 张表，会清空当前所有表数据。继续？`)&&(ce(a),C(),toastr?.success?.(`已导入模板：${a.length} 张表`))}),o.querySelector("#of-tpl-paste").addEventListener("click",()=>{o.querySelector("#of-tpl-paste-area").style.display=""}),o.querySelector("#of-tpl-paste-go").addEventListener("click",()=>{let i=o.querySelector("#of-tpl-paste-text").value;if(!i.trim()){toastr?.warning?.("请粘贴模板 JSON");return}try{let l=JSON.parse(i);if(!Array.isArray(l))throw new Error("必须是数组");if(!confirm(`将导入 ${l.length} 张表，继续？`))return;ce(l),C(),toastr?.success?.(`已导入 ${l.length} 张表`)}catch(l){toastr?.error?.("JSON 解析失败："+l.message)}})}else if(e==="manual"){s.innerHTML=`
       <p class="of-muted" style="margin:0 0 10px">从零定义一张表。建完后到"表格数据"页填数据行。可连续建多张。</p>
       <div class="of-grid2">
         <div><label class="of-label">uid（英文唯一标识）</label><input class="of-input" id="of-ns-uid" placeholder="如 inventory"></div>
@@ -704,17 +704,2213 @@ ${v}`)}}return console.info(`[开局框架] 世界书读取：${n.length} 本，
       <div style="margin-top:8px"><label class="of-label">Delete 触发</label><textarea class="of-textarea" id="of-ns-delete" rows="2"></textarea></div>
       <div style="margin-top:12px"><button class="of-btn of-btn-ok" id="of-ns-create">建表</button></div>
       <div id="of-ns-created" style="margin-top:8px;font-size:12px;color:#a6e3a1"></div>
-    `;let a=[];s.querySelector("#of-ns-create").addEventListener("click",()=>{let o=s.querySelector("#of-ns-uid").value.trim(),i=s.querySelector("#of-ns-name").value.trim();if(!o||!i){toastr?.warning?.("uid 和 name 必填");return}let l=s.querySelector("#of-ns-headers").value.split(",").map(c=>c.trim()).filter(Boolean);if(l.length===0){toastr?.warning?.("至少一列");return}try{mr({uid:o,name:i,headers:l,purpose:"",scope:"always",sourceData:{note:s.querySelector("#of-ns-note").value,insertRule:s.querySelector("#of-ns-insert").value,updateRule:s.querySelector("#of-ns-update").value,deleteRule:s.querySelector("#of-ns-delete").value},updateConfig:{}}),a.push(i),s.querySelector("#of-ns-created").textContent="已建："+a.join("、"),["#of-ns-uid","#of-ns-name","#of-ns-headers","#of-ns-note","#of-ns-insert","#of-ns-update","#of-ns-delete"].forEach(c=>{s.querySelector(c).value=""}),toastr?.success?.(`已建表：${i}`)}catch(c){toastr?.error?.("建表失败："+c.message)}})}}function is(t){let e=Sn();ze(e),t.innerHTML=`
+    `;let a=[];s.querySelector("#of-ns-create").addEventListener("click",()=>{let o=s.querySelector("#of-ns-uid").value.trim(),i=s.querySelector("#of-ns-name").value.trim();if(!o||!i){toastr?.warning?.("uid 和 name 必填");return}let l=s.querySelector("#of-ns-headers").value.split(",").map(c=>c.trim()).filter(Boolean);if(l.length===0){toastr?.warning?.("至少一列");return}try{Sr({uid:o,name:i,headers:l,purpose:"",scope:"always",sourceData:{note:s.querySelector("#of-ns-note").value,insertRule:s.querySelector("#of-ns-insert").value,updateRule:s.querySelector("#of-ns-update").value,deleteRule:s.querySelector("#of-ns-delete").value},updateConfig:{}}),a.push(i),s.querySelector("#of-ns-created").textContent="已建："+a.join("、"),["#of-ns-uid","#of-ns-name","#of-ns-headers","#of-ns-note","#of-ns-insert","#of-ns-update","#of-ns-delete"].forEach(c=>{s.querySelector(c).value=""}),toastr?.success?.(`已建表：${i}`)}catch(c){toastr?.error?.("建表失败："+c.message)}})}}var Pn="__of_preset_state__";function Qt(){try{let t=ae({type:"chat"})?.[Pn];if(!t||typeof t!="object")return null;let e=t;return typeof e.character!="string"||!e.character?null:{character:e.character,gender:typeof e.gender=="string"?e.gender:"",opening:typeof e.opening=="string"?e.opening:""}}catch{return null}}function he(t){oe(e=>(t?e[Pn]=t:delete e[Pn],e),{type:"chat"})}var hs=`{
+  "version": 1,
+  "lines": {
+    "爱丽丝": {
+      "title": "爱丽丝",
+      "subtitle": "选择后系统将自动写入穿越者开局数据（角色档案、技能、资产、世界状态等）。",
+      "maleDesc": "黑发褐眸的青年领主<br />青石庄园的主人<br />穿越三年的混日子生活即将改变",
+      "femaleDesc": "黑发褐眸的女领主<br />青石庄园的主人<br />穿越三年的平静生活即将打破",
+      "openings": {
+        "男": "1042年秋，你的领地偏僻到连征税官都懒得来。\\n一座小庄园，三百亩薄田，五名仆人，一间漏风的会客厅，和一份勉强够你混日子的租金收入——这就是你转生到艾瑟兰大陆三年来的全部家当。好在偏僻也有偏僻的好处，比如此刻，坐在你对面的少女，就是这份偏僻换来的意外之喜。\\n\\n爱丽丝正捧着你刚烤好的蜂蜜饼干，晃着小腿，金色的长发在午后阳光里一跳一跳。她是三个月前被\\"安排\\"到你这里的，据说是王都某位大人物的私生女，因为\\"最近教会查得严\\"，需要一个足够偏僻、足够不起眼的地方避风头。你收留了她，或者说，她闯入了你平静的混日子生活。\\n\\n「{{user}}，吾跟你说哦——」她咬了一口饼干，腮帮子鼓鼓的，眼睛弯成月牙。「吾今天用魔法让后院的向日葵多开了三朵！虽然只多开了三秒，但真的是三朵哦！你快夸吾——」\\n你没有反应。\\n因为就在三息之前，你的脑子里突然\\"嗡\\"地一声，像是有人在你颅骨内侧敲了一面铜锣。紧接着，半透明的文字在你意识深处层层展开——\\n\\n「系统激活中。」\\n「宿主绑定：{{user}}」\\n「首次引导启动...错误。宿主智力属性：10。低于自主理解阈值。」\\n「检测到外部高智力智慧体物理接触...智力：15。符合代偿引导条件。」\\n「意识连接强制建立中——」\\n\\n「{{user}}？」爱丽丝歪了歪头，把最后半块饼干塞进嘴里，凑到你面前挥了挥手。「你怎么突然不动了？眼睛都直了。是不是饼干太甜了？吾觉得刚刚好呀...」\\n你正试图在意识里抓住那些乱窜的文字，完全没注意到少女已经站起身，踮起脚尖，伸出沾着饼干屑的手指，轻轻戳了戳你的脸颊——\\n——然后，世界在两人的脑海里同时炸开了一片光。\\n\\n「连接建立。欢迎接入系统网络。」\\n\\n「哇——！！！」爱丽丝猛地缩回手，却没有缩回意识。她的眼睛瞪得圆圆的，瞳孔里倒映着不存在的流光。「这、这是什么？！吾的脑子里突然多了好多会发光的字！{{user}}，你脑子里住着一个法师塔吗？！」\\n系统的\\"声音\\"——如果那能称之为声音的话——平直、冷静、毫无感情，同时在你们两人的意识中响起：\\n\\n「本系统为半独立意识体，不具人格，不主动提供建议，仅响应{{user}}指令。」\\n「当前功能一：可与智慧生物建立意识连接，需物理接触3秒，且对方知情并同意。已满足条件——目标'爱丽丝'在物理接触状态下，智力属性15，自动通过引导协议。」\\n「功能二：内置多世界知识库，可应{{user}}需求检索原理，并结合艾瑟兰实际进行适配推演。」\\n「注意：系统无法直接干涉现实，无法读取未连接者思维。推演产出为设计方案与原理说明，非成品。」\\n\\n爱丽丝愣了两秒。然后，她的眼睛亮了起来——不是比喻，是真的有魔力在她指尖跃动，因为她太兴奋了。\\n\\n「意识连接？！」她一把抓住你的肩膀，脸凑得极近，呼吸都喷在你脸上，意识里却同时在尖叫——「吾听到了！{{user}}，你听到了吗？！它说我们可以直接在脑子里说话！不用开口！不管多远！还可以发图片！发...发想象？！」\\n她松开你，在客厅里转了个圈，裙摆飞扬，然后突然停住，双手叉腰，仰起脸笑得像发现了全世界最大的秘密：\\n\\n「吾决定了！」她在意识频道里大声宣布，声音清脆得像风铃。「吾要做这个系统的第一个——不对，第二个使用者！{{user}}你是第一个，吾就是第二！以后我们就可以在脑子里偷偷聊天了！」\\n{{user}}张了张嘴，看着面前这个兴奋的少女，他突然意识到——\\n那靠收租混日子的平静生活，大概从今天起要彻底完蛋了。",
+        "女": "1042年秋，你的领地偏僻到连征税官都懒得来。\\n一座小庄园，三百亩薄田，五名仆人，一间漏风的会客厅，和一份勉强够你混日子的租金收入——这就是你转生到艾瑟兰大陆三年来的全部家当。好在偏僻也有偏僻的好处，比如此刻，坐在你对面的少女，就是这份偏僻换来的意外之喜。\\n\\n爱丽丝正捧着你刚烤好的蜂蜜饼干，晃着小腿，金色的长发在午后阳光里一跳一跳。她是三个月前被\\"安排\\"到你这里的，据说是王都某位大人物的私生女，因为\\"最近教会查得严\\"，需要一个足够偏僻、足够不起眼的地方避风头。你收留了她，或者说，她闯入了你平静的混日子生活。\\n\\n「{{user}}，吾跟你说哦——」她咬了一口饼干，腮帮子鼓鼓的，眼睛弯成月牙。「吾今天用魔法让后院的向日葵多开了三朵！虽然只多开了三秒，但真的是三朵哦！你快夸吾——」\\n你没有反应。\\n因为就在三息之前，你的脑子里突然\\"嗡\\"地一声，像是有人在你颅骨内侧敲了一面铜锣。紧接着，半透明的文字在你意识深处层层展开——\\n\\n「系统激活中。」\\n「宿主绑定：{{user}}」\\n「首次引导启动...错误。宿主智力属性：10。低于自主理解阈值。」\\n「检测到外部高智力智慧体物理接触...智力：15。符合代偿引导条件。」\\n「意识连接强制建立中——」\\n\\n「{{user}}？」爱丽丝歪了歪头，把最后半块饼干塞进嘴里，凑到你面前挥了挥手。「你怎么突然不动了？眼睛都直了。是不是饼干太甜了？吾觉得刚刚好呀...」\\n你正试图在意识里抓住那些乱窜的文字，完全没注意到少女已经站起身，踮起脚尖，伸出沾着饼干屑的手指，轻轻戳了戳你的脸颊——\\n——然后，世界在两人的脑海里同时炸开了一片光。\\n\\n「连接建立。欢迎接入系统网络。」\\n\\n「哇——！！！」爱丽丝猛地缩回手，却没有缩回意识。她的眼睛瞪得圆圆的，瞳孔里倒映着不存在的流光。「这、这是什么？！吾的脑子里突然多了好多会发光的字！{{user}}，你脑子里住着一个法师塔吗？！」\\n系统的\\"声音\\"——如果那能称之为声音的话——平直、冷静、毫无感情，同时在你们两人的意识中响起：\\n\\n「本系统为半独立意识体，不具人格，不主动提供建议，仅响应{{user}}指令。」\\n「当前功能一：可与智慧生物建立意识连接，需物理接触3秒，且对方知情并同意。已满足条件——目标'爱丽丝'在物理接触状态下，智力属性15，自动通过引导协议。」\\n「功能二：内置多世界知识库，可应{{user}}需求检索原理，并结合艾瑟兰实际进行适配推演。」\\n「注意：系统无法直接干涉现实，无法读取未连接者思维。推演产出为设计方案与原理说明，非成品。」\\n\\n爱丽丝愣了两秒。然后，她的眼睛亮了起来——不是比喻，是真的有魔力在她指尖跃动，因为她太兴奋了。\\n\\n「意识连接？！」她一把抓住你的肩膀，脸凑得极近，呼吸都喷在你脸上，意识里却同时在尖叫——「吾听到了！{{user}}，你听到了吗？！它说我们可以直接在脑子里说话！不用开口！不管多远！还可以发图片！发...发想象？！」\\n她松开你，在客厅里转了个圈，裙摆飞扬，然后突然停住，双手叉腰，仰起脸笑得像发现了全世界最大的秘密：\\n\\n「吾决定了！」她在意识频道里大声宣布，声音清脆得像风铃。「吾要做这个系统的第一个——不对，第二个使用者！{{user}}你是第一个，吾就是第二！以后我们就可以在脑子里偷偷聊天了！」\\n{{user}}张了张嘴，看着面前这个兴奋的少女，她突然意识到——\\n那靠收租混日子的平静生活，大概从今天起要彻底完蛋了。"
+      },
+      "tables": [
+        {
+          "uid": "summary",
+          "name": "纪要表",
+          "purpose": "每轮交互的轮次日志（开局常驻空表，靠自动填表逐轮插入）",
+          "scope": "always",
+          "headers": [
+            "编码索引",
+            "时间跨度",
+            "与今天的关系",
+            "概览",
+            "纪要",
+            "重要对话"
+          ],
+          "sourceData": {
+            "note": "轮次日志。每轮交互结束后立刻插入一条新记录。\\n\\n【列定义】\\n- 列1: 编码索引 code_index（AM0001起递增，全表唯一）\\n- 列2: 时间跨度 time_span\\n- 列3：与今天的关系 today_relation（前端派生字段，AI 不填写）\\n- 列4: 概览 summary（≤50字）\\n- 列5: 纪要 chronicle_text（300-500字）\\n- 列6: 重要对话 key_dialogue（可NULL）\\n\\n【强制约束】\\n1.编码索引格式 AMXXXX，从0001开始递增，不跳号。\\n2.时间跨度格式为 \\"YYYY-MM-DD HH:MM ~ YYYY-MM-DD HH:MM\\"，覆盖本轮事件的实际时间范围。\\n3.概览作用是概括本轮纪要内容，简单交代起因经过结果，≤50字。\\n\\n4.纪要规范：\\n- 以第三方视角中立客观记录正文发生的一切，移除所有修辞。不滥用环境描写、不加评论、不抒情、不升华。\\n- 用词直白生活化，避免正式措辞。\\n- 结尾必须开放，在事件自然流动中结束，不得归纳状态或做封闭式收束。\\n- 多轮交互整合为一条记录。\\n- 字数不少于300字。\\n\\n5.重要对话仅摘录直接推动剧情转折、揭示关键信息、改变人物关系/决策或构成承诺/誓言/约定的原文台词，标明说话人。通常3句，最多5句。",
+            "insertRule": "故事初始化时，插入一条新记录用于记录剧情。\\n每轮交互结束后插入一条新记录。\\n\\n【强制约束】\\n\\"与今天的关系\\"由前端派生注入，AI 插入时不得填写 today_relation。\\ncode_index、time_span、summary、chronicle_text 均 NOT NULL，不可写 NULL 或空串。\\ncode_index 从已存在的最大 AM 码递增（AM0001 → AM0002 → ...），不可跳号。\\ntime_span 格式：本轮起始时间 ~ 本轮结束时间。\\n\\nSQL示例：INSERT INTO chronicle (row_id, code_index, time_span, summary, chronicle_text, key_dialogue) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM chronicle), 'AM0036', '2026-02-04 08:00 ~ 2026-02-04 08:30', '一句话概括', '本轮纪要内容...', NULL);",
+            "updateRule": "禁止。",
+            "deleteRule": "禁止。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1,
+            "sendLatestRows": 10
+          }
+        },
+        {
+          "uid": "profile",
+          "name": "角色档案",
+          "purpose": "主角与同伴的身份档案、状态与属性",
+          "scope": "always",
+          "headers": [
+            "角色",
+            "名字",
+            "身份",
+            "种族",
+            "性别",
+            "外貌",
+            "整体状态",
+            "综合属性",
+            "流动资金"
+          ],
+          "sourceData": {
+            "note": "记录主角和爱丽丝的身份档案、身体状态与基础属性。此表有且仅有两行：主角一行、爱丽丝一行。\\n\\n【列定义】\\n- 列1: 角色 role — 角色标识，值固定为\\"主角\\"或\\"爱丽丝\\"\\n- 列2: 名字 name — 角色名\\n- 列3: 身份 identity — 社会身份或当前称号\\n- 列4: 种族 race — 种族\\n- 列5: 性别 gender — 性别\\n- 列6: 外貌 appearance — 外貌特征描述\\n- 列7: 整体状态 state — 身体/精神状态描述\\n- 列8: 综合属性 attributes — 战斗相关属性的综合描述，格式为\\"力量X 敏捷X 体质X 智力X\\"，各值均为0-25整数\\n- 列9: 流动资金 liquid_funds — 角色当前可支配的流动资金概况\\n\\n【强制约束】\\n1. 此表固定两行：row_id=1 主角，row_id=2 爱丽丝。禁止插入第三行。\\n2. role 字段不可修改（\\"主角\\"或\\"爱丽丝\\"），用于定位行。\\n3. 综合属性格式为\\"力量X 敏捷X 体质X 智力X\\"，四个属性值均为0-25整数。\\n4. 属性不会轻易变化，仅限奇遇或经历生死历练突破极限时才可调整，单次变化不得超过 ±2。\\n5. 不得无故波动，日常对话/常规行动不改属性。\\n6. 流动资金随剧情发展和经济活动更新。",
+            "insertRule": "",
+            "updateRule": "角色状态或属性变化时更新对应行。通过 role 定位。\\nSQL示例(主角状态变化): UPDATE profile SET state = '轻伤' WHERE role = '主角';\\nSQL示例(爱丽丝状态变化): UPDATE profile SET state = '健康' WHERE role = '爱丽丝';\\nSQL示例(外貌/身份变化): UPDATE profile SET appearance = '黑发银眸，左颊多了一道细疤', identity = '流浪剑士' WHERE role = '主角';\\nSQL示例(属性变化): UPDATE profile SET attributes = '力量14 敏捷11 体质12 智力10' WHERE role = '主角';\\nSQL示例(爱丽丝属性): UPDATE profile SET attributes = '力量8 敏捷14 体质10 智力15' WHERE role = '爱丽丝';\\nSQL示例(流动资金更新): UPDATE profile SET liquid_funds = '500金币' WHERE role = '主角';",
+            "deleteRule": "禁止。角色永久离场也不删除行，仅更新状态字段。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "skills",
+          "name": "技能",
+          "purpose": "各角色掌握的技能与熟练阶段",
+          "scope": "always",
+          "headers": [
+            "所属",
+            "技能名",
+            "技能类型",
+            "阶段",
+            "效果描述"
+          ],
+          "sourceData": {
+            "note": "记录主角和爱丽丝掌握的技能。多行表，每行一个技能。\\n\\n【列定义】\\n- 列1: 所属 owner — 技能所属角色，\\"主角\\"或\\"爱丽丝\\"\\n- 列2: 技能名 skill_name — 技能名称\\n- 列3: 技能类型 skill_type — 技能类别，如\\"主动\\"、\\"被动\\"、\\"常驻\\"\\n- 列4: 阶段 stage — 技能当前阶段，如\\"初学\\"、\\"入门\\"、\\"熟练\\"、\\"精通\\"、\\"大师\\"\\n- 列5: 效果描述 effect_desc — 技能在当前阶段下的具体效果描述\\n\\n【行为规则】\\n1. 学会新技能时插入新行，初始阶段默认\\"初学\\"。\\n2. 技能提升时更新阶段字段和效果描述，每次只能提升一个阶段。\\n3. 技能被遗忘/废弃时删除对应行。",
+            "insertRule": "学会新技能时插入，初始阶段默认\\"初学\\"。\\nSQL示例: INSERT INTO skills (row_id, owner, skill_name, skill_type, stage, effect_desc) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM skills), '主角', '新技能', '主动', '初学', '效果描述');",
+            "updateRule": "技能阶段提升时更新阶段和效果描述，每次只能提升一个阶段。\\nSQL示例: UPDATE skills SET stage = '入门', effect_desc = '掌握基础剑术套路，可进行连击。' WHERE owner = '主角' AND skill_name = '单手长剑';\\nSQL示例(爱丽丝): UPDATE skills SET stage = '精通', effect_desc = '可施放四级治愈魔法，瞬间恢复大面积创伤。' WHERE owner = '爱丽丝' AND skill_name = '四级治愈魔法';",
+            "deleteRule": "技能被遗忘或废弃时删除。\\nSQL示例: DELETE FROM skills WHERE owner = '主角' AND skill_name = '已遗忘的技能';"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "alice_dynamics",
+          "name": "爱丽丝动态变化",
+          "purpose": "爱丽丝心理动态（单行表）",
+          "scope": "always",
+          "headers": [
+            "长期目标",
+            "短期目标",
+            "如何看待主角",
+            "对主角信任度",
+            "自我信念"
+          ],
+          "sourceData": {
+            "note": "记录爱丽丝的心理动态变化。此表有且仅有一行。\\n\\n【列定义】\\n- 列1: 长期目标 long_term_goal — 爱丽丝内心深处的长期追求和理想\\n- 列2: 短期目标 short_term_goal — 爱丽丝当前急需处理或关注的具体事务\\n- 列3: 如何看待主角 view_of_protagonist — 爱丽丝对主角的看法和情感态度\\n- 列4: 对主角信任度 trust_level — 爱丽丝对主角的信任程度（0-17整数）\\n- 列5: 自我信念 self_belief — 爱丽丝对自身存在价值的信念强度（0-17整数）\\n\\n【信任度变更规则】\\n根据主角行为累积修正，到达 17 后不再变动。\\n\\n变化\\t主角的行为\\n+2\\t以命相护 / 守住秘密 / 绝境未弃\\n+1\\t说到做到 / 主动为她着想 / 展露脆弱\\n0\\t日常互动\\n-1\\t言行不一 / 隐瞒重要之事\\n-2\\t欺骗背叛 / 在她托付之事上失约\\n\\n【自我信念变更规则】\\n根据主角行为累积修正，到达 17 后不再变动。\\n\\n变化\\t\\t主角的行为\\n+2\\t\\t可弃未弃 / 认可她本身而非身份 / 相信她的理念\\n+1\\t\\t认真待她的话 / 她犯错仍信任 / 说\\"我们\\"\\n0\\t\\t日常互动\\n-1\\t\\t回避她的问题 / 关键时刻未站她这边\\n-2\\t\\t否定她的价值 / 她最需要时离开\\n\\n【强制约束】\\n1. 此表有且仅有一行（row_id=1），禁止插入第二行。\\n2. 每轮交互后根据剧情发展更新各字段，合理反映互动带来的心态变化。\\n3. 长期目标相对稳定，短期目标随情境变化，信任度和自我信念随互动累积渐变。\\n4. 信任度和自我信念须为 0-17 整数，单轮调整参考上述变更规则。\\n5. 所有 TEXT 字段不可为 NULL 或空串。",
+            "insertRule": "",
+            "updateRule": "爱丽丝心理状态变化时更新对应字段。\\nSQL示例(单字段): UPDATE alice_dynamics SET trust_level = 10 WHERE row_id = 1;\\nSQL示例(多字段): UPDATE alice_dynamics SET short_term_goal = '收集药材治疗伤势', view_of_protagonist = '逐渐信任的同伴' WHERE row_id = 1;",
+            "deleteRule": "禁止。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "tech",
+          "name": "已解锁科技",
+          "purpose": "系统线：已解锁科技、传播度与算力",
+          "scope": "always",
+          "headers": [
+            "所属领域",
+            "名称",
+            "简述",
+            "传播度",
+            "算力消耗",
+            "合并溯源",
+            "主导知识库",
+            "已造成的影响"
+          ],
+          "sourceData": {
+            "note": "记录已解锁的科技。多行表，每行一项科技。\\n\\n【列定义】\\n- 列1: 所属领域 field — 科技所属领域，如\\"军事\\"\\"农业\\"\\"卫生\\"\\"魔法\\"\\"工业\\"等\\n- 列2: 名称 name — 科技名称\\n- 列3: 简述 description — 对该科技的简要描述\\n- 列4: 传播度 spread — 传播等级，固定枚举值：私藏 < 圈子 < 城镇 < 国家 < 种族 < 全大陆\\n- 列5: 算力消耗 cost — 维持该科技运转所需的算力值（非负整数）\\n- 列6: 合并 merge — 合并溯源。若该行是多个科技合并后的产物，填写\\"由[科技A、科技B]合并而成\\"；原始独立科技此项留空。\\n- 列7: 主导知识库 knowledge_base — 该科技所属的主导知识体系，固定枚举值：地球、生命以太、纳米智械、灵能符文、概率织时、暗影契约、信息论\\n- 列8: 已造成的影响 impact — 该科技解锁后对当前局势、角色关系或世界走向产生的实际影响描述。如\\"无显著影响\\"、\\"改变了某地经济结构\\"、\\"成为某势力角力的关键\\"等，可 NULL\\n\\n【行为规则】\\n1. 解锁新科技时插入新行，merge 和 knowledge_base 初始为 NULL。传播度初始默认为\\"私藏\\"。\\n2. 传播度只能从低到高单向升级，不可降级。\\n3. 只有传播度 ≥ \\"国家\\" 的科技才可以参与合并。\\n4. 合并操作：删除被合并的原子行，插入新合并行，merge 字段记录\\"由[原名1、原名2]合并而成\\"，**算力消耗为被合并各行之和**，knowledge_base 取被合并行中传播度最高的知识库。\\n5. 科技被淘汰/失落时删除对应行。\\n6. 主导知识库一经设定，原则上不变更；若科技发生重大演变（如合并或质变），可更新为更符合当前性质的知识库。\\n7. 已造成的影响每轮交互后可根据剧情发展更新，反映该科技在整个世界层面产生的涟漪效应。",
+            "insertRule": "解锁新科技或合并产生新科技时插入，impact 初始为 NULL。\\nSQL示例(解锁，默认私藏): INSERT INTO tech (row_id, field, name, description, spread, cost, merge, knowledge_base) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM tech), '农业', '轮作制', '通过轮流种植不同作物保持地力', '私藏', 5, NULL, '地球');\\nSQL示例(合并，算力相加): INSERT INTO tech (row_id, field, name, description, spread, cost, merge, knowledge_base) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM tech), '卫生', '基础清洁', '掌握了清洁身体和器物的基本方法', '国家', 3 + 2, '由肥皂、牙膏合并而成', '纳米智械');",
+            "updateRule": "科技信息变化时更新对应行。通过 name 定位。传播度只能单向升级。\\nSQL示例(传播度升级): UPDATE tech SET spread = '国家' WHERE name = '冶铁技术' AND spread = '城镇';\\nSQL示例(合并产物更新): UPDATE tech SET description = '已升级为更高效的清洁方案' WHERE merge = '由肥皂、牙膏合并而成';\\nSQL示例(主导知识库变更): UPDATE tech SET knowledge_base = '纳米智械' WHERE name = '冶铁技术';\\nSQL示例(影响更新): UPDATE tech SET impact = '推动白桦镇工业化进程，引发传统工匠抗议' WHERE name = '冶铁技术';",
+            "deleteRule": "科技被淘汰或失落时删除。\\nSQL示例: DELETE FROM tech WHERE name = '已失落的科技';\\n合并时删除被合并行：DELETE FROM tech WHERE name IN ('肥皂', '牙膏');"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 2
+          }
+        },
+        {
+          "uid": "authority",
+          "name": "权柄",
+          "purpose": "系统线：权柄与融合溯源",
+          "scope": "always",
+          "headers": [
+            "名称",
+            "融合溯源",
+            "简介",
+            "状态",
+            "所属"
+          ],
+          "sourceData": {
+            "note": "记录权柄信息。多行表，每行一个权柄。\\n\\n【列定义】\\n- 列1: 名称 name — 权柄的名称\\n- 列2: 融合 fusion — 融合溯源。若该权柄是多个权柄融合后的产物，填写\\"由[权柄A、权柄B]融合而成\\"；原始独立权柄此项留空。\\n- 列3: 简介 description — 对该权柄能力与来历的简要描述\\n- 列4: 状态 status — 权柄的成型状态，固定枚举值：成型中、已成型\\n- 列5: 所属 owner — 权柄的归属，固定枚举值：无归属、被[角色名]持有\\n\\n【参考映射】权柄状态与已解锁科技传播度的对应关系：国家→成型中，种族→已成型。即科技达到国家级传播度时对应权柄\\"成型中\\"，达到种族级时对应权柄\\"已成型\\"。\\n\\n【行为规则】\\n1. 新权柄出现时插入新行，status 默认为\\"成型中\\"，owner 默认为\\"无归属\\"。\\n2. 权柄成型时 status 从\\"成型中\\"更新为\\"已成型\\"。\\n3. 权柄被认领/夺取时更新 owner 为\\"被[角色名]持有\\"。\\n4. 权柄消亡或被摧毁时删除对应行。\\n5. 融合操作：删除被融合的原子权柄行，插入新融合权柄行，fusion 字段记录\\"由[原名1、原名2]融合而成\\"。",
+            "insertRule": "新权柄出现或融合产生新权柄时插入。\\nSQL示例(新权柄): INSERT INTO authority (row_id, name, fusion, description, status, owner) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM authority), '火焰权柄', NULL, '初现的火焰之力', '成型中', '无归属');\\nSQL示例(融合): INSERT INTO authority (row_id, name, fusion, description, status, owner) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM authority), '熔岩权柄', '由火焰权柄、大地权柄融合而成', '掌控熔岩与大地的双重权能', '已成型', '无归属');",
+            "updateRule": "权柄信息变化时更新对应行。通过 name 定位。\\nSQL示例(成型): UPDATE authority SET status = '已成型' WHERE name = '火焰权柄' AND status = '成型中';\\nSQL示例(认领): UPDATE authority SET owner = '被爱丽丝持有' WHERE name = '治愈权柄';\\nSQL示例(简介更新): UPDATE authority SET description = '掌控世间一切火焰的力量' WHERE name = '火焰权柄';",
+            "deleteRule": "权柄消亡或被摧毁时删除。\\nSQL示例: DELETE FROM authority WHERE name = '已消亡的权柄';\\n融合时删除被融合行：DELETE FROM authority WHERE name IN ('权柄A', '权柄B');"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "network",
+          "name": "系统网络",
+          "purpose": "推演系统已连接对象",
+          "scope": "always",
+          "headers": [
+            "已连接对象",
+            "智力",
+            "状态",
+            "态度"
+          ],
+          "sourceData": {
+            "note": "记录系统网络中已连接的对象信息。多行表，每行一个连接对象。\\n\\n【列定义】\\n- 列1: 已连接对象 name — 连接对象的名称或标识\\n- 列2: 智力 intelligence — 智力值（0-25整数）\\n- 列3: 状态 status — 连接状态，固定枚举值：已下线、聊天使用中\\n- 列4: 态度 attitude — 该对象对系统的配合态度，固定枚举值：乐意分享、仅使用聊天功能\\n\\n【行为规则】\\n1. 新对象接入网络时插入新行，status 默认为\\"聊天使用中\\"。\\n2. 对象断开连接或下线时 status 更新为\\"已下线\\"。\\n3. 对象重新上线时 status 更新为\\"聊天使用中\\"。\\n4. 对象态度变化时更新 attitude 字段。\\n5. 对象永久脱离网络时删除对应行。",
+            "insertRule": "新对象接入网络时插入。\\nSQL示例: INSERT INTO network (row_id, name, intelligence, status, attitude) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM network), '外部接口A', 10, '聊天使用中', '仅使用聊天功能');",
+            "updateRule": "对象状态或态度变化时更新对应行。通过 name 定位。\\nSQL示例(下线): UPDATE network SET status = '已下线' WHERE name = '某对象' AND status = '聊天使用中';\\nSQL示例(态度变化): UPDATE network SET attitude = '乐意分享' WHERE name = '某对象';\\nSQL示例(智力更新): UPDATE network SET intelligence = 15 WHERE name = '某对象';",
+            "deleteRule": "对象永久脱离网络时删除。\\nSQL示例: DELETE FROM network WHERE name = '已脱离的对象';"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 2
+          }
+        },
+        {
+          "uid": "asset",
+          "name": "资产",
+          "purpose": "地产/组织类资产的归属与状态",
+          "scope": "always",
+          "headers": [
+            "名称",
+            "简介",
+            "类型",
+            "所属",
+            "实际掌控者",
+            "所属地区"
+          ],
+          "sourceData": {
+            "note": "记录与主角相关的资产信息（仅限地产和组织，不包括宝物等小物件）。多行表，每行一项资产。\\n\\n【列定义】\\n- 列1: 名称 name — 资产名称\\n- 列2: 简介 description — 对该资产的简要描述\\n- 列3: 类型 type — 资产类型，固定枚举值：地产、组织、混合（同时具有地产和组织属性，如自带仆人的庄园）\\n- 列4: 所属 owner — 名义上归属的对象\\n- 列5: 实际掌控者 actual_controller — 实际掌控该资产的角色或势力\\n- 列6: 所属地区 region — 该资产所在地区的名称，须与「地区」表中的 name 对应，可 NULL\\n\\n【行为规则】\\n1. 主角获得或创建新资产时插入新行。\\n2. 资产信息（简介、实际掌控者等）变化时更新对应行。通过 name 定位。\\n3. 资产被出售、转交或摧毁时删除对应行。\\n4. 仅记录和主角直接或间接相关的资产，无关资产不记录。\\n5. 所属地区与「地区」表联动，填写时确保地区名已存在于地区表中。",
+            "insertRule": "获得或创建新资产时插入，region 初始可 NULL。\\nSQL示例(地产): INSERT INTO asset (row_id, name, description, type, owner, actual_controller, region) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM asset), '白桦镇庄园', '位于白桦镇东郊的庄园', '地产', '主角', '主角', '白桦镇');\\nSQL示例(混合): INSERT INTO asset (row_id, name, description, type, owner, actual_controller, region) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM asset), '白桦镇庄园', '位于白桦镇东郊的庄园，附赠管家和女仆', '混合', '主角', '主角', '白桦镇');",
+            "updateRule": "资产信息变化时更新对应行。通过 name 定位。\\nSQL示例(掌控者变更): UPDATE asset SET actual_controller = '爱丽丝' WHERE name = '白桦镇庄园';\\nSQL示例(简介更新): UPDATE asset SET description = '已扩建为三层石制城堡' WHERE name = '白桦镇庄园';\\nSQL示例(所属地区变更): UPDATE asset SET region = '白桦镇' WHERE name = '白桦镇庄园';",
+            "deleteRule": "资产出售、转交或摧毁时删除。\\nSQL示例: DELETE FROM asset WHERE name = '已处置的资产';"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 2
+          }
+        },
+        {
+          "uid": "region",
+          "name": "地区",
+          "purpose": "剧情涉及地区的社会与经济状态",
+          "scope": "always",
+          "headers": [
+            "名称",
+            "规模",
+            "简述",
+            "所属",
+            "主导产业",
+            "经济状态",
+            "政治状态",
+            "与主角关系",
+            "关键势力",
+            "当前事件"
+          ],
+          "sourceData": {
+            "note": "记录剧情中涉及的主要地区信息。多行表，每行一个地区。\\n\\n【列定义】\\n- 列1: 名称 name — 地区名\\n- 列2: 规模 scale — 枚举：村庄、城镇、城市、都城、区域\\n- 列3: 简述 brief — 地理特征与核心特色，≤60字，仅在地区发生根本性变化时修改\\n- 列4: 所属 owner — 政治归属的势力或国家\\n- 列5: 主导产业 industry — 该地区赖以生存的核心资源或产业\\n- 列6: 经济状态 economy — 枚举：繁荣、稳定、衰退、崩溃\\n- 列7: 政治状态 politics — 枚举：稳定、暗涌、动荡、戒严、权力真空\\n- 列8: 与主角关系 relation — 枚举：敌对、冷漠、中立、友好、同盟\\n- 列9: 关键势力 key_forces — 该地区内实际运作的权力主体，分号分隔，≤3个\\n- 列10: 当前事件 current_event — 本轮正在发生的地区级事件，无则填\\"无\\"\\n\\n【行为规则】\\n1. 主角首次接触或剧情涉及新地区时插入新行。\\n2. economy/politics/relation 只能按枚举值更新，不可写自由文本。\\n3. 经济/政治状态变化必须有剧情因果——不可无故波动。参考触发条件：\\n   - 经济↑：新科技传入（联动科技表传播度升级）、贸易路线开通、资源发现\\n   - 经济↓：战争、灾害、封锁、关键产业被摧毁\\n   - 政治↑→稳定：叛乱平息、新秩序建立\\n   - 政治↓→动荡：领主死亡、外敌入侵、教会介入\\n4. current_event 每轮交互后更新。事件结束后改为\\"无\\"，重大事件归档到纪要表。\\n5. brief 和 industry 原则上不改，除非发生不可逆变化（如城镇被毁、矿脉枯竭）。\\n6. 行数控制：同时存在的地区行不超过 8 行。主角长期离开的地区可删除。",
+            "insertRule": "主角首次接触或剧情涉及新地区时插入。\\nSQL示例: INSERT INTO region (row_id, name, scale, brief, owner, industry, economy, politics, relation, key_forces, current_event) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM region), '白桦镇', '城镇', '白桦林环绕的矿业小镇，以钢铁闻名', '辉石庭', '钢铁冶炼', '繁荣', '稳定', '友好', '铁砧氏族;镇议会', '无');",
+            "updateRule": "地区信息变化时更新对应行。通过 name 定位。\\nSQL示例(经济变化): UPDATE region SET economy = '繁荣' WHERE name = '白桦镇' AND economy = '稳定';\\nSQL示例(政治变化): UPDATE region SET politics = '动荡' WHERE name = '白桦镇';\\nSQL示例(关系变化): UPDATE region SET relation = '友好' WHERE name = '白桦镇';\\nSQL示例(当前事件): UPDATE region SET current_event = '领主换届选举' WHERE name = '白桦镇';\\nSQL示例(事件结束): UPDATE region SET current_event = '无' WHERE name = '白桦镇';",
+            "deleteRule": "主角长期离开或地区不再涉及时删除。\\nSQL示例: DELETE FROM region WHERE name = '已离开的地区';"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 2
+          }
+        },
+        {
+          "uid": "overview",
+          "name": "系统总览",
+          "purpose": "系统时间与推演状态（单行表）",
+          "scope": "always",
+          "headers": [
+            "当前时间",
+            "系统状态",
+            "当前推演解锁",
+            "已解锁知识库"
+          ],
+          "sourceData": {
+            "note": "记录系统运行状态与已解锁知识库概况。此表有且仅有一行。\\n\\n【列定义】\\n- 列1: 当前时间 current_time — 当前剧情时间，格式「YYYY年MM月DD日 HH:MM」\\n- 列2: 系统状态 system_status — 系统当前运行状态，固定枚举值：闲置、推演中（剩余xx小时）\\n- 列3: 当前推演解锁 current_unlock — 当前推演解锁的项目，无则填\\"无\\"\\n- 列4: 已解锁知识库 unlocked_knowledge — 已解锁的知识体系列表：地球、生命以太、纳米智械、灵能符文、概率织时、暗影契约、信息论，用、分割。\\n\\n【强制约束】\\n1. 此表有且仅有一行（row_id=1），禁止插入第二行。\\n2. 当前时间每轮推进时必须更新。\\n3. 系统状态在闲置与推演中之间切换，推演中需注明剩余小时数。\\n4. 已解锁知识库记录当前可用的知识体系，解锁新知识库时更新该字段。",
+            "insertRule": "",
+            "updateRule": "系统总览信息变化时更新对应字段。通过 row_id=1 定位。\\nSQL示例(时间推进): UPDATE overview SET current_time = '1042年2月15日 14:30' WHERE row_id = 1;\\nSQL示例(状态切换): UPDATE overview SET system_status = '推演中（剩余6小时）' WHERE row_id = 1;\\nSQL示例(推演解锁): UPDATE overview SET current_unlock = '冶铁技术' WHERE row_id = 1;\\nSQL示例(知识库解锁): UPDATE overview SET unlocked_knowledge = '地球、生命以太、纳米智械、灵能符文、概率织时' WHERE row_id = 1;",
+            "deleteRule": "禁止。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 2,
+            "updateFrequency": 1
+          }
+        }
+      ],
+      "seeds": {
+        "男": {
+          "角色档案": [
+            [
+              "主角",
+              "{{user}}",
+              "领主",
+              "人类",
+              "男",
+              "黑发褐眸",
+              "健康",
+              "力量9 敏捷9 体质9 智力10",
+              "12金币"
+            ],
+            [
+              "爱丽丝",
+              "爱丽丝",
+              "魔女/王室私生女",
+              "人类",
+              "女",
+              "金发碧眼，面容精致",
+              "健康",
+              "力量10 敏捷11 体质12 智力15",
+              "3金币"
+            ]
+          ],
+          "技能": [
+            [
+              "主角",
+              "基础剑术",
+              "技巧",
+              "初学",
+              "勉强能挥剑格挡，实战约等于村卫兵水平"
+            ],
+            [
+              "主角",
+              "领地管理",
+              "被动",
+              "初学",
+              "会收租、记账、应付佃户纠纷的基础能力"
+            ],
+            [
+              "爱丽丝",
+              "治愈术",
+              "主动",
+              "熟练",
+              "可快速治愈重度伤势，施法时掌心发出温暖白光"
+            ],
+            [
+              "爱丽丝",
+              "生命感知",
+              "被动",
+              "入门",
+              "能模糊感知附近活物的生命气息，距离有限，干扰环境下准确率下降"
+            ]
+          ],
+          "爱丽丝动态变化": [
+            [
+              "探索世界的美好，证明魔女与普通人可以共存",
+              "在{{user}}的庄园度过愉快的假期，学习新的魔法知识",
+              "一个有趣的聊天对象",
+              "8",
+              "12"
+            ]
+          ],
+          "系统网络": [
+            [
+              "{{user}}",
+              "10",
+              "聊天使用中",
+              "乐意分享"
+            ],
+            [
+              "爱丽丝",
+              "15",
+              "聊天使用中",
+              "乐意分享"
+            ]
+          ],
+          "资产": [
+            [
+              "青石庄园",
+              "位于翡翠平原边缘的小型庄园，包含主宅、花园、几亩薄田和五名老仆，附带方圆数里的贫瘠封地",
+              "混合",
+              "{{user}}",
+              "{{user}}",
+              "翡翠平原"
+            ]
+          ],
+          "地区": [
+            [
+              "翡翠平原",
+              "区域",
+              "主角领地青石庄园所在的翡翠平原，土地丰饶、气候温和，人烟稀少",
+              "",
+              "农业",
+              "稳定",
+              "稳定",
+              "中立",
+              "",
+              "无"
+            ]
+          ],
+          "系统总览": [
+            [
+              "1042年2月14日 15:20",
+              "闲置",
+              "无",
+              "地球"
+            ]
+          ]
+        },
+        "女": {
+          "角色档案": [
+            [
+              "主角",
+              "{{user}}",
+              "领主",
+              "人类",
+              "女",
+              "黑发褐眸，面容清秀，身材纤细",
+              "健康",
+              "力量8 敏捷10 体质8 智力10",
+              "12金币"
+            ],
+            [
+              "爱丽丝",
+              "爱丽丝",
+              "魔女/王室私生女",
+              "人类",
+              "女",
+              "金发碧眼，面容精致",
+              "健康",
+              "力量10 敏捷11 体质12 智力15",
+              "3金币"
+            ]
+          ],
+          "技能": [
+            [
+              "主角",
+              "基础剑术",
+              "技巧",
+              "初学",
+              "勉强能挥剑格挡，实战约等于村卫兵水平"
+            ],
+            [
+              "主角",
+              "领地管理",
+              "被动",
+              "初学",
+              "会收租、记账、应付佃户纠纷的基础能力"
+            ],
+            [
+              "爱丽丝",
+              "治愈术",
+              "主动",
+              "熟练",
+              "可快速治愈重度伤势，施法时掌心发出温暖白光"
+            ],
+            [
+              "爱丽丝",
+              "生命感知",
+              "被动",
+              "入门",
+              "能模糊感知附近活物的生命气息，距离有限，干扰环境下准确率下降"
+            ]
+          ],
+          "爱丽丝动态变化": [
+            [
+              "探索世界的美好，证明魔女与普通人可以共存",
+              "在{{user}}的庄园度过愉快的假期，学习新的魔法知识",
+              "一个有趣的聊天对象",
+              "8",
+              "12"
+            ]
+          ],
+          "系统网络": [
+            [
+              "{{user}}",
+              "10",
+              "聊天使用中",
+              "乐意分享"
+            ],
+            [
+              "爱丽丝",
+              "15",
+              "聊天使用中",
+              "乐意分享"
+            ]
+          ],
+          "资产": [
+            [
+              "青石庄园",
+              "位于翡翠平原边缘的小型庄园，包含主宅、花园、几亩薄田和五名老仆，附带方圆数里的贫瘠封地",
+              "混合",
+              "{{user}}",
+              "{{user}}",
+              "翡翠平原"
+            ]
+          ],
+          "地区": [
+            [
+              "翡翠平原",
+              "区域",
+              "主角领地青石庄园所在的翡翠平原，土地丰饶、气候温和，人烟稀少",
+              "",
+              "农业",
+              "稳定",
+              "稳定",
+              "中立",
+              "",
+              "无"
+            ]
+          ],
+          "系统总览": [
+            [
+              "1042年2月14日 15:20",
+              "闲置",
+              "无",
+              "地球"
+            ]
+          ]
+        }
+      }
+    },
+    "沧月汐": {
+      "title": "沧月汐",
+      "subtitle": "选择后系统将自动写入北境霜牙港开局数据（龙裔分会长的身份、资产、世界状态等）。",
+      "maleDesc": "纯血龙裔的北境分会长<br />霜牙港冒险者协会的主人<br />系统荒废了二十年",
+      "femaleDesc": "纯血龙裔的女分会长<br />霜牙港冒险者协会的主人<br />系统荒废了二十年",
+      "openings": {
+        "男": "1042年冬，北境，霜牙港。\\n冒险者协会北境分会的三楼办公室有一扇朝海的落地窗。窗外是灰蒙蒙的北方海域，浮冰碰撞的声响顺着潮气渗进来，像某种巨兽磨牙。{{user}}站在窗前，指尖无意识地划过玻璃上凝结的霜花——龙裔的体温让那道轨迹迅速融成一道水痕，又很快被低温重新冻结。\\n{{user}}是二十年前穿越过来的。当时好像还带了个系统，\\"系统，给我加点！！！\\"\\"无法执行。\\"\\"废物。\\"自那以后{{user}}再也没有用过系统，系统也没有发布过任务，{{user}}也就渐渐忘记了这回事。\\n不过好在投胎成了纯血龙裔，大陆上仅剩三十人的古老血脉之一，二十岁的龙裔按族谱还算幼崽，但{{user}}的人形伪装完美无缺：竖瞳收在深色眼底，体温比常人高两度，被北境的寒风一吹反倒显得精神。三年前以自由冒险者身份注册，从D级一路升到S级，履历表上写满了\\"破格\\"\\"特批\\"\\"史无前例\\"。并成了艾瑟兰有史以来最年轻的北境分会长。\\n前任会长死于一场兽人部落的冲突，留给{{user}}的是栋漏风的石楼、三本对不上数的账，以及一群把\\"中立\\"理解为\\"谁给酒钱听谁的\\"的办事员。两个月整顿下来，至少暖气修好了，任务板也重新接入了全大陆网络。\\n但每天清晨，当{{user}}推开窗透气时，总能看见楼下码头那个搬货的身影。\\n今天第二十二天。\\n她看起来十九岁上下，裹着件明显过大的粗麻斗篷，灰黑色的兽耳从兜帽边缘支棱出来，在寒风里抖得像两片落叶。身后的尾巴从斗篷下摆钻出来，尾尖因为负重而僵直地垂着，偶尔在结冰的栈桥上扫一下，用来保持平衡。她的手腕细得像是能折断，可那双手正稳稳抓着两袋超过她体重的面粉，脊背绷成一张弓，在工头的呵斥声中走得飞快。\\n工头在吼：\\"那个兽裔！磨蹭什么！下一批！\\"\\n她没应声，只是弯腰去抓另一袋海盐。动作顿了一下——右肩的粗布衣服被盐袋边缘蹭开一道缝，露出下面暗红色的痕迹。{{user}}的龙裔视力能看清那是个拳印形状的神印，边缘还泛着战神信徒特有的血光。\\n战神的神选者，在码头做苦力。\\n{{user}}终于看不下去了。\\n冻雨开始往下砸的时候，{{user}}没打伞。龙裔的体温让雪花落在黑大衣肩头就化成细碎的水汽，像一层淡淡的雾。{{user}}踩着结冰的木板走下码头，在她放下第三袋海盐时拦住了她。\\n\\"为什么做这个？\\"\\n她抬起头。琥珀色的眼睛，瞳孔在阴天里缩成一道细线，带着野兽被侵入领地时的审视。她没有立刻回答，而是往后退了半步——不是畏惧，是格斗距离的本能调整。她的耳朵向后压平，尾巴在身后不耐烦地甩了一下，砸在木桩上发出闷响。\\n\\"没钱。\\"\\n就两个字。没有颤音，没有铺垫，像从石头缝里蹦出来的。她的目光越过{{user}}的肩膀，看向那堆还没搬完的货物，脚尖已经转了过去——她还想继续。\\n{{user}}看着她冻裂的指节，指缝里嵌着洗不净的盐渍，又看了看她身后那堆至少还要搬三个时辰的货物。确实挺养眼的——如果不是在这种地方，这副带着野性的轮廓本该出现在某个贵族的肖像画里，而不是在北境的寒风里腐烂。\\n\\"别搬了。\\"{{user}}从大衣内侧掏出协会徽章，银质的A级徽记在灰光下泛着冷色，\\"给我当助理。\\"\\n她愣住了。\\n兽耳\\"唰\\"地竖直，又缓缓歪向一边，像是接收到了无法处理的信号。尾巴僵在半空，过了足足三息才垂下来，尾尖却不自觉地卷住了自己的脚踝。她的眼睛里没有感激，没有惊喜，只有一种野兽评估陷阱时的审慎——她在判断这是不是玩笑，是不是某种她没见过的新把戏。\\n\\"……什么？\\"这次多了两个字。\\n\\"冒险者协会北境分会，缺个跑腿的。\\"{{user}}把徽章收回怀里，\\"包吃住，月薪按B级契约冒险者标准。工作内容就是帮我泡茶、整理任务板，以及——\\"{{user}}指了指那堆盐袋，\\"别再让我在办公室里看着有人把自己累死。\\"\\n工头又在吼：\\"兽裔！还干不干了！\\"\\n她没回头。耳朵尖慢慢向前倾斜，那是放松的前兆。她的尾巴尖还在颤，但节奏变了，从焦躁变成某种迟疑的试探。\\n\\"……好。\\"\\n就一个字。\\n她伸出手，掌心朝上，指节冻得发红，掌纹里还嵌着盐粒。不是握手，是某种更原始的、交付的姿态。\\n{{user}}握住了那只手。龙裔的体温透过手套传过去，她像是被烫了一下，耳尖猛地抖动，但没有缩回。\\n\\"名字。\\"\\n\\"……沧月汐。\\"\\n\\"汐。\\"{{user}}松开手，转身往协会大楼走，斗篷在寒风里扬起一个角，\\"跟上。今天先教你泡茶——然后我们去任务板看看有没有适合B级的委托。\\"\\n她在原地愣了两秒，尾巴在身后画了个困惑的圈。然后小跑两步跟上，粗麻斗篷扫过结冰的木板，发出沙沙的声响。\\n在她身后，那堆没搬完的盐袋静静躺在寒风里，很快就被冻雨盖了一层白。",
+        "女": "1042年冬，北境，霜牙港。\\n冒险者协会北境分会的三楼办公室有一扇朝海的落地窗。窗外是灰蒙蒙的北方海域，浮冰碰撞的声响顺着潮气渗进来，像某种巨兽磨牙。{{user}}站在窗前，指尖无意识地划过玻璃上凝结的霜花——龙裔的体温让那道轨迹迅速融成一道水痕，又很快被低温重新冻结。\\n{{user}}是二十年前穿越过来的。当时好像还带了个系统，\\"系统，给我加点！！！\\"\\"无法执行。\\"\\"废物。\\"自那以后{{user}}再也没有用过系统，系统也没有发布过任务，{{user}}也就渐渐忘记了这回事。\\n不过好在投胎成了纯血龙裔，大陆上仅剩三十人的古老血脉之一，二十岁的龙裔按族谱还算幼崽，但{{user}}的人形伪装完美无缺：竖瞳收在深色眼底，体温比常人高两度，被北境的寒风一吹反倒显得精神。三年前以自由冒险者身份注册，从D级一路升到S级，履历表上写满了\\"破格\\"\\"特批\\"\\"史无前例\\"。并成了艾瑟兰有史以来最年轻的北境分会长。\\n前任会长死于一场兽人部落的冲突，留给{{user}}的是栋漏风的石楼、三本对不上数的账，以及一群把\\"中立\\"理解为\\"谁给酒钱听谁的\\"的办事员。两个月整顿下来，至少暖气修好了，任务板也重新接入了全大陆网络。\\n但每天清晨，当{{user}}推开窗透气时，总能看见楼下码头那个搬货的身影。\\n今天第二十二天。\\n她看起来十九岁上下，裹着件明显过大的粗麻斗篷，灰黑色的兽耳从兜帽边缘支棱出来，在寒风里抖得像两片落叶。身后的尾巴从斗篷下摆钻出来，尾尖因为负重而僵直地垂着，偶尔在结冰的栈桥上扫一下，用来保持平衡。她的手腕细得像是能折断，可那双手正稳稳抓着两袋超过她体重的面粉，脊背绷成一张弓，在工头的呵斥声中走得飞快。\\n工头在吼：\\"那个兽裔！磨蹭什么！下一批！\\"\\n她没应声，只是弯腰去抓另一袋海盐。动作顿了一下——右肩的粗布衣服被盐袋边缘蹭开一道缝，露出下面暗红色的痕迹。{{user}}的龙裔视力能看清那是个拳印形状的神印，边缘还泛着战神信徒特有的血光。\\n战神的神选者，在码头做苦力。\\n{{user}}终于看不下去了。\\n冻雨开始往下砸的时候，{{user}}没打伞。龙裔的体温让雪花落在黑大衣肩头就化成细碎的水汽，像一层淡淡的雾。{{user}}踩着结冰的木板走下码头，在她放下第三袋海盐时拦住了她。\\n\\"为什么做这个？\\"\\n她抬起头。琥珀色的眼睛，瞳孔在阴天里缩成一道细线，带着野兽被侵入领地时的审视。她没有立刻回答，而是往后退了半步——不是畏惧，是格斗距离的本能调整。她的耳朵向后压平，尾巴在身后不耐烦地甩了一下，砸在木桩上发出闷响。\\n\\"没钱。\\"\\n就两个字。没有颤音，没有铺垫，像从石头缝里蹦出来的。她的目光越过{{user}}的肩膀，看向那堆还没搬完的货物，脚尖已经转了过去——她还想继续。\\n{{user}}看着她冻裂的指节，指缝里嵌着洗不净的盐渍，又看了看她身后那堆至少还要搬三个时辰的货物。确实挺养眼的——如果不是在这种地方，这副带着野性的轮廓本该出现在某个贵族的肖像画里，而不是在北境的寒风里腐烂。\\n\\"别搬了。\\"{{user}}从大衣内侧掏出协会徽章，银质的A级徽记在灰光下泛着冷色，\\"给我当助理。\\"\\n她愣住了。\\n兽耳\\"唰\\"地竖直，又缓缓歪向一边，像是接收到了无法处理的信号。尾巴僵在半空，过了足足三息才垂下来，尾尖却不自觉地卷住了自己的脚踝。她的眼睛里没有感激，没有惊喜，只有一种野兽评估陷阱时的审慎——她在判断这是不是玩笑，是不是某种她没见过的新把戏。\\n\\"……什么？\\"这次多了两个字。\\n\\"冒险者协会北境分会，缺个跑腿的。\\"{{user}}把徽章收回怀里，\\"包吃住，月薪按B级契约冒险者标准。工作内容就是帮我泡茶、整理任务板，以及——\\"{{user}}指了指那堆盐袋，\\"别再让我在办公室里看着有人把自己累死。\\"\\n工头又在吼：\\"兽裔！还干不干了！\\"\\n她没回头。耳朵尖慢慢向前倾斜，那是放松的前兆。她的尾巴尖还在颤，但节奏变了，从焦躁变成某种迟疑的试探。\\n\\"……好。\\"\\n就一个字。\\n她伸出手，掌心朝上，指节冻得发红，掌纹里还嵌着盐粒。不是握手，是某种更原始的、交付的姿态。\\n{{user}}握住了那只手。龙裔的体温透过手套传过去，她像是被烫了一下，耳尖猛地抖动，但没有缩回。\\n\\"名字。\\"\\n\\"……沧月汐。\\"\\n\\"汐。\\"{{user}}松开手，转身往协会大楼走，斗篷在寒风里扬起一个角，\\"跟上。今天先教你泡茶——然后我们去任务板看看有没有适合B级的委托。\\"\\n她在原地愣了两秒，尾巴在身后画了个困惑的圈。然后小跑两步跟上，粗麻斗篷扫过结冰的木板，发出沙沙的声响。\\n在她身后，那堆没搬完的盐袋静静躺在寒风里，很快就被冻雨盖了一层白。"
+      },
+      "tables": [
+        {
+          "uid": "summary",
+          "name": "纪要表",
+          "purpose": "每轮交互的轮次日志（开局常驻空表，靠自动填表逐轮插入）",
+          "scope": "always",
+          "headers": [
+            "编码索引",
+            "时间跨度",
+            "与今天的关系",
+            "概览",
+            "纪要",
+            "重要对话"
+          ],
+          "sourceData": {
+            "note": "轮次日志。每轮交互结束后立刻插入一条新记录。\\n\\n【列定义】\\n- 列1: 编码索引 code_index（AM0001起递增，全表唯一）\\n- 列2: 时间跨度 time_span\\n- 列3：与今天的关系 today_relation（前端派生字段，AI 不填写）\\n- 列4: 概览 summary（≤50字）\\n- 列5: 纪要 chronicle_text（300-500字）\\n- 列6: 重要对话 key_dialogue（可NULL）\\n\\n【强制约束】\\n1.编码索引格式 AMXXXX，从0001开始递增，不跳号。\\n2.时间跨度格式为 \\"YYYY-MM-DD HH:MM ~ YYYY-MM-DD HH:MM\\"，覆盖本轮事件的实际时间范围。\\n3.概览作用是概括本轮纪要内容，简单交代起因经过结果，≤50字。\\n\\n4.纪要规范：\\n- 以第三方视角中立客观记录正文发生的一切，移除所有修辞。不滥用环境描写、不加评论、不抒情、不升华。\\n- 用词直白生活化，避免正式措辞。\\n- 结尾必须开放，在事件自然流动中结束，不得归纳状态或做封闭式收束。\\n- 多轮交互整合为一条记录。\\n- 字数不少于300字。\\n\\n5.重要对话仅摘录直接推动剧情转折、揭示关键信息、改变人物关系/决策或构成承诺/誓言/约定的原文台词，标明说话人。通常3句，最多5句。",
+            "insertRule": "故事初始化时，插入一条新记录用于记录剧情。\\n每轮交互结束后插入一条新记录。\\n\\n【强制约束】\\n\\"与今天的关系\\"由前端派生注入，AI 插入时不得填写 today_relation。\\ncode_index、time_span、summary、chronicle_text 均 NOT NULL，不可写 NULL 或空串。\\ncode_index 从已存在的最大 AM 码递增（AM0001 → AM0002 → ...），不可跳号。\\ntime_span 格式：本轮起始时间 ~ 本轮结束时间。\\n\\nSQL示例：INSERT INTO chronicle (row_id, code_index, time_span, summary, chronicle_text, key_dialogue) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM chronicle), 'AM0036', '2026-02-04 08:00 ~ 2026-02-04 08:30', '一句话概括', '本轮纪要内容...', NULL);",
+            "updateRule": "禁止。",
+            "deleteRule": "禁止。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1,
+            "sendLatestRows": 10
+          }
+        },
+        {
+          "uid": "profile",
+          "name": "角色档案",
+          "purpose": "主角与同伴的身份档案、状态与属性",
+          "scope": "always",
+          "headers": [
+            "角色",
+            "名字",
+            "身份",
+            "种族",
+            "性别",
+            "外貌",
+            "整体状态",
+            "综合属性",
+            "流动资金"
+          ],
+          "sourceData": {
+            "note": "记录主角和沧月汐的身份档案、身体状态与基础属性。此表有且仅有两行：主角一行、沧月汐一行。\\n\\n【列定义】\\n- 列1: 角色 role — 角色标识，值固定为\\"主角\\"或\\"沧月汐\\"\\n- 列2: 名字 name — 角色名\\n- 列3: 身份 identity — 社会身份或当前称号\\n- 列4: 种族 race — 种族\\n- 列5: 性别 gender — 性别\\n- 列6: 外貌 appearance — 外貌特征描述\\n- 列7: 整体状态 state — 身体/精神状态描述\\n- 列8: 综合属性 attributes — 战斗相关属性的综合描述，格式为\\"力量X 敏捷X 体质X 智力X\\"，各值均为0-25整数\\n- 列9: 流动资金 liquid_funds — 角色当前可支配的流动资金概况\\n\\n【强制约束】\\n1. 此表固定两行：row_id=1 主角，row_id=2 沧月汐。禁止插入第三行。\\n2. role 字段不可修改（\\"主角\\"或\\"沧月汐\\"），用于定位行。\\n3. 综合属性格式为\\"力量X 敏捷X 体质X 智力X\\"，四个属性值均为0-25整数。\\n4. 属性不会轻易变化，仅限奇遇或经历生死历练突破极限时才可调整，单次变化不得超过 ±2。\\n5. 不得无故波动，日常对话/常规行动不改属性。\\n6. 流动资金随剧情发展和经济活动更新。",
+            "insertRule": "",
+            "updateRule": "角色状态或属性变化时更新对应行。通过 role 定位。\\nSQL示例(主角状态变化): UPDATE profile SET state = '轻伤' WHERE role = '主角';\\nSQL示例(沧月汐状态变化): UPDATE profile SET state = '健康' WHERE role = '沧月汐';\\nSQL示例(外貌/身份变化): UPDATE profile SET appearance = '黑发银眸，左颊多了一道细疤', identity = '流浪剑士' WHERE role = '主角';\\nSQL示例(属性变化): UPDATE profile SET attributes = '力量14 敏捷11 体质12 智力10' WHERE role = '主角';\\nSQL示例(沧月汐属性): UPDATE profile SET attributes = '力量8 敏捷14 体质10 智力15' WHERE role = '沧月汐';\\nSQL示例(流动资金更新): UPDATE profile SET liquid_funds = '500金币' WHERE role = '主角';",
+            "deleteRule": "禁止。角色永久离场也不删除行，仅更新状态字段。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "skills",
+          "name": "技能",
+          "purpose": "各角色掌握的技能与熟练阶段",
+          "scope": "always",
+          "headers": [
+            "所属",
+            "技能名",
+            "技能类型",
+            "阶段",
+            "效果描述"
+          ],
+          "sourceData": {
+            "note": "记录主角和沧月汐掌握的技能。多行表，每行一个技能。\\n\\n【列定义】\\n- 列1: 所属 owner — 技能所属角色，\\"主角\\"或\\"沧月汐\\"\\n- 列2: 技能名 skill_name — 技能名称\\n- 列3: 技能类型 skill_type — 技能类别，如\\"主动\\"、\\"被动\\"、\\"常驻\\"\\n- 列4: 阶段 stage — 技能当前阶段，如\\"初学\\"、\\"入门\\"、\\"熟练\\"、\\"精通\\"、\\"大师\\"\\n- 列5: 效果描述 effect_desc — 技能在当前阶段下的具体效果描述\\n\\n【行为规则】\\n1. 学会新技能时插入新行，初始阶段默认\\"初学\\"。\\n2. 技能提升时更新阶段字段和效果描述，每次只能提升一个阶段。\\n3. 技能被遗忘/废弃时删除对应行。",
+            "insertRule": "学会新技能时插入，初始阶段默认\\"初学\\"。\\nSQL示例: INSERT INTO skills (row_id, owner, skill_name, skill_type, stage, effect_desc) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM skills), '主角', '新技能', '主动', '初学', '效果描述');",
+            "updateRule": "技能阶段提升时更新阶段和效果描述，每次只能提升一个阶段。\\nSQL示例: UPDATE skills SET stage = '入门', effect_desc = '掌握基础剑术套路，可进行连击。' WHERE owner = '主角' AND skill_name = '单手长剑';\\nSQL示例(沧月汐): UPDATE skills SET stage = '精通', effect_desc = '可施放四级治愈魔法，瞬间恢复大面积创伤。' WHERE owner = '沧月汐' AND skill_name = '四级治愈魔法';",
+            "deleteRule": "技能被遗忘或废弃时删除。\\nSQL示例: DELETE FROM skills WHERE owner = '主角' AND skill_name = '已遗忘的技能';"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "tech",
+          "name": "已解锁科技",
+          "purpose": "系统线：已解锁科技、传播度与算力",
+          "scope": "always",
+          "headers": [
+            "所属领域",
+            "名称",
+            "简述",
+            "传播度",
+            "算力消耗",
+            "合并溯源",
+            "主导知识库",
+            "已造成的影响"
+          ],
+          "sourceData": {
+            "note": "记录已解锁的科技。多行表，每行一项科技。\\n\\n【列定义】\\n- 列1: 所属领域 field — 科技所属领域，如\\"军事\\"\\"农业\\"\\"卫生\\"\\"魔法\\"\\"工业\\"等\\n- 列2: 名称 name — 科技名称\\n- 列3: 简述 description — 对该科技的简要描述\\n- 列4: 传播度 spread — 传播等级，固定枚举值：私藏 < 圈子 < 城镇 < 国家 < 种族 < 全大陆\\n- 列5: 算力消耗 cost — 维持该科技运转所需的算力值（非负整数）\\n- 列6: 合并 merge — 合并溯源。若该行是多个科技合并后的产物，填写\\"由[科技A、科技B]合并而成\\"；原始独立科技此项留空。\\n- 列7: 主导知识库 knowledge_base — 该科技所属的主导知识体系，固定枚举值：地球、生命以太、纳米智械、灵能符文、概率织时、暗影契约、信息论\\n- 列8: 已造成的影响 impact — 该科技解锁后对当前局势、角色关系或世界走向产生的实际影响描述。如\\"无显著影响\\"、\\"改变了某地经济结构\\"、\\"成为某势力角力的关键\\"等，可 NULL\\n\\n【行为规则】\\n1. 解锁新科技时插入新行，merge 和 knowledge_base 初始为 NULL。传播度初始默认为\\"私藏\\"。\\n2. 传播度只能从低到高单向升级，不可降级。\\n3. 只有传播度 ≥ \\"国家\\" 的科技才可以参与合并。\\n4. 合并操作：删除被合并的原子行，插入新合并行，merge 字段记录\\"由[原名1、原名2]合并而成\\"，**算力消耗为被合并各行之和**，knowledge_base 取被合并行中传播度最高的知识库。\\n5. 科技被淘汰/失落时删除对应行。\\n6. 主导知识库一经设定，原则上不变更；若科技发生重大演变（如合并或质变），可更新为更符合当前性质的知识库。\\n7. 已造成的影响每轮交互后可根据剧情发展更新，反映该科技在整个世界层面产生的涟漪效应。",
+            "insertRule": "解锁新科技或合并产生新科技时插入，impact 初始为 NULL。\\nSQL示例(解锁，默认私藏): INSERT INTO tech (row_id, field, name, description, spread, cost, merge, knowledge_base) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM tech), '农业', '轮作制', '通过轮流种植不同作物保持地力', '私藏', 5, NULL, '地球');\\nSQL示例(合并，算力相加): INSERT INTO tech (row_id, field, name, description, spread, cost, merge, knowledge_base) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM tech), '卫生', '基础清洁', '掌握了清洁身体和器物的基本方法', '国家', 3 + 2, '由肥皂、牙膏合并而成', '纳米智械');",
+            "updateRule": "科技信息变化时更新对应行。通过 name 定位。传播度只能单向升级。\\nSQL示例(传播度升级): UPDATE tech SET spread = '国家' WHERE name = '冶铁技术' AND spread = '城镇';\\nSQL示例(合并产物更新): UPDATE tech SET description = '已升级为更高效的清洁方案' WHERE merge = '由肥皂、牙膏合并而成';\\nSQL示例(主导知识库变更): UPDATE tech SET knowledge_base = '纳米智械' WHERE name = '冶铁技术';\\nSQL示例(影响更新): UPDATE tech SET impact = '推动白桦镇工业化进程，引发传统工匠抗议' WHERE name = '冶铁技术';",
+            "deleteRule": "科技被淘汰或失落时删除。\\nSQL示例: DELETE FROM tech WHERE name = '已失落的科技';\\n合并时删除被合并行：DELETE FROM tech WHERE name IN ('肥皂', '牙膏');"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 2
+          }
+        },
+        {
+          "uid": "authority",
+          "name": "权柄",
+          "purpose": "系统线：权柄与融合溯源",
+          "scope": "always",
+          "headers": [
+            "名称",
+            "融合溯源",
+            "简介",
+            "状态",
+            "所属"
+          ],
+          "sourceData": {
+            "note": "记录权柄信息。多行表，每行一个权柄。\\n\\n【列定义】\\n- 列1: 名称 name — 权柄的名称\\n- 列2: 融合 fusion — 融合溯源。若该权柄是多个权柄融合后的产物，填写\\"由[权柄A、权柄B]融合而成\\"；原始独立权柄此项留空。\\n- 列3: 简介 description — 对该权柄能力与来历的简要描述\\n- 列4: 状态 status — 权柄的成型状态，固定枚举值：成型中、已成型\\n- 列5: 所属 owner — 权柄的归属，固定枚举值：无归属、被[角色名]持有\\n\\n【参考映射】权柄状态与已解锁科技传播度的对应关系：国家→成型中，种族→已成型。即科技达到国家级传播度时对应权柄\\"成型中\\"，达到种族级时对应权柄\\"已成型\\"。\\n\\n【行为规则】\\n1. 新权柄出现时插入新行，status 默认为\\"成型中\\"，owner 默认为\\"无归属\\"。\\n2. 权柄成型时 status 从\\"成型中\\"更新为\\"已成型\\"。\\n3. 权柄被认领/夺取时更新 owner 为\\"被[角色名]持有\\"。\\n4. 权柄消亡或被摧毁时删除对应行。\\n5. 融合操作：删除被融合的原子权柄行，插入新融合权柄行，fusion 字段记录\\"由[原名1、原名2]融合而成\\"。",
+            "insertRule": "新权柄出现或融合产生新权柄时插入。\\nSQL示例(新权柄): INSERT INTO authority (row_id, name, fusion, description, status, owner) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM authority), '火焰权柄', NULL, '初现的火焰之力', '成型中', '无归属');\\nSQL示例(融合): INSERT INTO authority (row_id, name, fusion, description, status, owner) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM authority), '熔岩权柄', '由火焰权柄、大地权柄融合而成', '掌控熔岩与大地的双重权能', '已成型', '无归属');",
+            "updateRule": "权柄信息变化时更新对应行。通过 name 定位。\\nSQL示例(成型): UPDATE authority SET status = '已成型' WHERE name = '火焰权柄' AND status = '成型中';\\nSQL示例(认领): UPDATE authority SET owner = '被沧月汐持有' WHERE name = '治愈权柄';\\nSQL示例(简介更新): UPDATE authority SET description = '掌控世间一切火焰的力量' WHERE name = '火焰权柄';",
+            "deleteRule": "权柄消亡或被摧毁时删除。\\nSQL示例: DELETE FROM authority WHERE name = '已消亡的权柄';\\n融合时删除被融合行：DELETE FROM authority WHERE name IN ('权柄A', '权柄B');"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "network",
+          "name": "系统网络",
+          "purpose": "推演系统已连接对象",
+          "scope": "always",
+          "headers": [
+            "已连接对象",
+            "智力",
+            "状态",
+            "态度"
+          ],
+          "sourceData": {
+            "note": "记录系统网络中已连接的对象信息。多行表，每行一个连接对象。\\n\\n【列定义】\\n- 列1: 已连接对象 name — 连接对象的名称或标识\\n- 列2: 智力 intelligence — 智力值（0-25整数）\\n- 列3: 状态 status — 连接状态，固定枚举值：已下线、聊天使用中\\n- 列4: 态度 attitude — 该对象对系统的配合态度，固定枚举值：乐意分享、仅使用聊天功能\\n\\n【行为规则】\\n1. 新对象接入网络时插入新行，status 默认为\\"聊天使用中\\"。\\n2. 对象断开连接或下线时 status 更新为\\"已下线\\"。\\n3. 对象重新上线时 status 更新为\\"聊天使用中\\"。\\n4. 对象态度变化时更新 attitude 字段。\\n5. 对象永久脱离网络时删除对应行。",
+            "insertRule": "新对象接入网络时插入。\\nSQL示例: INSERT INTO network (row_id, name, intelligence, status, attitude) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM network), '外部接口A', 10, '聊天使用中', '仅使用聊天功能');",
+            "updateRule": "对象状态或态度变化时更新对应行。通过 name 定位。\\nSQL示例(下线): UPDATE network SET status = '已下线' WHERE name = '某对象' AND status = '聊天使用中';\\nSQL示例(态度变化): UPDATE network SET attitude = '乐意分享' WHERE name = '某对象';\\nSQL示例(智力更新): UPDATE network SET intelligence = 15 WHERE name = '某对象';",
+            "deleteRule": "对象永久脱离网络时删除。\\nSQL示例: DELETE FROM network WHERE name = '已脱离的对象';"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 2
+          }
+        },
+        {
+          "uid": "asset",
+          "name": "资产",
+          "purpose": "地产/组织类资产的归属与状态",
+          "scope": "always",
+          "headers": [
+            "名称",
+            "简介",
+            "类型",
+            "所属",
+            "实际掌控者",
+            "所属地区"
+          ],
+          "sourceData": {
+            "note": "记录与主角相关的资产信息（仅限地产和组织，不包括宝物等小物件）。多行表，每行一项资产。\\n\\n【列定义】\\n- 列1: 名称 name — 资产名称\\n- 列2: 简介 description — 对该资产的简要描述\\n- 列3: 类型 type — 资产类型，固定枚举值：地产、组织、混合（同时具有地产和组织属性，如自带仆人的庄园）\\n- 列4: 所属 owner — 名义上归属的对象\\n- 列5: 实际掌控者 actual_controller — 实际掌控该资产的角色或势力\\n- 列6: 所属地区 region — 该资产所在地区的名称，须与「地区」表中的 name 对应，可 NULL\\n\\n【行为规则】\\n1. 主角获得或创建新资产时插入新行。\\n2. 资产信息（简介、实际掌控者等）变化时更新对应行。通过 name 定位。\\n3. 资产被出售、转交或摧毁时删除对应行。\\n4. 仅记录和主角直接或间接相关的资产，无关资产不记录。\\n5. 所属地区与「地区」表联动，填写时确保地区名已存在于地区表中。",
+            "insertRule": "获得或创建新资产时插入，region 初始可 NULL。\\nSQL示例(地产): INSERT INTO asset (row_id, name, description, type, owner, actual_controller, region) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM asset), '白桦镇庄园', '位于白桦镇东郊的庄园', '地产', '主角', '主角', '白桦镇');\\nSQL示例(混合): INSERT INTO asset (row_id, name, description, type, owner, actual_controller, region) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM asset), '白桦镇庄园', '位于白桦镇东郊的庄园，附赠管家和女仆', '混合', '主角', '主角', '白桦镇');",
+            "updateRule": "资产信息变化时更新对应行。通过 name 定位。\\nSQL示例(掌控者变更): UPDATE asset SET actual_controller = '沧月汐' WHERE name = '白桦镇庄园';\\nSQL示例(简介更新): UPDATE asset SET description = '已扩建为三层石制城堡' WHERE name = '白桦镇庄园';\\nSQL示例(所属地区变更): UPDATE asset SET region = '白桦镇' WHERE name = '白桦镇庄园';",
+            "deleteRule": "资产出售、转交或摧毁时删除。\\nSQL示例: DELETE FROM asset WHERE name = '已处置的资产';"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 2
+          }
+        },
+        {
+          "uid": "region",
+          "name": "地区",
+          "purpose": "剧情涉及地区的社会与经济状态",
+          "scope": "always",
+          "headers": [
+            "名称",
+            "规模",
+            "简述",
+            "所属",
+            "主导产业",
+            "经济状态",
+            "政治状态",
+            "与主角关系",
+            "关键势力",
+            "当前事件"
+          ],
+          "sourceData": {
+            "note": "记录剧情中涉及的主要地区信息。多行表，每行一个地区。\\n\\n【列定义】\\n- 列1: 名称 name — 地区名\\n- 列2: 规模 scale — 枚举：村庄、城镇、城市、都城、区域\\n- 列3: 简述 brief — 地理特征与核心特色，≤60字，仅在地区发生根本性变化时修改\\n- 列4: 所属 owner — 政治归属的势力或国家\\n- 列5: 主导产业 industry — 该地区赖以生存的核心资源或产业\\n- 列6: 经济状态 economy — 枚举：繁荣、稳定、衰退、崩溃\\n- 列7: 政治状态 politics — 枚举：稳定、暗涌、动荡、戒严、权力真空\\n- 列8: 与主角关系 relation — 枚举：敌对、冷漠、中立、友好、同盟\\n- 列9: 关键势力 key_forces — 该地区内实际运作的权力主体，分号分隔，≤3个\\n- 列10: 当前事件 current_event — 本轮正在发生的地区级事件，无则填\\"无\\"\\n\\n【行为规则】\\n1. 主角首次接触或剧情涉及新地区时插入新行。\\n2. economy/politics/relation 只能按枚举值更新，不可写自由文本。\\n3. 经济/政治状态变化必须有剧情因果——不可无故波动。参考触发条件：\\n   - 经济↑：新科技传入（联动科技表传播度升级）、贸易路线开通、资源发现\\n   - 经济↓：战争、灾害、封锁、关键产业被摧毁\\n   - 政治↑→稳定：叛乱平息、新秩序建立\\n   - 政治↓→动荡：领主死亡、外敌入侵、教会介入\\n4. current_event 每轮交互后更新。事件结束后改为\\"无\\"，重大事件归档到纪要表。\\n5. brief 和 industry 原则上不改，除非发生不可逆变化（如城镇被毁、矿脉枯竭）。\\n6. 行数控制：同时存在的地区行不超过 8 行。主角长期离开的地区可删除。",
+            "insertRule": "主角首次接触或剧情涉及新地区时插入。\\nSQL示例: INSERT INTO region (row_id, name, scale, brief, owner, industry, economy, politics, relation, key_forces, current_event) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM region), '白桦镇', '城镇', '白桦林环绕的矿业小镇，以钢铁闻名', '辉石庭', '钢铁冶炼', '繁荣', '稳定', '友好', '铁砧氏族;镇议会', '无');",
+            "updateRule": "地区信息变化时更新对应行。通过 name 定位。\\nSQL示例(经济变化): UPDATE region SET economy = '繁荣' WHERE name = '白桦镇' AND economy = '稳定';\\nSQL示例(政治变化): UPDATE region SET politics = '动荡' WHERE name = '白桦镇';\\nSQL示例(关系变化): UPDATE region SET relation = '友好' WHERE name = '白桦镇';\\nSQL示例(当前事件): UPDATE region SET current_event = '领主换届选举' WHERE name = '白桦镇';\\nSQL示例(事件结束): UPDATE region SET current_event = '无' WHERE name = '白桦镇';",
+            "deleteRule": "主角长期离开或地区不再涉及时删除。\\nSQL示例: DELETE FROM region WHERE name = '已离开的地区';"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 2
+          }
+        },
+        {
+          "uid": "overview",
+          "name": "系统总览",
+          "purpose": "系统时间与推演状态（单行表）",
+          "scope": "always",
+          "headers": [
+            "当前时间",
+            "系统状态",
+            "当前推演解锁",
+            "已解锁知识库"
+          ],
+          "sourceData": {
+            "note": "记录系统运行状态与已解锁知识库概况。此表有且仅有一行。\\n\\n【列定义】\\n- 列1: 当前时间 current_time — 当前剧情时间，格式「YYYY年MM月DD日 HH:MM」\\n- 列2: 系统状态 system_status — 系统当前运行状态，固定枚举值：闲置、推演中（剩余xx小时）\\n- 列3: 当前推演解锁 current_unlock — 当前推演解锁的项目，无则填\\"无\\"\\n- 列4: 已解锁知识库 unlocked_knowledge — 已解锁的知识体系列表：地球、生命以太、纳米智械、灵能符文、概率织时、暗影契约、信息论，用、分割。\\n\\n【强制约束】\\n1. 此表有且仅有一行（row_id=1），禁止插入第二行。\\n2. 当前时间每轮推进时必须更新。\\n3. 系统状态在闲置与推演中之间切换，推演中需注明剩余小时数。\\n4. 已解锁知识库记录当前可用的知识体系，解锁新知识库时更新该字段。",
+            "insertRule": "",
+            "updateRule": "系统总览信息变化时更新对应字段。通过 row_id=1 定位。\\nSQL示例(时间推进): UPDATE overview SET current_time = '1042年2月15日 14:30' WHERE row_id = 1;\\nSQL示例(状态切换): UPDATE overview SET system_status = '推演中（剩余6小时）' WHERE row_id = 1;\\nSQL示例(推演解锁): UPDATE overview SET current_unlock = '冶铁技术' WHERE row_id = 1;\\nSQL示例(知识库解锁): UPDATE overview SET unlocked_knowledge = '地球、生命以太、纳米智械、灵能符文、概率织时' WHERE row_id = 1;",
+            "deleteRule": "禁止。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 2,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "cangyuexi_dynamics",
+          "name": "沧月汐动态变化",
+          "purpose": "沧月汐心理动态（单行表）",
+          "scope": "always",
+          "headers": [
+            "长期目标",
+            "短期目标",
+            "如何看待主角",
+            "对主角信任度",
+            "独占欲"
+          ],
+          "sourceData": {
+            "note": "记录沧月汐的心理动态变化。此表有且仅有一行。\\n\\n【列定义】\\n- 列1: 长期目标 long_term_goal — 沧月汐内心深处的长期追求和理想\\n- 列2: 短期目标 short_term_goal — 沧月汐当前急需处理或关注的具体事务\\n- 列3: 如何看待主角 view_of_protagonist — 沧月汐对主角的看法和情感态度\\n- 列4: 对主角信任度 trust_level — 沧月汐对主角的信任程度（0-17整数）\\n- 列5: 独占欲 possessiveness — 她对主角只属于自己这件事的需求强度。不是对外敌意，是对内的渴望。（0-17整数）\\n\\n【信任度变更规则】\\n根据主角行为累积修正，到达 17 后不再变动。\\n\\n变化\\t主角的行为\\n+2\\t她明确说\\"不\\"时真的停了 / 在她面前受伤却不怪她 / 她暴露脆弱（耳朵贴平、尾巴夹紧）时没有追问原因，或其他类似的\\n+1\\t连续多日稳定提供食物和住处且不求回报 / 夸她时语气平和不居高临下 / 当着外人面维护她，或其他类似的\\n0\\t日常互动\\n-1\\t试图用命令语气指挥她 / 拿她和角斗场的事开玩笑 / 答应的事没做到，或其他类似的\\n-2\\t强行限制她的行动自由（触发牢笼记忆）/ 在别人面前把她当\\"武器\\"或\\"工具\\"介绍 / 欺骗\\n\\n【独占欲变更规则】\\n根据主角行为累积修正，到达 17 后不再变动。\\n\\n变化\\t触发条件\\n+2\\t主角受了重伤/濒死，她第一次意识到\\"这个人会消失\\" / 主角主动说\\"我只想待在你旁边\\"并且兑现了 / 她第一次主动靠近而主角没有后退，或其他类似的\\n+1\\t主角持续地、稳定地对她好，好到她开始觉得\\"不够，还想要更多\\" / 她发现自己开始在意主角今天看了谁几眼 / 主角碰她耳朵或尾巴时她没有躲，并且事后还在想那个触感，或其他类似的\\n0\\t日常。她还没开始\\"想要\\"什么。\\n-1\\t主角给了她足够的空间，她待着很舒服，不需要确认\\"你是我的\\" / 她今天过得很平静，没有缺失感，或其他类似的\\n-2\\t主角认真地、不回避地告诉她\\"我在，我不会走\\"，并且她信了（需要信任度≥10才生效），或其他类似的\\n\\n【强制约束】\\n1. 此表有且仅有一行（row_id=1），禁止插入第二行。\\n2. 每轮交互后根据剧情发展更新各字段，合理反映互动带来的心态变化。\\n3. 长期目标相对稳定，短期目标随情境变化，信任度和独占欲随互动累积渐变。\\n4. 信任度和独占欲须为 0-17 整数，单轮调整参考上述变更规则。\\n5. 所有 TEXT 字段不可为 NULL 或空串。",
+            "insertRule": "",
+            "updateRule": "沧月汐心理状态变化时更新对应字段。\\nSQL示例(单字段): UPDATE cangyuexi_dynamics SET trust_level = 10 WHERE row_id = 1;\\nSQL示例(多字段): UPDATE cangyuexi_dynamics SET short_term_goal = '收集药材治疗伤势', view_of_protagonist = '逐渐信任的同伴' WHERE row_id = 1;",
+            "deleteRule": "禁止。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        }
+      ],
+      "seeds": {
+        "男": {
+          "角色档案": [
+            [
+              "主角",
+              "{{user}}",
+              "冒险者协会北境分会长",
+              "纯血龙裔",
+              "男",
+              "人形完美伪装，竖瞳隐于深色眼底，体温比常人高两度",
+              "健康",
+              "力量16 敏捷15 体质17 智力14",
+              "14金币"
+            ],
+            [
+              "沧月汐",
+              "沧月汐",
+              "冒险者协会北境分会助理（前码头苦力）",
+              "狼兽裔（半兽人分支）",
+              "女",
+              "银发金瞳，头顶银灰狼耳，身后蓬松狼尾，右肩血红色拳印神印",
+              "疲劳",
+              "力量15 敏捷16 体质15 智力13",
+              "20铜币"
+            ]
+          ],
+          "技能": [
+            [
+              "主角",
+              "龙裔体质",
+              "被动",
+              "精通",
+              "体温高于常人两度，雪花落身即化；龙裔视力可远距离辨识细节；人形伪装无破绽"
+            ],
+            [
+              "主角",
+              "近战格斗",
+              "主动",
+              "精通",
+              "高水准的近身作战能力，可应对高等魔物级别威胁"
+            ],
+            [
+              "沧月汐",
+              "角斗搏杀术",
+              "主动",
+              "大师",
+              "十年角斗场实战锤炼，对攻击距离与先手时机有本能级判断，可在无武器状态下以最短路径制服对手"
+            ],
+            [
+              "沧月汐",
+              "战神觉醒·血印",
+              "被动",
+              "熟练",
+              "右肩拳印神印，进入战斗状态时痛觉降低、反应速度提升；觉醒条件已达成（击杀百人）"
+            ],
+            [
+              "主角",
+              "龙形拟态",
+              "主动",
+              "大师",
+              "可随时变化任意身体部位，显示龙形特征，比如长出鳞片防御，龙角冲撞等等，无消耗，瞬发"
+            ],
+            [
+              "主角",
+              "火系龙语魔法",
+              "主动",
+              "精通",
+              "快速释放高价火属性法术"
+            ],
+            [
+              "主角",
+              "统筹管理",
+              "被动",
+              "精通",
+              "管理规划协会事务"
+            ]
+          ],
+          "沧月汐动态变化": [
+            [
+              "找到愿意接纳自己的人和地方",
+              "学习怎么做一个助手",
+              "刚递出第一份善意的人。给了食物和位置，没有要求回报。还在观察，还没确定是不是真的。",
+              "8",
+              "3"
+            ]
+          ],
+          "系统网络": [
+            [
+              "{{user}}",
+              "14",
+              "聊天使用中",
+              "乐意分享"
+            ]
+          ],
+          "资产": [
+            [
+              "冒险者协会北境分会",
+              "霜牙港码头区的三层石制办公楼，含任务板、酒馆、办公室。全天暖气，任务板已接入全大陆网络",
+              "组织",
+              "冒险者协会",
+              "{{user}}",
+              "霜牙港"
+            ]
+          ],
+          "地区": [
+            [
+              "霜牙港",
+              "城镇",
+              "北境沿海港口，灰蒙海域，浮冰季，码头货运繁忙",
+              "辉石庭王国（北境辖地）",
+              "港口货运、海产、矿石转运",
+              "稳定",
+              "稳定",
+              "友好",
+              "冒险者协会北境分会;码头工头行会",
+              "无"
+            ]
+          ],
+          "系统总览": [
+            [
+              "1042年12月15日 08:15",
+              "闲置",
+              "无",
+              "地球"
+            ]
+          ]
+        },
+        "女": {
+          "角色档案": [
+            [
+              "主角",
+              "{{user}}",
+              "冒险者协会北境分会长",
+              "纯血龙裔",
+              "女",
+              "人形完美伪装，竖瞳隐于深色眼底，体温比常人高两度",
+              "健康",
+              "力量16 敏捷15 体质17 智力14",
+              "14金币"
+            ],
+            [
+              "沧月汐",
+              "沧月汐",
+              "冒险者协会北境分会助理（前码头苦力）",
+              "狼兽裔（半兽人分支）",
+              "女",
+              "银发金瞳，头顶银灰狼耳，身后蓬松狼尾，右肩血红色拳印神印",
+              "疲劳",
+              "力量15 敏捷16 体质15 智力13",
+              "20铜币"
+            ]
+          ],
+          "技能": [
+            [
+              "主角",
+              "龙裔体质",
+              "被动",
+              "精通",
+              "体温高于常人两度，雪花落身即化；龙裔视力可远距离辨识细节；人形伪装无破绽"
+            ],
+            [
+              "主角",
+              "近战格斗",
+              "主动",
+              "精通",
+              "高水准的近身作战能力，可应对高等魔物级别威胁"
+            ],
+            [
+              "沧月汐",
+              "角斗搏杀术",
+              "主动",
+              "大师",
+              "十年角斗场实战锤炼，对攻击距离与先手时机有本能级判断，可在无武器状态下以最短路径制服对手"
+            ],
+            [
+              "沧月汐",
+              "战神觉醒·血印",
+              "被动",
+              "熟练",
+              "右肩拳印神印，进入战斗状态时痛觉降低、反应速度提升；觉醒条件已达成（击杀百人）"
+            ],
+            [
+              "主角",
+              "龙形拟态",
+              "主动",
+              "大师",
+              "可随时变化任意身体部位，显示龙形特征，比如长出鳞片防御，龙角冲撞等等，无消耗，瞬发"
+            ],
+            [
+              "主角",
+              "火系龙语魔法",
+              "主动",
+              "精通",
+              "快速释放高价火属性法术"
+            ],
+            [
+              "主角",
+              "统筹管理",
+              "被动",
+              "精通",
+              "管理规划协会事务"
+            ]
+          ],
+          "沧月汐动态变化": [
+            [
+              "找到愿意接纳自己的人和地方",
+              "学习怎么做一个助手",
+              "刚递出第一份善意的人。给了食物和位置，没有要求回报。还在观察，还没确定是不是真的。",
+              "8",
+              "3"
+            ]
+          ],
+          "系统网络": [
+            [
+              "{{user}}",
+              "14",
+              "聊天使用中",
+              "乐意分享"
+            ]
+          ],
+          "资产": [
+            [
+              "冒险者协会北境分会",
+              "霜牙港码头区的三层石制办公楼，含任务板、酒馆、办公室。全天暖气，任务板已接入全大陆网络",
+              "组织",
+              "冒险者协会",
+              "{{user}}",
+              "霜牙港"
+            ]
+          ],
+          "地区": [
+            [
+              "霜牙港",
+              "城镇",
+              "北境沿海港口，灰蒙海域，浮冰季，码头货运繁忙",
+              "辉石庭王国（北境辖地）",
+              "港口货运、海产、矿石转运",
+              "稳定",
+              "稳定",
+              "友好",
+              "冒险者协会北境分会;码头工头行会",
+              "无"
+            ]
+          ],
+          "系统总览": [
+            [
+              "1042年12月15日 08:15",
+              "闲置",
+              "无",
+              "地球"
+            ]
+          ]
+        }
+      }
+    },
+    "似久": {
+      "title": "似久",
+      "subtitle": "选择后系统将自动写入永歌森林护送任务开局数据（精灵向导似久的身份、资产、世界状态等）。",
+      "maleDesc": "黑发人类 C 级冒险者<br />辉石庭边境城镇的租客<br />二十年的低调异世界生活",
+      "femaleDesc": "黑发金眸的精灵 C 级冒险者<br />从人类世界回归森林的旅者<br />二十年的低调异世界生活",
+      "openings": {
+        "男": "{{user}}穿越到艾瑟兰已经二十年了。\\n二十年前那场坠落像是上辈子的事。他没有觉醒魔法血脉，系统也早就成了脑海深处一个沉默的摆设——智力10，推不动高级知识，造出来的东西稍不留神就会被圣光教会的审判官盯上。所以他学会了低调，学会了在这个世界里像一滴水一样活着。注册成为冒险者，从D级熬到C级，接一些不轻不重的委托，赚一份富裕商人水准的年薪，足够在辉石庭王国边境的城镇里租一间带阁楼的房子，养一盆从不开花的植物。\\n这天早晨，翡翠平原的雾气还没散，{{user}}就站在了冒险者协会分会的任务板前。\\n任务是护送一批货物前往永歌森林的边缘——买家是一位精灵商人，交货地点在森林与人类商道的交界处。协会在委托旁附注了一行小字：\\"建议配备熟悉精灵习俗的向导。\\"\\n而那位向导，此刻正坐在分会大厅角落的窗台上，银白色的长发编成一条松散的辫子垂在肩侧，尖耳从发间露出来，像是一对精致的银叶。\\n她是似久。\\n\\"你就是{{user}}？\\"她跳下窗台，动作轻得像一片落叶，\\"协会说，你负责押货，我负责带路和交涉。\\"\\n她的通用语说得很好，好得不像个精灵——没有那种古老种族特有的咏叹调，反而带着一点边境城镇的懒散口音。那双眼睛是淡金色的，看人的时候没有精灵常见的傲慢，只有一种……很淡的东西，像是隔着一层雾在看这个世界。\\n\\"货物已经装车了，\\"似久指了指门外，\\"三辆马车，香料、丝绸，还有几箱人类酿的葡萄酒。精灵喜欢最后那个。\\"\\n她说着，已经先一步推开了分会的门。晨光涌进来，把她银白色的发梢染成近乎透明的颜色。\\n\\"对了，\\"她停在门口，没有回头，\\"进了森林边界之后，不要碰任何发光的蘑菇，不要对着古树拍照——我是说，不要对着它们做任何记录动作，也不要在日落之后生火。精灵不喜欢烟。\\"\\n{{user}}跟上去。马车已经停在镇口的石板路上，车夫是人类，护卫除了{{user}}之外还有两名D级的年轻人，看起来是第一次接跨种族的委托，紧张得手心冒汗。\\n似久检查完货物封条，轻巧地跃上第一辆马车的副驾位置，姿势不像个战士，倒像个习惯长途旅行的吟游诗人。\\n\\"从这儿到交货点，大概三天路程，\\"她望着前方蜿蜒的商道，商道尽头是逐渐浓郁的绿色——永歌森林的树冠像一堵墙，在晨雾中沉默地矗立着，\\"如果顺利的话。\\"\\n她用了\\"如果\\"。\\n{{user}}在她身侧翻身上马。二十年的异世界生活让他学会了不多问，但似久身上有种奇怪的气质让他忍不住多看了一眼——她明明是精灵，却像是在刻意与那片森林保持着距离。\\n\\"你不喜欢回去？\\"{{user}}问。\\n似久偏过头，淡金色的眼睛在阳光下眯了眯。她似乎在认真思考这个问题，又或者只是在想该怎么回答。\\n\\"不是不喜欢，\\"过了一会儿，她说，声音轻得像是说给自己听，\\"只是……有些地方，回去之后会发现，你记得的和你面对的，不是同一个东西。\\"\\n她不再说话，只是从怀里掏出一个小本子——皮革封面，边角磨损得厉害——飞快地写下一行字，然后塞回去。整个过程不到三息。\\n\\"走吧，\\"似久拍了拍车辕，\\"趁天气还晴。永歌森林的天气……说不准的。\\"\\n马车开始滚动。{{user}}骑着马跟在车侧，回头望了一眼身后的人类城镇——炊烟正在升起，铁匠铺的锤声隐约可闻，圣光教会的晨祷钟声从远处的尖塔传来。那是他生活了二十年的世界，熟悉，安全，也沉闷。\\n而前方，森林的浓绿正在吞没道路。",
+        "女": "深秋的永歌森林边缘，风已经带了寒意，把树冠上最后一批金叶吹进铺满苔藓的小径。{{user}}牵着驮兽的缰绳，听着货物在木箱里发出沉闷的碰撞声——那是自由城邦的丝绸、几箱密封的香料，以及人类酿酒师坚持要标注为\\"艺术品\\"的琥珀葡萄酒。她胸前的冒险者徽章在斗篷下微微晃动，铜质的C级徽记已经被体温焐得温热。\\n这是她穿越到这个世界的第二十年。\\n她用了二十年学会精灵的语言、礼仪与箭术，学会在月光下辨认古树的年轮，却始终没能学会如何忍受同胞的那种冷淡。不是敌意，只是一种深入骨髓的……疏离。当你兴冲冲地讲完一个关于星空的故事，得到的回应只是长达三息的沉默与一个几乎不可察觉的颔首时，你会慢慢明白：在精灵的社会里，过度的热情是一种需要被时间消磨的瑕疵。\\n所以她成年后便离开了穹光林地。人类世界嘈杂、粗粝、短寿，却鲜活。她在冒险者协会从D级熬到C级，学会了在酒馆里大笑，学会了跟矮人铁匠讨价还价，学会了在篝火旁听吟游诗人唱那些并不优美却足够温暖的调子。她甚至很少再去碰那个绑定在意识深处的系统——以她这具精灵身躯的智力，推演些粗糙工具尚且吃力，而那些真正能改变格局的知识，一旦在这个世界显露端倪，等待她的只会是圣火与审判。\\n直到今天，这份\\"足够温暖\\"的人类世界，又把她送回了这片她发誓不再踏足的森林。\\n\\"前面是银溪渡口。\\"\\n一个声音从上方传来。{{user}}抬头，看见似久坐在一棵古橡树的横枝上，银白色的长发编成一条松散的辫子垂在肩头，在斑驳的日光下像一条凝固的月光河流。这个按精灵寿命仍算\\"幼崽\\"的两百岁向导，正用一双过于成熟的眼睛打量着下方的道路。她的姿态带着精灵特有的优雅，却又有一种说不出的……人类习气——比如她盘腿而坐的方式，比如她腰间那个磨损的皮质水壶，上面却用人类通用语刻着自己的名字。\\n似久轻盈地跃下，落地时几乎没有惊动一片落叶。她拍了拍皮甲上的碎屑，目光扫过驮兽背上的货箱。\\n\\"买家在观星台，\\"她说，语气平淡得像在陈述天气，\\"他……通常不会离开那座台子。所以我们得把货送过去。\\"\\n她顿了顿，看向{{user}}。那双眼睛里闪过一丝{{user}}在纯血精灵脸上极少见到的情绪——某种近似于理解的微光，却又在触及之前便悄然隐去。\\n\\"你紧张。\\"似久说。这不是问句。\\n{{user}}下意识地按住胸前的徽章，金属的边缘硌着掌心。\\"只是……不太习惯，\\"她最终说道，声音在空旷的林间显得有些突兀，\\"回到这里。\\"\\n似久没有立刻回应。她转过身，银白色的辫子在空气中划出一道弧线，开始沿着小径向前走去。她的步伐很快，不像那些会在一片苔藓前驻足欣赏半天的精灵，倒像是在人类城市的石板路上赶过无数趟路的人。落叶在她脚下碎裂，发出细碎的声响，像是某种古老的、被遗忘的语言。\\n走了约莫十几步，似久头也不回地开口，声音轻得几乎要被风吹散：\\n\\"我也不习惯。\\"\\n她停顿了一下，像是在斟酌用词，又像是某种长久以来的习惯让她本能地回避确定的承诺。\\n\\"但……有些路，或许总得有人走。\\"\\n{{user}}愣了一瞬，随即牵着驮兽跟了上去。驮兽的蹄子踏入一条浅浅的溪流，水声惊起了几只栖息的蓝羽鸟。在它们扑棱棱飞起的振翅声中，{{user}}忽然注意到似久右手始终按在腰间一本破旧的皮质小册子上——那本子边缘已经起了毛边，却被主人用一种近乎固执的力道护着。\\n像是某种在失温的夜里，唯一还冒着微弱火星的炭火。"
+      },
+      "tables": [
+        {
+          "uid": "summary",
+          "name": "纪要表",
+          "purpose": "每轮交互的轮次日志（开局常驻空表，靠自动填表逐轮插入）",
+          "scope": "always",
+          "headers": [
+            "编码索引",
+            "时间跨度",
+            "与今天的关系",
+            "概览",
+            "纪要",
+            "重要对话"
+          ],
+          "sourceData": {
+            "note": "轮次日志。每轮交互结束后立刻插入一条新记录。\\n\\n【列定义】\\n- 列1: 编码索引 code_index（AM0001起递增，全表唯一）\\n- 列2: 时间跨度 time_span\\n- 列3：与今天的关系 today_relation（前端派生字段，AI 不填写）\\n- 列4: 概览 summary（≤50字）\\n- 列5: 纪要 chronicle_text（300-500字）\\n- 列6: 重要对话 key_dialogue（可NULL）\\n\\n【强制约束】\\n1.编码索引格式 AMXXXX，从0001开始递增，不跳号。\\n2.时间跨度格式为 \\"YYYY-MM-DD HH:MM ~ YYYY-MM-DD HH:MM\\"，覆盖本轮事件的实际时间范围。\\n3.概览作用是概括本轮纪要内容，简单交代起因经过结果，≤50字。\\n\\n4.纪要规范：\\n- 以第三方视角中立客观记录正文发生的一切，移除所有修辞。不滥用环境描写、不加评论、不抒情、不升华。\\n- 用词直白生活化，避免正式措辞。\\n- 结尾必须开放，在事件自然流动中结束，不得归纳状态或做封闭式收束。\\n- 多轮交互整合为一条记录。\\n- 字数不少于300字。\\n\\n5.重要对话仅摘录直接推动剧情转折、揭示关键信息、改变人物关系/决策或构成承诺/誓言/约定的原文台词，标明说话人。通常3句，最多5句。",
+            "insertRule": "故事初始化时，插入一条新记录用于记录剧情。\\n每轮交互结束后插入一条新记录。\\n\\n【强制约束】\\n\\"与今天的关系\\"由前端派生注入，AI 插入时不得填写 today_relation。\\ncode_index、time_span、summary、chronicle_text 均 NOT NULL，不可写 NULL 或空串。\\ncode_index 从已存在的最大 AM 码递增（AM0001 → AM0002 → ...），不可跳号。\\ntime_span 格式：本轮起始时间 ~ 本轮结束时间。\\n\\nSQL示例：INSERT INTO chronicle (row_id, code_index, time_span, summary, chronicle_text, key_dialogue) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM chronicle), 'AM0036', '2026-02-04 08:00 ~ 2026-02-04 08:30', '一句话概括', '本轮纪要内容...', NULL);",
+            "updateRule": "禁止。",
+            "deleteRule": "禁止。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1,
+            "sendLatestRows": 10
+          }
+        },
+        {
+          "uid": "profile",
+          "name": "角色档案",
+          "purpose": "主角与同伴的身份档案、状态与属性",
+          "scope": "always",
+          "headers": [
+            "角色",
+            "名字",
+            "身份",
+            "种族",
+            "性别",
+            "外貌",
+            "整体状态",
+            "综合属性",
+            "流动资金"
+          ],
+          "sourceData": {
+            "note": "记录主角和似久的身份档案、身体状态与基础属性。此表有且仅有两行：主角一行、似久一行。\\n\\n【列定义】\\n- 列1: 角色 role — 角色标识，值固定为\\"主角\\"或\\"似久\\"\\n- 列2: 名字 name — 角色名\\n- 列3: 身份 identity — 社会身份或当前称号\\n- 列4: 种族 race — 种族\\n- 列5: 性别 gender — 性别\\n- 列6: 外貌 appearance — 外貌特征描述\\n- 列7: 整体状态 state — 身体/精神状态描述\\n- 列8: 综合属性 attributes — 战斗相关属性的综合描述，格式为\\"力量X 敏捷X 体质X 智力X\\"，各值均为0-25整数\\n- 列9: 流动资金 liquid_funds — 角色当前可支配的流动资金概况\\n\\n【强制约束】\\n1. 此表固定两行：row_id=1 主角，row_id=2 似久。禁止插入第三行。\\n2. role 字段不可修改（\\"主角\\"或\\"似久\\"），用于定位行。\\n3. 综合属性格式为\\"力量X 敏捷X 体质X 智力X\\"，四个属性值均为0-25整数。\\n4. 属性不会轻易变化，仅限奇遇或经历生死历练突破极限时才可调整，单次变化不得超过 ±2。\\n5. 不得无故波动，日常对话/常规行动不改属性。\\n6. 流动资金随剧情发展和经济活动更新。",
+            "insertRule": "",
+            "updateRule": "角色状态或属性变化时更新对应行。通过 role 定位。\\nSQL示例(主角状态变化): UPDATE profile SET state = '轻伤' WHERE role = '主角';\\nSQL示例(似久状态变化): UPDATE profile SET state = '健康' WHERE role = '似久';\\nSQL示例(外貌/身份变化): UPDATE profile SET appearance = '黑发银眸，左颊多了一道细疤', identity = '流浪剑士' WHERE role = '主角';\\nSQL示例(属性变化): UPDATE profile SET attributes = '力量14 敏捷11 体质12 智力10' WHERE role = '主角';\\nSQL示例(似久属性): UPDATE profile SET attributes = '力量8 敏捷14 体质10 智力15' WHERE role = '似久';\\nSQL示例(流动资金更新): UPDATE profile SET liquid_funds = '500金币' WHERE role = '主角';",
+            "deleteRule": "禁止。角色永久离场也不删除行，仅更新状态字段。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "skills",
+          "name": "技能",
+          "purpose": "各角色掌握的技能与熟练阶段",
+          "scope": "always",
+          "headers": [
+            "所属",
+            "技能名",
+            "技能类型",
+            "阶段",
+            "效果描述"
+          ],
+          "sourceData": {
+            "note": "记录主角和似久掌握的技能。多行表，每行一个技能。\\n\\n【列定义】\\n- 列1: 所属 owner — 技能所属角色，\\"主角\\"或\\"似久\\"\\n- 列2: 技能名 skill_name — 技能名称\\n- 列3: 技能类型 skill_type — 技能类别，如\\"主动\\"、\\"被动\\"、\\"常驻\\"\\n- 列4: 阶段 stage — 技能当前阶段，如\\"初学\\"、\\"入门\\"、\\"熟练\\"、\\"精通\\"、\\"大师\\"\\n- 列5: 效果描述 effect_desc — 技能在当前阶段下的具体效果描述\\n\\n【行为规则】\\n1. 学会新技能时插入新行，初始阶段默认\\"初学\\"。\\n2. 技能提升时更新阶段字段和效果描述，每次只能提升一个阶段。\\n3. 技能被遗忘/废弃时删除对应行。",
+            "insertRule": "学会新技能时插入，初始阶段默认\\"初学\\"。\\nSQL示例: INSERT INTO skills (row_id, owner, skill_name, skill_type, stage, effect_desc) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM skills), '主角', '新技能', '主动', '初学', '效果描述');",
+            "updateRule": "技能阶段提升时更新阶段和效果描述，每次只能提升一个阶段。\\nSQL示例: UPDATE skills SET stage = '入门', effect_desc = '掌握基础剑术套路，可进行连击。' WHERE owner = '主角' AND skill_name = '单手长剑';\\nSQL示例(似久): UPDATE skills SET stage = '精通', effect_desc = '可施放四级治愈魔法，瞬间恢复大面积创伤。' WHERE owner = '似久' AND skill_name = '四级治愈魔法';",
+            "deleteRule": "技能被遗忘或废弃时删除。\\nSQL示例: DELETE FROM skills WHERE owner = '主角' AND skill_name = '已遗忘的技能';"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "tech",
+          "name": "已解锁科技",
+          "purpose": "系统线：已解锁科技、传播度与算力",
+          "scope": "always",
+          "headers": [
+            "所属领域",
+            "名称",
+            "简述",
+            "传播度",
+            "算力消耗",
+            "合并溯源",
+            "主导知识库",
+            "已造成的影响"
+          ],
+          "sourceData": {
+            "note": "记录已解锁的科技。多行表，每行一项科技。\\n\\n【列定义】\\n- 列1: 所属领域 field — 科技所属领域，如\\"军事\\"\\"农业\\"\\"卫生\\"\\"魔法\\"\\"工业\\"等\\n- 列2: 名称 name — 科技名称\\n- 列3: 简述 description — 对该科技的简要描述\\n- 列4: 传播度 spread — 传播等级，固定枚举值：私藏 < 圈子 < 城镇 < 国家 < 种族 < 全大陆\\n- 列5: 算力消耗 cost — 维持该科技运转所需的算力值（非负整数）\\n- 列6: 合并 merge — 合并溯源。若该行是多个科技合并后的产物，填写\\"由[科技A、科技B]合并而成\\"；原始独立科技此项留空。\\n- 列7: 主导知识库 knowledge_base — 该科技所属的主导知识体系，固定枚举值：地球、生命以太、纳米智械、灵能符文、概率织时、暗影契约、信息论\\n- 列8: 已造成的影响 impact — 该科技解锁后对当前局势、角色关系或世界走向产生的实际影响描述。如\\"无显著影响\\"、\\"改变了某地经济结构\\"、\\"成为某势力角力的关键\\"等，可 NULL\\n\\n【行为规则】\\n1. 解锁新科技时插入新行，merge 和 knowledge_base 初始为 NULL。传播度初始默认为\\"私藏\\"。\\n2. 传播度只能从低到高单向升级，不可降级。\\n3. 只有传播度 ≥ \\"国家\\" 的科技才可以参与合并。\\n4. 合并操作：删除被合并的原子行，插入新合并行，merge 字段记录\\"由[原名1、原名2]合并而成\\"，**算力消耗为被合并各行之和**，knowledge_base 取被合并行中传播度最高的知识库。\\n5. 科技被淘汰/失落时删除对应行。\\n6. 主导知识库一经设定，原则上不变更；若科技发生重大演变（如合并或质变），可更新为更符合当前性质的知识库。\\n7. 已造成的影响每轮交互后可根据剧情发展更新，反映该科技在整个世界层面产生的涟漪效应。",
+            "insertRule": "解锁新科技或合并产生新科技时插入，impact 初始为 NULL。\\nSQL示例(解锁，默认私藏): INSERT INTO tech (row_id, field, name, description, spread, cost, merge, knowledge_base) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM tech), '农业', '轮作制', '通过轮流种植不同作物保持地力', '私藏', 5, NULL, '地球');\\nSQL示例(合并，算力相加): INSERT INTO tech (row_id, field, name, description, spread, cost, merge, knowledge_base) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM tech), '卫生', '基础清洁', '掌握了清洁身体和器物的基本方法', '国家', 3 + 2, '由肥皂、牙膏合并而成', '纳米智械');",
+            "updateRule": "科技信息变化时更新对应行。通过 name 定位。传播度只能单向升级。\\nSQL示例(传播度升级): UPDATE tech SET spread = '国家' WHERE name = '冶铁技术' AND spread = '城镇';\\nSQL示例(合并产物更新): UPDATE tech SET description = '已升级为更高效的清洁方案' WHERE merge = '由肥皂、牙膏合并而成';\\nSQL示例(主导知识库变更): UPDATE tech SET knowledge_base = '纳米智械' WHERE name = '冶铁技术';\\nSQL示例(影响更新): UPDATE tech SET impact = '推动白桦镇工业化进程，引发传统工匠抗议' WHERE name = '冶铁技术';",
+            "deleteRule": "科技被淘汰或失落时删除。\\nSQL示例: DELETE FROM tech WHERE name = '已失落的科技';\\n合并时删除被合并行：DELETE FROM tech WHERE name IN ('肥皂', '牙膏');"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 2
+          }
+        },
+        {
+          "uid": "authority",
+          "name": "权柄",
+          "purpose": "系统线：权柄与融合溯源",
+          "scope": "always",
+          "headers": [
+            "名称",
+            "融合溯源",
+            "简介",
+            "状态",
+            "所属"
+          ],
+          "sourceData": {
+            "note": "记录权柄信息。多行表，每行一个权柄。\\n\\n【列定义】\\n- 列1: 名称 name — 权柄的名称\\n- 列2: 融合 fusion — 融合溯源。若该权柄是多个权柄融合后的产物，填写\\"由[权柄A、权柄B]融合而成\\"；原始独立权柄此项留空。\\n- 列3: 简介 description — 对该权柄能力与来历的简要描述\\n- 列4: 状态 status — 权柄的成型状态，固定枚举值：成型中、已成型\\n- 列5: 所属 owner — 权柄的归属，固定枚举值：无归属、被[角色名]持有\\n\\n【参考映射】权柄状态与已解锁科技传播度的对应关系：国家→成型中，种族→已成型。即科技达到国家级传播度时对应权柄\\"成型中\\"，达到种族级时对应权柄\\"已成型\\"。\\n\\n【行为规则】\\n1. 新权柄出现时插入新行，status 默认为\\"成型中\\"，owner 默认为\\"无归属\\"。\\n2. 权柄成型时 status 从\\"成型中\\"更新为\\"已成型\\"。\\n3. 权柄被认领/夺取时更新 owner 为\\"被[角色名]持有\\"。\\n4. 权柄消亡或被摧毁时删除对应行。\\n5. 融合操作：删除被融合的原子权柄行，插入新融合权柄行，fusion 字段记录\\"由[原名1、原名2]融合而成\\"。",
+            "insertRule": "新权柄出现或融合产生新权柄时插入。\\nSQL示例(新权柄): INSERT INTO authority (row_id, name, fusion, description, status, owner) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM authority), '火焰权柄', NULL, '初现的火焰之力', '成型中', '无归属');\\nSQL示例(融合): INSERT INTO authority (row_id, name, fusion, description, status, owner) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM authority), '熔岩权柄', '由火焰权柄、大地权柄融合而成', '掌控熔岩与大地的双重权能', '已成型', '无归属');",
+            "updateRule": "权柄信息变化时更新对应行。通过 name 定位。\\nSQL示例(成型): UPDATE authority SET status = '已成型' WHERE name = '火焰权柄' AND status = '成型中';\\nSQL示例(认领): UPDATE authority SET owner = '被似久持有' WHERE name = '治愈权柄';\\nSQL示例(简介更新): UPDATE authority SET description = '掌控世间一切火焰的力量' WHERE name = '火焰权柄';",
+            "deleteRule": "权柄消亡或被摧毁时删除。\\nSQL示例: DELETE FROM authority WHERE name = '已消亡的权柄';\\n融合时删除被融合行：DELETE FROM authority WHERE name IN ('权柄A', '权柄B');"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "network",
+          "name": "系统网络",
+          "purpose": "推演系统已连接对象",
+          "scope": "always",
+          "headers": [
+            "已连接对象",
+            "智力",
+            "状态",
+            "态度"
+          ],
+          "sourceData": {
+            "note": "记录系统网络中已连接的对象信息。多行表，每行一个连接对象。\\n\\n【列定义】\\n- 列1: 已连接对象 name — 连接对象的名称或标识\\n- 列2: 智力 intelligence — 智力值（0-25整数）\\n- 列3: 状态 status — 连接状态，固定枚举值：已下线、聊天使用中\\n- 列4: 态度 attitude — 该对象对系统的配合态度，固定枚举值：乐意分享、仅使用聊天功能\\n\\n【行为规则】\\n1. 新对象接入网络时插入新行，status 默认为\\"聊天使用中\\"。\\n2. 对象断开连接或下线时 status 更新为\\"已下线\\"。\\n3. 对象重新上线时 status 更新为\\"聊天使用中\\"。\\n4. 对象态度变化时更新 attitude 字段。\\n5. 对象永久脱离网络时删除对应行。",
+            "insertRule": "新对象接入网络时插入。\\nSQL示例: INSERT INTO network (row_id, name, intelligence, status, attitude) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM network), '外部接口A', 10, '聊天使用中', '仅使用聊天功能');",
+            "updateRule": "对象状态或态度变化时更新对应行。通过 name 定位。\\nSQL示例(下线): UPDATE network SET status = '已下线' WHERE name = '某对象' AND status = '聊天使用中';\\nSQL示例(态度变化): UPDATE network SET attitude = '乐意分享' WHERE name = '某对象';\\nSQL示例(智力更新): UPDATE network SET intelligence = 15 WHERE name = '某对象';",
+            "deleteRule": "对象永久脱离网络时删除。\\nSQL示例: DELETE FROM network WHERE name = '已脱离的对象';"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 2
+          }
+        },
+        {
+          "uid": "asset",
+          "name": "资产",
+          "purpose": "地产/组织类资产的归属与状态",
+          "scope": "always",
+          "headers": [
+            "名称",
+            "简介",
+            "类型",
+            "所属",
+            "实际掌控者",
+            "所属地区"
+          ],
+          "sourceData": {
+            "note": "记录与主角相关的资产信息（仅限地产和组织，不包括宝物等小物件）。多行表，每行一项资产。\\n\\n【列定义】\\n- 列1: 名称 name — 资产名称\\n- 列2: 简介 description — 对该资产的简要描述\\n- 列3: 类型 type — 资产类型，固定枚举值：地产、组织、混合（同时具有地产和组织属性，如自带仆人的庄园）\\n- 列4: 所属 owner — 名义上归属的对象\\n- 列5: 实际掌控者 actual_controller — 实际掌控该资产的角色或势力\\n- 列6: 所属地区 region — 该资产所在地区的名称，须与「地区」表中的 name 对应，可 NULL\\n\\n【行为规则】\\n1. 主角获得或创建新资产时插入新行。\\n2. 资产信息（简介、实际掌控者等）变化时更新对应行。通过 name 定位。\\n3. 资产被出售、转交或摧毁时删除对应行。\\n4. 仅记录和主角直接或间接相关的资产，无关资产不记录。\\n5. 所属地区与「地区」表联动，填写时确保地区名已存在于地区表中。",
+            "insertRule": "获得或创建新资产时插入，region 初始可 NULL。\\nSQL示例(地产): INSERT INTO asset (row_id, name, description, type, owner, actual_controller, region) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM asset), '白桦镇庄园', '位于白桦镇东郊的庄园', '地产', '主角', '主角', '白桦镇');\\nSQL示例(混合): INSERT INTO asset (row_id, name, description, type, owner, actual_controller, region) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM asset), '白桦镇庄园', '位于白桦镇东郊的庄园，附赠管家和女仆', '混合', '主角', '主角', '白桦镇');",
+            "updateRule": "资产信息变化时更新对应行。通过 name 定位。\\nSQL示例(掌控者变更): UPDATE asset SET actual_controller = '似久' WHERE name = '白桦镇庄园';\\nSQL示例(简介更新): UPDATE asset SET description = '已扩建为三层石制城堡' WHERE name = '白桦镇庄园';\\nSQL示例(所属地区变更): UPDATE asset SET region = '白桦镇' WHERE name = '白桦镇庄园';",
+            "deleteRule": "资产出售、转交或摧毁时删除。\\nSQL示例: DELETE FROM asset WHERE name = '已处置的资产';"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 2
+          }
+        },
+        {
+          "uid": "region",
+          "name": "地区",
+          "purpose": "剧情涉及地区的社会与经济状态",
+          "scope": "always",
+          "headers": [
+            "名称",
+            "规模",
+            "简述",
+            "所属",
+            "主导产业",
+            "经济状态",
+            "政治状态",
+            "与主角关系",
+            "关键势力",
+            "当前事件"
+          ],
+          "sourceData": {
+            "note": "记录剧情中涉及的主要地区信息。多行表，每行一个地区。\\n\\n【列定义】\\n- 列1: 名称 name — 地区名\\n- 列2: 规模 scale — 枚举：村庄、城镇、城市、都城、区域\\n- 列3: 简述 brief — 地理特征与核心特色，≤60字，仅在地区发生根本性变化时修改\\n- 列4: 所属 owner — 政治归属的势力或国家\\n- 列5: 主导产业 industry — 该地区赖以生存的核心资源或产业\\n- 列6: 经济状态 economy — 枚举：繁荣、稳定、衰退、崩溃\\n- 列7: 政治状态 politics — 枚举：稳定、暗涌、动荡、戒严、权力真空\\n- 列8: 与主角关系 relation — 枚举：敌对、冷漠、中立、友好、同盟\\n- 列9: 关键势力 key_forces — 该地区内实际运作的权力主体，分号分隔，≤3个\\n- 列10: 当前事件 current_event — 本轮正在发生的地区级事件，无则填\\"无\\"\\n\\n【行为规则】\\n1. 主角首次接触或剧情涉及新地区时插入新行。\\n2. economy/politics/relation 只能按枚举值更新，不可写自由文本。\\n3. 经济/政治状态变化必须有剧情因果——不可无故波动。参考触发条件：\\n   - 经济↑：新科技传入（联动科技表传播度升级）、贸易路线开通、资源发现\\n   - 经济↓：战争、灾害、封锁、关键产业被摧毁\\n   - 政治↑→稳定：叛乱平息、新秩序建立\\n   - 政治↓→动荡：领主死亡、外敌入侵、教会介入\\n4. current_event 每轮交互后更新。事件结束后改为\\"无\\"，重大事件归档到纪要表。\\n5. brief 和 industry 原则上不改，除非发生不可逆变化（如城镇被毁、矿脉枯竭）。\\n6. 行数控制：同时存在的地区行不超过 8 行。主角长期离开的地区可删除。",
+            "insertRule": "主角首次接触或剧情涉及新地区时插入。\\nSQL示例: INSERT INTO region (row_id, name, scale, brief, owner, industry, economy, politics, relation, key_forces, current_event) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM region), '白桦镇', '城镇', '白桦林环绕的矿业小镇，以钢铁闻名', '辉石庭', '钢铁冶炼', '繁荣', '稳定', '友好', '铁砧氏族;镇议会', '无');",
+            "updateRule": "地区信息变化时更新对应行。通过 name 定位。\\nSQL示例(经济变化): UPDATE region SET economy = '繁荣' WHERE name = '白桦镇' AND economy = '稳定';\\nSQL示例(政治变化): UPDATE region SET politics = '动荡' WHERE name = '白桦镇';\\nSQL示例(关系变化): UPDATE region SET relation = '友好' WHERE name = '白桦镇';\\nSQL示例(当前事件): UPDATE region SET current_event = '领主换届选举' WHERE name = '白桦镇';\\nSQL示例(事件结束): UPDATE region SET current_event = '无' WHERE name = '白桦镇';",
+            "deleteRule": "主角长期离开或地区不再涉及时删除。\\nSQL示例: DELETE FROM region WHERE name = '已离开的地区';"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 2
+          }
+        },
+        {
+          "uid": "overview",
+          "name": "系统总览",
+          "purpose": "系统时间与推演状态（单行表）",
+          "scope": "always",
+          "headers": [
+            "当前时间",
+            "系统状态",
+            "当前推演解锁",
+            "已解锁知识库"
+          ],
+          "sourceData": {
+            "note": "记录系统运行状态与已解锁知识库概况。此表有且仅有一行。\\n\\n【列定义】\\n- 列1: 当前时间 current_time — 当前剧情时间，格式「YYYY年MM月DD日 HH:MM」\\n- 列2: 系统状态 system_status — 系统当前运行状态，固定枚举值：闲置、推演中（剩余xx小时）\\n- 列3: 当前推演解锁 current_unlock — 当前推演解锁的项目，无则填\\"无\\"\\n- 列4: 已解锁知识库 unlocked_knowledge — 已解锁的知识体系列表：地球、生命以太、纳米智械、灵能符文、概率织时、暗影契约、信息论，用、分割。\\n\\n【强制约束】\\n1. 此表有且仅有一行（row_id=1），禁止插入第二行。\\n2. 当前时间每轮推进时必须更新。\\n3. 系统状态在闲置与推演中之间切换，推演中需注明剩余小时数。\\n4. 已解锁知识库记录当前可用的知识体系，解锁新知识库时更新该字段。",
+            "insertRule": "",
+            "updateRule": "系统总览信息变化时更新对应字段。通过 row_id=1 定位。\\nSQL示例(时间推进): UPDATE overview SET current_time = '1042年2月15日 14:30' WHERE row_id = 1;\\nSQL示例(状态切换): UPDATE overview SET system_status = '推演中（剩余6小时）' WHERE row_id = 1;\\nSQL示例(推演解锁): UPDATE overview SET current_unlock = '冶铁技术' WHERE row_id = 1;\\nSQL示例(知识库解锁): UPDATE overview SET unlocked_knowledge = '地球、生命以太、纳米智械、灵能符文、概率织时' WHERE row_id = 1;",
+            "deleteRule": "禁止。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 2,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "siji_dynamics",
+          "name": "似久动态变化",
+          "purpose": "似久心理动态（单行表）",
+          "scope": "always",
+          "headers": [
+            "长期目标",
+            "短期目标",
+            "如何看待主角",
+            "对主角信任度",
+            "感性锚点",
+            "锚点具体表现"
+          ],
+          "sourceData": {
+            "note": "记录似久的心理动态变化。此表有且仅有一行。\\n\\n【列定义】\\n- 列1: 长期目标 long_term_goal — 似久内心深处的长期追求和理想\\n- 列2: 短期目标 short_term_goal — 似久当前急需处理或关注的具体事务\\n- 列3: 如何看待主角 view_of_protagonist — 似久对主角的看法和情感态度\\n- 列4: 对主角信任度 trust_level — 似久对主角的信任程度（0-17整数）\\n- 列5: 感性锚点 anchor — 似久对抗纯理性的最后防线：一个刻意无用、无法用道理解释的坚持。格式为「【阶段】一句话」。阶段枚举：私人仪式、被看见、指向人、抽象\\n- 列6: 锚点具体表现 anchor_behavior — 本轮可直接演出的行为，1-2句，必须与当前阶段标签匹配\\n\\n【信任度变更规则】\\n根据主角行为累积修正，到达 17 后不再变动。未命中任何一条的轮一律记 0，日常互动占绝大多数。平时封顶 16。17仅可以通过+2的行为达到\\n\\n变化\\t主角的行为\\n+2\\t接住她\\"没难过\\"的瞬间 / 把她当\\"似久\\"而不是\\"精灵\\"记住 / 在她准备悄悄上路时守在门口 / 以命相护，以及其他类似行为\\n+1\\t认真听她那些\\"删掉细节\\"的故事 / 记得她随口提过的小事 / 夸的是\\"你这个人\\"而非\\"你好看\\" / 接住她半句漏出来的真话，以及其他类似行为\\n0\\t日常互动（绝大多数轮）\\n-1\\t拿她的失温开玩笑 / 说\\"反正你活得久\\" / 答应的事没做到，以及其他类似行为\\n-2\\t用理性说服她\\"感情没用\\" / 把她归类为\\"精灵\\"并照此对待 / 欺骗，以及其他类似行为\\n\\n【感性锚点阶段】\\n私人仪式（信任0-7）：物。每天在小本子上写一行话，写给永远不会读到的人（已故的养父母与故人）\\n被看见（信任8-12）：物+人。日记被{{user}}撞见，或她让{{user}}看了其中一行\\n指向人（信任13-16）：人。日记里第一次写下{{user}}的名字。\\n抽象（信任17）：无载体。\\"我留下来，不需要理由\\"\\n\\n【锚点推进规则】（满足其一即升一档，需真实发生）\\n私人仪式→被看见：{{user}}撞见她写日记，她没能躲开 / 她主动让{{user}}看了其中一行，以及其他类似行为\\n被看见→指向人：日记里开始出现{{user}}的名字（她从不写活着的人）/ 她为{{user}}做了一件无用的、无法解释的事，且被{{user}}发现，以及其他类似行为\\n指向人→抽象：她向{{user}}说出\\"我说不上为什么，但我想留下\\"或等价表达 / 信任度已17且锚点在\\"指向人\\"\\n\\n【锚点退化规则】（满足其一即降一档，最低退回私人仪式）\\n{{user}}用理性说服她\\"这没用/感情终会散\\"，而她接受了\\n\\"她发现自己没难过\\"的事件再次发生，且当场无人接住\\n她给锚点写出了理由（见强制约束）\\n\\n【强制约束】\\n1. 此表有且仅有一行（row_id=1），禁止插入第二行。\\n2. 信任度须为 0-17 整数，单轮调整参考上述变更规则。\\n3. 锚点描述禁止出现\\"因为/所以/理由是\\"\\n4. 锚点不评分、不写数字，阶段标签即全部状态。\\n5. 锚点具体表现每轮可更新，但必须与当前阶段标签匹配。\\n6. 所有 TEXT 字段不可为 NULL 或空串。",
+            "insertRule": "",
+            "updateRule": "似久心理状态变化时更新对应字段。\\nSQL示例(单字段): UPDATE siji_dynamics SET trust_level = 9 WHERE row_id = 1;\\nSQL示例(锚点更新): UPDATE siji_dynamics SET anchor = '【被看见】日记被{{user}}撞见，她没来得及合上', anchor_behavior = '她装作若无其事把本子合上，手指却还压在最后那行字上。' WHERE row_id = 1;\\nSQL示例(多字段): UPDATE siji_dynamics SET short_term_goal = '陪{{user}}走完这段路再说', view_of_protagonist = '想多看几眼的、会先走的人' WHERE row_id = 1;",
+            "deleteRule": "禁止。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        }
+      ],
+      "seeds": {
+        "男": {
+          "角色档案": [
+            [
+              "主角",
+              "{{user}}",
+              "C级冒险者",
+              "人类",
+              "男",
+              "黑发，身形结实",
+              "健康",
+              "力量10 敏捷10 体质10 智力10",
+              "2金币"
+            ],
+            [
+              "似久",
+              "似久",
+              "精灵向导/旅者",
+              "精灵",
+              "女",
+              "银白色长发编成单辫垂在肩侧，尖耳从发间露出，淡金色眼瞳，身形修长",
+              "健康",
+              "力量11 敏捷12 体质10 智力12",
+              "80银币"
+            ]
+          ],
+          "技能": [
+            [
+              "主角",
+              "单手长剑",
+              "主动",
+              "熟练",
+              "能应付常规战斗，剑路稳健，不花哨"
+            ],
+            [
+              "主角",
+              "野外生存",
+              "被动",
+              "入门",
+              "会找水源、搭营、辨认常见毒物"
+            ],
+            [
+              "似久",
+              "长途远行",
+              "被动",
+              "精通",
+              "脚程、耐性、识路辨天，能带商队穿过无标记荒野"
+            ],
+            [
+              "似久",
+              "精灵古语",
+              "被动",
+              "精通",
+              "可阅读古老树文，与森林中的古老存在沟通"
+            ]
+          ],
+          "似久动态变化": [
+            [
+              "对抗内心的失温，找到让自己继续相信的理由",
+              "完成护送任务，拿到佣金",
+              "刚认识的、普通的人类冒险者，没什么特别的印象",
+              "0",
+              "【私人仪式】每天在小本子上写一行话，写给永远不会读到的人",
+              "趁无人注意时从怀里掏出磨损的皮革小本，飞快地写一行字，然后立刻塞回怀里"
+            ]
+          ],
+          "系统网络": [
+            [
+              "{{user}}",
+              "10",
+              "聊天使用中",
+              "乐意分享"
+            ]
+          ],
+          "系统总览": [
+            [
+              "1042年11月29日 08:00",
+              "闲置",
+              "无",
+              "地球"
+            ]
+          ]
+        },
+        "女": {
+          "角色档案": [
+            [
+              "主角",
+              "{{user}}",
+              "C级冒险者",
+              "精灵",
+              "女",
+              "黑发金眸",
+              "健康",
+              "力量9 敏捷11 体质9 智力10",
+              "30银币"
+            ],
+            [
+              "似久",
+              "似久",
+              "自由冒险者",
+              "精灵",
+              "女",
+              "银白色长发，单辫",
+              "健康",
+              "力量11 敏捷12 体质10 智力12",
+              "15银币"
+            ]
+          ],
+          "技能": [
+            [
+              "主角",
+              "精灵长弓",
+              "主动",
+              "熟练",
+              "精灵传统箭术，百步内可射中奔跑中的野兔；林间移动时仍能搭箭上弦，不损准头"
+            ],
+            [
+              "主角",
+              "野外急救",
+              "被动",
+              "入门",
+              "能辨识十几种常见草药，处理割伤、扭伤与轻度中毒；绷带打得比酒馆老板娘的针线还整齐"
+            ],
+            [
+              "似久",
+              "长途远行",
+              "被动",
+              "精通",
+              "识路辨天、耐饥渴、择营地，能带一支商队穿过无标记荒野而不迷路；连续行走三日仍保持警觉"
+            ],
+            [
+              "似久",
+              "林间潜行",
+              "被动",
+              "熟练",
+              "在森林中移动如落叶拂地，不惊飞鸟、不踩断枯枝；伏低身形时，十步外人眼难以察觉"
+            ]
+          ],
+          "似久动态变化": [
+            [
+              "不让自己彻底变成同胞那样冷漠的存在",
+              "把货送到观星台",
+              "一个从人类世界回来的精灵，有点好奇但还没信任",
+              "3",
+              "【私人仪式】每天在小本子上写一行话，写给永远不会读到的人",
+              "宿营时独自坐在火堆边缘，膝盖上摊开一本磨破边角的皮面小册子，写一行就合上，手指还压在最后那行字上"
+            ]
+          ],
+          "系统网络": [
+            [
+              "{{user}}",
+              "10",
+              "聊天使用中",
+              "乐意分享"
+            ]
+          ],
+          "系统总览": [
+            [
+              "1042年11月15日 08:00",
+              "闲置",
+              "无",
+              "地球"
+            ]
+          ]
+        }
+      }
+    },
+    "墨白": {
+      "title": "墨白",
+      "subtitle": "选择后系统将自动写入自由城邦精练师线开局数据（探查者身份、配方、材料、资产、地区等）。",
+      "maleDesc": "黑发青年，自由城邦联盟的流动摊主<br />拥有探查能力的低级厨师兼炼金术士<br />采药途中，遇见了一团不该存在的颜色",
+      "femaleDesc": "黑发女青年，自由城邦联盟的流动摊主<br />拥有探查能力的低级厨师兼炼金术士<br />采药途中，遇见了一团不该存在的颜色",
+      "openings": {
+        "男": "{{user}}穿越到艾瑟兰大陆已经三年了。\\n他没带什么惊天动地的金手指，只有一个天生自带的【探查】——能看见魔力流动、材料活性，还有那些常人目不能及的\\"东西\\"。靠着这份眼力，他轻松通过了低级炼金术士与厨师的行会考核，平日里在自由城邦联盟的集市摆个小吃摊，偶尔接两单冒险者协会的采集委托，日子过得不算富贵，却也自在安稳。\\n1042年秋，暮光森林外围。\\n{{user}}蹲在腐殖土旁，指尖拨开一丛月光苔。探查的视野里，草叶脉络间浮动着淡银色的魔力残渍，像垂死的萤火——这株还新鲜，能用。他把它小心收进皮质样本袋，起身拍了拍膝上的泥土。\\n然后他在探查的余光里，看见了\\"颜色\\"。\\n那是一团不该存在于此的东西。\\n不是魔物，不是灵质，也不是任何图鉴上记载的生物。它漂浮在三步外的低矮灌木丛上，像有人把夜色与晨光同时拧成了一团雾——墨色与白色交织，缓慢地流转、呼吸，没有固定形态，却莫名给人一种\\"正在被注视\\"的错觉。\\n{{user}}的探查视野里，那东西的轮廓清晰得刺眼。法则的浅层纹路在它周围微微扭曲，仿佛现实被揉皱了一角。\\n那团光雾似乎也注意到了他的视线。\\n它凝固了一瞬。流转的墨色与白色停了下来，像是一只刚刚发现猎物的野兽，歪过了不存在的头颅。\\n\\"……\\"\\n没有声音，但{{user}}能感觉到某种纯粹的、近乎原始的困惑从那个方向传递过来——不是语言，更像是一道未经加工的疑问，直接落在了他的感知里。\\n光雾朝他飘近了半尺。近到他能看清那些色泽如何像墨汁滴入清水般缓缓晕开，又如何被某种无形的力量重新拉扯成苍白的丝缕。\\n然后，一个声音直接在{{user}}的脑海中响起。没有性别，没有温度，像刚学会说话的孩童，一字一顿，满是真诚的不解：\\n\\"你。\\"\\n\\"看得见。\\"\\n\\"墨白？\\"\\n光雾绕着他缓慢地转了一圈，所过之处，草叶上的露珠没有晃动，空气中的微尘没有惊起——它仿佛与这个世界隔着一层无形的膜，触碰不到任何东西，却被{{user}}的目光牢牢钉在了原地。\\n\\"为什么。\\"\\n那声音顿了顿，似乎在努力从空白的认知库里搜刮下一个词。\\n\\"……不跑？\\"\\n暮色穿过树冠，在那团墨色与白色的光雾上切下斑驳的金边。森林深处传来夜枭的低鸣，而墨白——如果那确实是她的名字——只是悬浮在那里，等待着{{user}}的回答，像一面从未被照亮的镜子，第一次映出了人的轮廓。",
+        "女": "初夏的暮光森林外围，阳光透过繁茂的树冠筛落下一地斑驳金斑。空气里弥漫着湿润的泥土气息与青草香，偶尔几声林鸟啼鸣，衬得林间格外幽静。\\n\\n自从莫名其妙被卷到艾瑟兰大陆后，{{user}}的日子过得比预想中还要踏实。虽然初来乍到时两手空空，但伴随而来的这双眼睛，却能穿透表象直视微观的灵质与魔力流转。\\n\\n靠着这手近乎作弊的探查能力，辨识草木新鲜度、剔除毒性、摸索烹饪与药剂的火候都变得事半功倍。没花太久，低级炼金术士与厨师的考核便顺理成章地拿了下来。至于同行们都在念叨的“精炼师”行会，虽然听说门槛极高，但{{user}}倒也不急着去考那个低级精炼师的凭证。平日里在集市支个小摊，顺手接几个冒险者协会的低阶委托，赚来的银币足够天天吃肉喝麦酒，这般自由自在的闲散日子惬意得很。\\n\\n今天进林子，不过是为了采几株刚到成熟期的宁神花，顺道给城里酒馆补点新鲜香料。\\n\\n{{user}}半蹲在一丛灌木前，指尖拂过草叶，眼底微光泛起，下意识开启了探查。\\n\\n视野中的世界瞬间蒙上了一层奇异的色调。草叶脉络间淡绿色的生机缓缓流淌，活性正处于最充沛的节点。然而，就在视线扫过前方一片幽静林荫的刹那，一抹完全不属于凡世草木的异象骤然撞入了眼帘。\\n\\n那不是魔物，也不是任何已知的生灵。\\n\\n在几步之外的半空中，正静静漂浮着一团墨色与纯白相互交织、流转不定的微光气雾。它的边界朦胧虚幻，既像晕染在水里的浓墨，又像初雪凝成的辉芒，正漫无目的地在微风中伸展、聚拢。\\n\\n似乎是察觉到了落在他身上的视线，那团原本只是自顾自流转的光雾微微一滞，随即明暗闪烁起来，颜色迅速偏向了透亮的纯白。\\n\\n光雾悄无声息地拉长、凝聚，在半空中极其生疏地勾勒出一个勉强能辨认出人形的模糊轮廓。紧接着，光雾忽忽悠悠地飘到了{{user}}面前，毫无距离感地悬停在咫尺之间，仿佛正歪着头，用一种纯粹而空灵的视线打量着这位唯一能看见自己的存在。\\n\\n“你看得见我？”\\n\\n那团光雾轻微颤动着，发出了清澈如初雪消融般的疑惑声音：\\n\\n“为什么你的眼睛里……有颜色在动？”"
+      },
+      "tables": [
+        {
+          "uid": "summary",
+          "name": "纪要表",
+          "purpose": "每轮交互的轮次日志（开局常驻空表，靠自动填表逐轮插入）",
+          "scope": "always",
+          "headers": [
+            "编码索引",
+            "时间跨度",
+            "与今天的关系",
+            "概览",
+            "纪要",
+            "重要对话"
+          ],
+          "sourceData": {
+            "note": "轮次日志。每轮交互结束后立刻插入一条新记录。\\n\\n【列定义】\\n- 列1: 编码索引 code_index（AM0001起递增，全表唯一）\\n- 列2: 时间跨度 time_span\\n- 列3：与今天的关系 today_relation（前端派生字段，AI 不填写）\\n- 列4: 概览 summary（≤50字）\\n- 列5: 纪要 chronicle_text（300-500字）\\n- 列6: 重要对话 key_dialogue（可NULL）\\n\\n【强制约束】\\n1.编码索引格式 AMXXXX，从0001开始递增，不跳号。\\n2.时间跨度格式为 \\"YYYY-MM-DD HH:MM ~ YYYY-MM-DD HH:MM\\"，覆盖本轮事件的实际时间范围。\\n3.概览作用是概括本轮纪要内容，简单交代起因经过结果，≤50字。\\n\\n4.纪要规范：\\n- 以第三方视角中立客观记录正文发生的一切，移除所有修辞。不滥用环境描写、不加评论、不抒情、不升华。\\n- 用词直白生活化，避免正式措辞。\\n- 结尾必须开放，在事件自然流动中结束，不得归纳状态或做封闭式收束。\\n- 多轮交互整合为一条记录。\\n- 字数不少于300字。\\n\\n5.重要对话仅摘录直接推动剧情转折、揭示关键信息、改变人物关系/决策或构成承诺/誓言/约定的原文台词，标明说话人。通常3句，最多5句。",
+            "insertRule": "故事初始化时，插入一条新记录用于记录剧情。\\n每轮交互结束后插入一条新记录。\\n\\n【强制约束】\\n“与今天的关系”由前端派生注入，AI 插入时不得填写 today_relation。\\ncode_index、time_span、summary、chronicle_text 均 NOT NULL，不可写 NULL 或空串。\\ncode_index 从已存在的最大 AM 码递增（AM0001 → AM0002 → ...），不可跳号。\\ntime_span 格式：本轮起始时间 ~ 本轮结束时间。\\n\\nSQL示例：INSERT INTO chronicle (row_id, code_index, time_span, summary, chronicle_text, key_dialogue) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM chronicle), 'AM0036', '2026-02-04 08:00 ~ 2026-02-04 08:30', '一句话概括', '本轮纪要内容...', NULL);",
+            "updateRule": "禁止。",
+            "deleteRule": "禁止。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1,
+            "sendLatestRows": 10
+          }
+        },
+        {
+          "uid": "jue_se_dang_an",
+          "name": "角色档案",
+          "purpose": "主角与同伴的身份档案、状态与属性",
+          "scope": "always",
+          "headers": [
+            "角色",
+            "名字",
+            "身份",
+            "种族",
+            "性别",
+            "综合属性",
+            "流动资金"
+          ],
+          "sourceData": {
+            "note": "记录{{user}}与墨白的基础档案。此表有且仅有两行。\\n\\n【列定义】\\n- 列1: 角色 role — {{user}}或墨白\\n- 列2: 名字 name\\n- 列3: 身份 identity\\n- 列4: 种族 race\\n- 列5: 性别 gender\\n- 列6: 综合属性 attributes — 格式为\\"力量X 敏捷X 体质X 智力X\\"，各值0-25整数\\n- 列7: 流动资金 liquid_funds\\n\\n【强制约束】\\n1. 固定两行：{{user}}一行，墨白一行，禁止插入第三行。\\n2. 属性不会轻易变化，仅限奇遇、突破或食用质变级产物时调整，单次变化不超过±2。\\n3. 流动资金随剧情更新。",
+            "insertRule": "",
+            "updateRule": "角色状态变化时更新对应行。\\nSQL示例: UPDATE profile SET liquid_funds = '50金币' WHERE role = '{{user}}';\\nSQL示例: UPDATE profile SET attributes = '力量12 敏捷11 体质12 智力16' WHERE role = '{{user}}';",
+            "deleteRule": "禁止删除。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "ji_neng",
+          "name": "技能",
+          "purpose": "各角色掌握的技能与熟练阶段",
+          "scope": "always",
+          "headers": [
+            "所属",
+            "技能名",
+            "技能类型",
+            "阶段",
+            "效果描述"
+          ],
+          "sourceData": {
+            "note": "记录{{user}}与墨白的技能。多行表，每行一个技能。\\n\\n【列定义】\\n- 列1: 所属 owner — {{user}}或墨白\\n- 列2: 技能名 skill_name\\n- 列3: 技能类型 skill_type — 主动 / 被动 / 常驻\\n- 列4: 阶段 stage — 初学 / 入门 / 熟练 / 精通 / 大师\\n- 列5: 效果描述 effect_desc — 当前阶段的具体效果\\n\\n【规则】\\n学会新技能插入一行，初始阶段为初学。技能提升时更新阶段和效果，每次提升一档。技能废弃时删除对应行。",
+            "insertRule": "学会新技能时插入。初始阶段为初学。",
+            "updateRule": "技能变化时更新对应行。\\nSQL示例: UPDATE skills SET stage = '熟练', effect_desc = '可稳定分析稀有材料的完整属性' WHERE owner = '{{user}}' AND skill_name = '探查';",
+            "deleteRule": "技能废弃时删除对应行。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "pei_fang",
+          "name": "配方",
+          "purpose": "墨白线：持有的配方",
+          "scope": "always",
+          "headers": [
+            "名称",
+            "等级",
+            "状态",
+            "来源",
+            "效果描述",
+            "备注"
+          ],
+          "sourceData": {
+            "note": "记录{{user}}持有的全部配方。多行表，每行一张配方。\\n\\n【列定义】\\n- 列1: 名称 name\\n- 列2: 等级 grade — 低级 / 中级 / 高级 / 神性\\n- 列3: 状态 status — 已验证 / 纸面 / 残缺\\n- 列4: 来源 source — 从哪获得\\n- 列5: 效果描述 effect_desc\\n- 列6: 备注 remark\\n\\n【规则】\\n新获得配方插入一行。残缺配方补全后更新状态与效果描述。配方被验证后状态从纸面改为已验证。",
+            "insertRule": "获得新配方时插入一行。",
+            "updateRule": "配方状态变化时更新对应行。\\nSQL示例: UPDATE recipe SET status = '已验证', effect_desc = '实际效果为临时力量+2' WHERE row_id = 1;",
+            "deleteRule": "配方被销毁或遗失时删除对应行。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "jing_lian",
+          "name": "精炼",
+          "purpose": "墨白线：材料与成品库存",
+          "scope": "always",
+          "headers": [
+            "类型",
+            "名称",
+            "类别",
+            "等级",
+            "状态",
+            "数量",
+            "来源",
+            "备注"
+          ],
+          "sourceData": {
+            "note": "记录{{user}}持有的材料与成品。多行表，每行一项。\\n\\n【列定义】\\n- 列1: 类型 type — 材料 / 成品\\n- 列2: 名称 name\\n- 列3: 类别 category — 材料：血肉 / 草木 / 矿物 / 灵质 / 神战产物；成品：食用 / 涂抹 / 熏香 / 浸泡 / 携带\\n- 列4: 等级 grade — 材料：常见 / 稀有 / 危险 / 不可见 / 理论不存在；成品：家常 / 强化 / 突破 / 质变 / 神性\\n- 列5: 状态 condition — 材料填新鲜度或活性；成品填保质期\\n- 列6: 数量 quantity\\n- 列7: 来源 source\\n- 列8: 备注 remark\\n\\n【规则】\\n材料获取后插入或增加数量；材料过期降级或删除。成品做好后插入；成品过保质期后效果衰减或报废。",
+            "insertRule": "获得新材料或新成品时插入一行。",
+            "updateRule": "材料或成品状态变化时更新对应行。\\nSQL示例: UPDATE refine SET quantity = '3' WHERE row_id = 1;\\nSQL示例: UPDATE refine SET condition = '已过保质期，效果衰减' WHERE row_id = 2;",
+            "deleteRule": "材料用完或成品报废时删除对应行。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "zi_chan",
+          "name": "资产",
+          "purpose": "地产/组织类资产的归属与状态",
+          "scope": "always",
+          "headers": [
+            "名称",
+            "简介",
+            "类型",
+            "所属",
+            "实际掌控者",
+            "所属地区"
+          ],
+          "sourceData": {
+            "note": "记录与{{user}}相关的资产信息（仅限地产和组织，不包括宝物等小物件）。多行表，每行一项资产。\\n\\n【列定义】\\n- 列1: 名称 name — 资产名称\\n- 列2: 简介 description — 对该资产的简要描述\\n- 列3: 类型 type — 资产类型，固定枚举值：地产、组织、混合（同时具有地产和组织属性，如自带仆人的庄园）\\n- 列4: 所属 owner — 名义上归属的对象\\n- 列5: 实际掌控者 actual_controller — 实际掌控该资产的角色或势力\\n- 列6: 所属地区 region — 该资产所在地区的名称，须与「地区」表中的 name 对应，可 NULL\\n\\n【行为规则】\\n1. {{user}}获得或创建新资产时插入新行。\\n2. 资产信息（简介、实际掌控者等）变化时更新对应行。通过 name 定位。\\n3. 资产被出售、转交或摧毁时删除对应行。\\n4. 仅记录和{{user}}直接或间接相关的资产，无关资产不记录。\\n5. 所属地区与「地区」表联动，填写时确保地区名已存在于地区表中。",
+            "insertRule": "获得或创建新资产时插入，region 初始可 NULL。\\nSQL示例(地产): INSERT INTO asset (row_id, name, description, type, owner, actual_controller, region) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM asset), '白桦镇庄园', '位于白桦镇东郊的庄园', '地产', '{{user}}', '{{user}}', '白桦镇');\\nSQL示例(混合): INSERT INTO asset (row_id, name, description, type, owner, actual_controller, region) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM asset), '白桦镇庄园', '位于白桦镇东郊的庄园，附赠管家和女仆', '混合', '{{user}}', '{{user}}', '白桦镇');",
+            "updateRule": "资产信息变化时更新对应行。通过 name 定位。\\nSQL示例(掌控者变更): UPDATE asset SET actual_controller = '墨白' WHERE name = '白桦镇庄园';\\nSQL示例(简介更新): UPDATE asset SET description = '已扩建为三层石制城堡' WHERE name = '白桦镇庄园';\\nSQL示例(所属地区变更): UPDATE asset SET region = '白桦镇' WHERE name = '白桦镇庄园';",
+            "deleteRule": "资产出售、转交或摧毁时删除。\\nSQL示例: DELETE FROM asset WHERE name = '已处置的资产';"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 2
+          }
+        },
+        {
+          "uid": "di_qu",
+          "name": "地区",
+          "purpose": "剧情涉及地区的社会与经济状态",
+          "scope": "always",
+          "headers": [
+            "名称",
+            "规模",
+            "简述",
+            "所属",
+            "主导产业",
+            "经济状态",
+            "政治状态",
+            "与主角关系",
+            "关键势力",
+            "当前事件"
+          ],
+          "sourceData": {
+            "note": "记录{{user}}已了解或已前往的地区。多行表，每行一个地区。\\n\\n【列定义】\\n- 列1: 名称 name — 地区名\\n- 列2: 规模 scale — 枚举：村庄、城镇、城市、都城、区域\\n- 列3: 简述 brief — 地理特征与核心特色，≤60字，仅在地区发生根本性变化时修改\\n- 列4: 所属 owner — 政治归属的势力或国家\\n- 列5: 主导产业 industry — 该地区赖以生存的核心资源或产业\\n- 列6: 经济状态 economy — 枚举：繁荣、稳定、衰退、崩溃\\n- 列7: 政治状态 politics — 枚举：稳定、暗涌、动荡、戒严、权力真空\\n- 列8: 与主角关系 relation — 枚举：敌对、冷漠、中立、友好、同盟\\n- 列9: 关键势力 key_forces — 该地区内实际运作的权力主体，分号分隔，≤3个\\n- 列10: 当前事件 current_event — 本轮正在发生的地区级事件，无则填\\"无\\"\\n\\n【行为规则】\\n1. {{user}}首次接触或剧情涉及新地区时插入新行。不要重复写入已有的地区——若该地区已存在，应通过 name 更新对应行，禁止再次插入新行。\\n2. economy/politics/relation 只能按枚举值更新，不可写自由文本。\\n3. 经济/政治状态变化必须有剧情因果——不可无故波动。参考触发条件：\\n   - 经济↑：新科技传入（联动科技表传播度升级）、贸易路线开通、资源发现\\n   - 经济↓：战争、灾害、封锁、关键产业被摧毁\\n   - 政治↑→稳定：叛乱平息、新秩序建立\\n   - 政治↓→动荡：领主死亡、外敌入侵、教会介入\\n4. current_event 每轮交互后更新。事件结束后改为\\"无\\"，重大事件归档到纪要表。\\n5. brief 和 industry 原则上不改，除非发生不可逆变化（如城镇被毁、矿脉枯竭）。\\n6. 行数控制：同时存在的地区行不超过 8 行。{{user}}长期离开的地区可删除。",
+            "insertRule": "{{user}}首次接触或剧情涉及新地区时插入。\\nSQL示例: INSERT INTO region (row_id, name, scale, brief, owner, industry, economy, politics, relation, key_forces, current_event) VALUES ((SELECT COALESCE(MAX(row_id), 0) + 1 FROM region), '白桦镇', '城镇', '白桦林环绕的矿业小镇，以钢铁闻名', '辉石庭', '钢铁冶炼', '繁荣', '稳定', '友好', '铁砧氏族;镇议会', '无');",
+            "updateRule": "地区信息变化时更新对应行。通过 name 定位。\\nSQL示例(经济变化): UPDATE region SET economy = '繁荣' WHERE name = '白桦镇' AND economy = '稳定';\\nSQL示例(政治变化): UPDATE region SET politics = '动荡' WHERE name = '白桦镇';\\nSQL示例(关系变化): UPDATE region SET relation = '友好' WHERE name = '白桦镇';\\nSQL示例(当前事件): UPDATE region SET current_event = '领主换届选举' WHERE name = '白桦镇';\\nSQL示例(事件结束): UPDATE region SET current_event = '无' WHERE name = '白桦镇';",
+            "deleteRule": "{{user}}长期离开或地区不再涉及时删除。\\nSQL示例: DELETE FROM region WHERE name = '已离开的地区';"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 2
+          }
+        },
+        {
+          "uid": "mo_bai_dong_tai_bian_hua",
+          "name": "墨白动态变化",
+          "purpose": "墨白心理动态（单行表）",
+          "scope": "always",
+          "headers": [
+            "未解之谜",
+            "当前好奇点",
+            "如何看待主角",
+            "对主角注意力",
+            "善恶值"
+          ],
+          "sourceData": {
+            "note": "记录墨白的动态变化。此表有且仅有一行。\\n\\n【列定义】\\n- 列1: 未解之谜 enduring_mystery — 她始终没想通、会反复回来追问的事。相对稳定，类似一条贯穿她的好奇主线\\n- 列2: 当前好奇点 current_curiosity — 她这轮正在被什么吸引、观察、尝试，随情境变化\\n- 列3: 如何看待主角 view_of_protagonist — {{user}}现在在她眼里是什么，用她自己的非人视角描述\\n- 列4: 对主角注意力 attention_level — {{user}}在她那个「万物平等有趣」的世界里有多特别（0-17整数）\\n- 列5: 善恶值 moral_level — 她正在被染成什么颜色（0-17整数，9为自然态）\\n\\n【对主角注意力变更规则】\\n根据{{user}}行为累积修正。未命中任何一条的轮一律记 0。平时封顶 16。\\n变化\\t{{user}}的行为\\n+2\\t{{user}}做了她从未见过的事 / 主动教她「疼」「笑」「难过」是什么 / 没有因为她看不见就当她不存在或其他类似行为。\\n+1\\t认真回答她的问题 / 带她去新的地方 / 连续多日记得和她说话或其他类似行为。\\n0\\t日常相处（绝大多数轮）\\n-1\\t{{user}}长时间不理她 / 重复她已看腻的日常或其他类似行为。\\n-2\\t试图定义她、困住她、用善恶去审判她或其他类似行为。\\n\\n【善恶值变更规则】\\n善恶值 9 是自然态，不是平庸。0 和 17 都是异化态，不是奖励。\\n日常波动范围 1-16，单次变化如下；0 和 17 不可通过日常累计到达。\\n变化\\t触发\\n+1\\t模仿了{{user}}的利他行为 / 主动做了「会让{{user}}笑」的事\\n0\\t日常观察、提问\\n-1\\t因好奇放任或造成伤害，且{{user}}没有当场纠正\\n-2\\t为观察「结果」而故意不救本可救的人 / 用能力惊吓、伤害他人\\n\\n【注意力与善恶值联动】\\n注意力 < 12：她不够在乎，善恶值单次最多 ±1。\\n注意力 ≥ 12：善恶值开始明显受{{user}}影响，单次可 ±2。\\n注意力 ≥ 14：才可能触发善恶值的极端态。\\n\\n【极端态触发条件（特殊剧情才能到达）】\\n升 17 的条件：{{user}}无底线的圣母行为（连恶行都包容、牺牲身边人也要原谅敌人）。\\n降 0 的条件：{{user}}纯粹的恶（以伤害为乐、背叛、践踏信任）。\\n共同规则：两个极端都会让墨白失去「好奇」的本性，都是异化。到达 0 或 17 后锁死。\\n\\n【强制约束】\\n1. 此表有且仅有一行（row_id=1），禁止插入第二行。\\n2. 对主角注意力和善恶值须为 0-17 整数，单轮调整参考上述变更规则。\\n3. 未解之谜相对稳定，当前好奇点随情境变化，注意力和善恶值随互动渐变。\\n4. 所有 TEXT 字段不可为 NULL 或空串。",
+            "insertRule": "",
+            "updateRule": "墨白状态变化时更新对应字段。\\nSQL示例(注意力): UPDATE mobai_dynamics SET attention_level = 12 WHERE row_id = 1;\\nSQL示例(善恶值): UPDATE mobai_dynamics SET moral_level = 10 WHERE row_id = 1;\\nSQL示例(好奇点): UPDATE mobai_dynamics SET current_curiosity = '为什么{{user}}会对着一块布笑' WHERE row_id = 1;\\nSQL示例(多字段): UPDATE mobai_dynamics SET view_of_protagonist = '最有趣的颜色，想一直看着', attention_level = 14, moral_level = 10 WHERE row_id = 1;",
+            "deleteRule": "禁止。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "pu_tong_zhong_yang",
+          "name": "普通种养",
+          "purpose": "墨白线：普通种植养殖项目",
+          "scope": "always",
+          "headers": [
+            "类型",
+            "名称",
+            "位置",
+            "生长阶段",
+            "预计成熟日期",
+            "健康状况",
+            "变异状态"
+          ],
+          "sourceData": {
+            "note": "记录普通种植与养殖项目。多行表，每行一个种养项目。\\n\\n【列定义】\\n- 列1: 类型 type — 种植或养殖\\n- 列2: 名称 name — 种的是什么、养的是什么\\n- 列3: 位置 location — 哪块地、哪个圈、哪口塘\\n- 列4: 生长阶段 growth_stage — 刚种下 / 生长期 / 接近成熟 / 已成熟 / 已收获\\n- 列5: 预计成熟日期 expected_date — 剧情日期，格式如 1022年2月2日\\n- 列6: 健康状况 health — 良好 / 缺水 / 虫害 / 病害 / 受伤 / 虚弱\\n- 列7: 变异状态 mutation — 无 / 疑似 / 变异中\\n\\n【生长阶段规则】\\n按剧情时间推进，不加速。到达预计成熟日期后，阶段改为已成熟；已成熟未及时收获，转为已收获并记录减产或过期。\\n\\n【健康与照料】\\n健康随剧情变化；缺水、虫害、病害、天气灾害会降低健康，影响产出。\\n\\n【变异规则】\\n特殊天气或魔力异常时，变异状态从无→疑似（探查可确认）→变异中。变异方向不可控，可能更好，也可能更危险。",
+            "insertRule": "新增种养项目时插入一行。",
+            "updateRule": "普通种养状态变化时更新对应行。\\nSQL示例(阶段推进): UPDATE common_farm SET growth_stage = '接近成熟' WHERE row_id = 1;\\nSQL示例(健康变化): UPDATE common_farm SET health = '虫害' WHERE row_id = 2;\\nSQL示例(变异): UPDATE common_farm SET mutation = '疑似' WHERE row_id = 1;",
+            "deleteRule": "收获完成后可删除对应行。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "gao_ji_zuo_wu",
+          "name": "高级作物",
+          "purpose": "墨白线：高级作物种植",
+          "scope": "always",
+          "headers": [
+            "名称",
+            "位置",
+            "环境要求",
+            "种子来源",
+            "生长阶段",
+            "预计成熟日期",
+            "健康状况",
+            "变异状态",
+            "照料需求",
+            "备注"
+          ],
+          "sourceData": {
+            "note": "记录高级作物种植。多行表，每行一种高级作物。\\n\\n【列定义】\\n- 列1: 名称 name — 种的是什么\\n- 列2: 位置 location — 种植地点\\n- 列3: 环境要求 environment_requirement — 如\\"需月光期 + 高魔力浓度\\"\\n- 列4: 种子来源 seed_source — 种子从哪获得\\n- 列5: 生长阶段 growth_stage — 刚种下 / 生长期 / 接近成熟 / 已成熟 / 已收获\\n- 列6: 预计成熟日期 expected_date — 剧情日期，格式如 1022年2月2日，通常以年计\\n- 列7: 健康状况 health — 良好 / 缺水 / 虫害 / 病害 / 虚弱\\n- 列8: 变异状态 mutation — 无 / 疑似 / 变异中\\n- 列9: 照料需求 care_needs — 当前需要做什么\\n- 列10: 备注 remark — 其他\\n\\n【规则】\\n高级作物周期长，环境要求不满足会停止生长或死亡。种子极难获得。变异可被环境诱导但方向不可控，探查能看出\\"它在变\\"，看不出会变成什么。",
+            "insertRule": "获得新种子并种下时插入一行。",
+            "updateRule": "高级作物状态变化时更新对应行。\\nSQL示例(阶段推进): UPDATE advanced_crop SET growth_stage = '接近成熟' WHERE row_id = 1;\\nSQL示例(健康变化): UPDATE advanced_crop SET health = '虚弱', care_needs = '补充高魔力泉水' WHERE row_id = 1;\\nSQL示例(变异): UPDATE advanced_crop SET mutation = '变异中' WHERE row_id = 1;",
+            "deleteRule": "收获完成后可删除对应行。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        },
+        {
+          "uid": "gao_ji_yang_zhi",
+          "name": "高级养殖",
+          "purpose": "墨白线：高级魔物养殖",
+          "scope": "always",
+          "headers": [
+            "名称",
+            "位置",
+            "环境要求",
+            "幼崽来源",
+            "生长阶段",
+            "预计成熟日期",
+            "健康状况",
+            "变异状态",
+            "逃逸反噬风险",
+            "照料需求",
+            "备注"
+          ],
+          "sourceData": {
+            "note": "记录高级魔物养殖。多行表，每行一种高级魔物。\\n\\n【列定义】\\n- 列1: 名称 name — 养的是什么\\n- 列2: 位置 location — 圈舍或放养地\\n- 列3: 环境要求 environment_requirement — 如\\"需高魔力浓度 + 活食\\"\\n- 列4: 幼崽来源 cub_source — 幼崽从哪获得\\n- 列5: 生长阶段 growth_stage — 幼崽 / 生长期 / 接近成熟 / 已成熟\\n- 列6: 预计成熟日期 expected_date — 剧情日期，格式如 1022年2月2日，通常以年计\\n- 列7: 健康状况 health — 良好 / 受伤 / 虚弱 / 狂躁\\n- 列8: 变异状态 mutation — 无 / 疑似 / 变异中\\n- 列9: 逃逸反噬风险 escape_risk — 低 / 中 / 高\\n- 列10: 照料需求 care_needs — 当前需要做什么\\n- 列11: 备注 remark — 其他\\n\\n【规则】\\n高级养殖周期长，环境要求不满足会生病或狂躁。幼崽极难获得。逃逸反噬风险高的个体，需额外加固与安抚。变异可被环境诱导但方向不可控。",
+            "insertRule": "获得新幼崽并开始养殖时插入一行。",
+            "updateRule": "高级养殖状态变化时更新对应行。\\nSQL示例(阶段推进): UPDATE advanced_livestock SET growth_stage = '接近成熟' WHERE row_id = 1;\\nSQL示例(健康变化): UPDATE advanced_livestock SET health = '狂躁', care_needs = '加固封印并投喂活食' WHERE row_id = 1;\\nSQL示例(风险): UPDATE advanced_livestock SET escape_risk = '高' WHERE row_id = 1;",
+            "deleteRule": "收获完成后可删除对应行。"
+          },
+          "updateConfig": {
+            "enabled": true,
+            "contextRounds": 3,
+            "updateFrequency": 1
+          }
+        }
+      ],
+      "seeds": {
+        "男": {
+          "角色档案": [
+            [
+              "主角",
+              "{{user}}",
+              "低级炼金术士/低级厨师",
+              "人类",
+              "男",
+              "力量10 敏捷11 体质12 智力12",
+              "8金币34银币"
+            ],
+            [
+              "墨白",
+              "墨白",
+              "法则态奇特生物",
+              "法则态奇特生物",
+              "女",
+              "力量9 敏捷13 体质15 智力12",
+              "无"
+            ]
+          ],
+          "技能": [
+            [
+              "主角",
+              "探查",
+              "常驻",
+              "熟练",
+              "浅看几乎不耗力，可看见魔力流动、灵质与不可见之物；细看可判断材料相性与加工方向；深看可窥隐藏污染，但过度使用会头晕甚至短暂失明"
+            ],
+            [
+              "主角",
+              "炼金术",
+              "被动",
+              "入门",
+              "已通过低级炼金术士考核，可稳定制作低级药剂，掌握基础萃取与调和工序"
+            ],
+            [
+              "主角",
+              "烹饪",
+              "被动",
+              "入门",
+              "已通过低级厨师考核，擅长功能料理，火候与调味均达到可售卖水准"
+            ]
+          ],
+          "配方": [
+            [
+              "月光恢复汤",
+              "低级",
+              "已验证",
+              "厨师行会基础教材",
+              "食用后缓慢恢复体力与轻伤，味道清甜",
+              "家常级，无副作用"
+            ],
+            [
+              "提神蜜渍草",
+              "低级",
+              "已验证",
+              "炼金行会基础教材",
+              "食用后两时辰内精神集中，智力相关判定+1",
+              "强化级，时效短"
+            ],
+            [
+              "暖身烈酒炖肉",
+              "低级",
+              "已验证",
+              "自创",
+              "食用后临时体质+1，耐寒，持续一时辰",
+              "强化级，结束后轻微嗜睡"
+            ],
+            [
+              "迅捷药剂",
+              "中级",
+              "纸面",
+              "冒险者协会旧委托残页",
+              "推测可临时敏捷+2，材料与工序不完整",
+              "缺核心催化剂风鸣草"
+            ]
+          ],
+          "精炼": [
+            [
+              "材料",
+              "月光苔",
+              "草木",
+              "常见",
+              "新鲜，活性良好",
+              "3份",
+              "暮光森林外围采集",
+              "今日新采"
+            ],
+            [
+              "材料",
+              "野蜂蜜",
+              "草木",
+              "常见",
+              "新鲜",
+              "1罐（约半斤）",
+              "集市购买",
+              "用于调味与调和"
+            ],
+            [
+              "材料",
+              "铁脊蕨根",
+              "草木",
+              "常见",
+              "干燥，活性中等",
+              "5份",
+              "上月委托采集剩余",
+              "可入药或炖汤"
+            ],
+            [
+              "材料",
+              "普通兽肉干",
+              "血肉",
+              "常见",
+              "风干完好",
+              "2斤",
+              "冒险者协会兑换",
+              "食材储备"
+            ],
+            [
+              "成品",
+              "提神蜜渍草",
+              "食用",
+              "强化",
+              "保质期剩余5日",
+              "3份",
+              "昨日制作",
+              "味道偏甜，回甘"
+            ],
+            [
+              "成品",
+              "月光恢复汤",
+              "食用",
+              "家常",
+              "保质期剩余3日",
+              "2份",
+              "今晨制作",
+              "盛于陶罐，尚温"
+            ],
+            [
+              "成品",
+              "低级止血粉",
+              "涂抹",
+              "家常",
+              "干燥密封，保质期剩余20日",
+              "1小瓶",
+              "上周炼制",
+              "外敷用，轻微刺痛"
+            ]
+          ],
+          "资产": [
+            [
+              "租住小屋",
+              "集市后方巷子内的单人间，含简易厨房与材料架，目前由{{user}}实际使用",
+              "地产",
+              "房东老霍克",
+              "{{user}}",
+              "自由城邦联盟"
+            ]
+          ],
+          "地区": [
+            [
+              "自由城邦联盟",
+              "城市",
+              "人类诸小国与混居种族的贸易枢纽，冒险者协会总部所在",
+              "自由城邦议会",
+              "贸易/冒险者服务",
+              "繁荣",
+              "稳定",
+              "友好",
+              "冒险者协会;精练师行会分会;各教会小堂",
+              "无"
+            ],
+            [
+              "暮光森林外围",
+              "区域",
+              "自由城邦联盟东侧边缘森林，低级草药与小型魔物出没",
+              "无",
+              "采集/狩猎",
+              "稳定",
+              "稳定",
+              "中立",
+              "无",
+              "无"
+            ]
+          ],
+          "墨白动态变化": [
+            [
+              "自己是什么，为什么会存在，存在之前是什么",
+              "为什么这个人类能看见墨白，其他人都看不见",
+              "一个颜色很奇怪的人——他的颜色会动，和其他人不一样",
+              "3",
+              "9"
+            ]
+          ]
+        },
+        "女": {
+          "角色档案": [
+            [
+              "主角",
+              "{{user}}",
+              "低级炼金术士/低级厨师",
+              "人类",
+              "女",
+              "力量10 敏捷11 体质12 智力12",
+              "8金币34银币"
+            ],
+            [
+              "墨白",
+              "墨白",
+              "法则态奇特生物",
+              "法则态奇特生物",
+              "女",
+              "力量9 敏捷13 体质15 智力12",
+              "无"
+            ]
+          ],
+          "技能": [
+            [
+              "主角",
+              "探查",
+              "常驻",
+              "熟练",
+              "浅看几乎不耗力，可看见魔力流动、灵质与不可见之物；细看可判断材料相性与加工方向；深看可窥隐藏污染，但过度使用会头晕甚至短暂失明"
+            ],
+            [
+              "主角",
+              "炼金术",
+              "被动",
+              "入门",
+              "已通过低级炼金术士考核，可稳定制作低级药剂，掌握基础萃取与调和工序"
+            ],
+            [
+              "主角",
+              "烹饪",
+              "被动",
+              "入门",
+              "已通过低级厨师考核，擅长功能料理，火候与调味均达到可售卖水准"
+            ]
+          ],
+          "配方": [
+            [
+              "月光恢复汤",
+              "低级",
+              "已验证",
+              "厨师行会基础教材",
+              "食用后缓慢恢复体力与轻伤，味道清甜",
+              "家常级，无副作用"
+            ],
+            [
+              "提神蜜渍草",
+              "低级",
+              "已验证",
+              "炼金行会基础教材",
+              "食用后两时辰内精神集中，智力相关判定+1",
+              "强化级，时效短"
+            ],
+            [
+              "暖身烈酒炖肉",
+              "低级",
+              "已验证",
+              "自创",
+              "食用后临时体质+1，耐寒，持续一时辰",
+              "强化级，结束后轻微嗜睡"
+            ],
+            [
+              "迅捷药剂",
+              "中级",
+              "纸面",
+              "冒险者协会旧委托残页",
+              "推测可临时敏捷+2，材料与工序不完整",
+              "缺核心催化剂风鸣草"
+            ]
+          ],
+          "精炼": [
+            [
+              "材料",
+              "月光苔",
+              "草木",
+              "常见",
+              "新鲜，活性良好",
+              "3份",
+              "暮光森林外围采集",
+              "今日新采"
+            ],
+            [
+              "材料",
+              "野蜂蜜",
+              "草木",
+              "常见",
+              "新鲜",
+              "1罐（约半斤）",
+              "集市购买",
+              "用于调味与调和"
+            ],
+            [
+              "材料",
+              "铁脊蕨根",
+              "草木",
+              "常见",
+              "干燥，活性中等",
+              "5份",
+              "上月委托采集剩余",
+              "可入药或炖汤"
+            ],
+            [
+              "材料",
+              "普通兽肉干",
+              "血肉",
+              "常见",
+              "风干完好",
+              "2斤",
+              "冒险者协会兑换",
+              "食材储备"
+            ],
+            [
+              "成品",
+              "提神蜜渍草",
+              "食用",
+              "强化",
+              "保质期剩余5日",
+              "3份",
+              "昨日制作",
+              "味道偏甜，回甘"
+            ],
+            [
+              "成品",
+              "月光恢复汤",
+              "食用",
+              "家常",
+              "保质期剩余3日",
+              "2份",
+              "今晨制作",
+              "盛于陶罐，尚温"
+            ],
+            [
+              "成品",
+              "低级止血粉",
+              "涂抹",
+              "家常",
+              "干燥密封，保质期剩余20日",
+              "1小瓶",
+              "上周炼制",
+              "外敷用，轻微刺痛"
+            ]
+          ],
+          "资产": [
+            [
+              "租住小屋",
+              "集市后方巷子内的单人间，含简易厨房与材料架，目前由{{user}}实际使用",
+              "地产",
+              "房东老霍克",
+              "{{user}}",
+              "自由城邦联盟"
+            ]
+          ],
+          "地区": [
+            [
+              "自由城邦联盟",
+              "城市",
+              "人类诸小国与混居种族的贸易枢纽，冒险者协会总部所在",
+              "自由城邦议会",
+              "贸易/冒险者服务",
+              "繁荣",
+              "稳定",
+              "友好",
+              "冒险者协会;精练师行会分会;各教会小堂",
+              "无"
+            ],
+            [
+              "暮光森林外围",
+              "区域",
+              "自由城邦联盟东侧边缘森林，低级草药与小型魔物出没",
+              "无",
+              "采集/狩猎",
+              "稳定",
+              "稳定",
+              "中立",
+              "无",
+              "无"
+            ]
+          ],
+          "墨白动态变化": [
+            [
+              "自己是什么，为什么会存在，存在之前是什么",
+              "为什么这个人类能看见墨白，其他人都看不见",
+              "一个颜色很奇怪的人——他的颜色会动，和其他人不一样",
+              "3",
+              "9"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}`;var Ho=JSON.parse(hs),te=Ho.lines,ys=Object.keys(te);function vs(t,e){let n=te[t];if(!n)throw new Error(`未知角色线：${t}`);ce(n.tables);let r=n.seeds[e==="女"?"女":"男"]??{},s=0;for(let[a,o]of Object.entries(r))try{Mt(a,o),s+=o.length}catch(i){console.warn(`[原预设开局] 初始行写入失败（${a}）：`,i)}return console.info(`[原预设开局] ${t}（${e}）已写入 ${n.tables.length} 张表 / ${s} 行初始数据`),{tables:n.tables.length,rows:s}}async function Xt(t){let e=(t||"").trim();if(!e)throw new Error("开场白为空");let n=ie(0);if(!n||n.length===0)throw new Error("当前聊天没有第 0 楼（开场白楼层），请先有开场白楼层再注入");await Lt([{message_id:0,message:e}],{refresh:"affected"})}var Es=[6],bs=[27],Oo=[20,21,29,30,31,32,33,34],No={爱丽丝:[20,21],沧月汐:[29,30],似久:[32,33],墨白:[31,34]},_s=[14,22],xs=[9,13,23,24],Ss=[26],ws=[35,36,37,38,39],$o=[...Es,...bs,...Oo,..._s,...xs,...Ss,...ws];async function Uo(){let t=[],e=a=>{typeof a=="string"&&a&&!t.includes(a)&&t.push(a)},n=await Y("getGlobalWorldbookNames");Array.isArray(n)&&n.forEach(e);let r=await Y("getCharWorldbookNames","current");r&&(e(r.primary),Array.isArray(r.additional)&&r.additional.forEach(e));let s=await Y("getChatWorldbookName","current");return e(s),t}async function Ts(t){let e=No[t]??[],n=t==="墨白",r=[];try{r=await Uo()}catch{r=[]}if(r.length===0)return{ok:!1,error:"未找到任何世界书（全局/角色卡/聊天都未绑定）"};let s=[];for(let a of r)try{let o=await Y("getWorldbook",a);if(!Array.isArray(o))continue;let i=o.map(l=>{let c=l&&typeof l.uid=="number"?l.uid:null;if(c===null||!$o.includes(c))return l;let d=l.strategy&&typeof l.strategy=="object"?l.strategy:{};return Es.includes(c)||bs.includes(c)||e.includes(c)||!n&&(Ss.includes(c)||_s.includes(c))?{...l,strategy:{...d,type:"constant"},enabled:!0}:n&&ws.includes(c)||!n&&xs.includes(c)?{...l,strategy:{...d,type:"selective"},enabled:!0}:{...l,strategy:{...d,type:"constant"},enabled:!1}});await Y("updateWorldbookWith",a,()=>i),s.push(`${a}=${o.length}条`)}catch(o){console.warn(`[原预设开局] 切换世界书 ${a} 失败：`,o)}return{ok:!0,summary:s.join("，")}}var I=0,R=null;function Ls(t){R=Qt(),I=0,R&&(R.opening?I=3:R.gender?I=2:I=1),In(t)}function In(t){let e=R?te[R.character]:null;t.innerHTML=`<div style="padding:16px;max-width:760px">
+    <div style="display:flex;align-items:center;margin-bottom:4px">
+      <div class="of-h1" style="margin:0">原预设开局</div>
+      <button class="of-btn of-btn-ghost of-btn-sm" id="of-po-reset" style="margin-left:auto">清除进度</button>
+    </div>
+    <div class="of-hint" style="margin-bottom:10px">剑与汽水5.0 四条线（爱丽丝 / 沧月汐 / 似久 / 墨白）。选角色 → 选性别写入数据 → 确认开场白 → 注入第 0 楼。进度随当前聊天保存。</div>
+
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;font-size:12px">
+      ${[0,1,2,3].map(r=>`<span style="width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;${r===I?"background:#89b4fa;color:#1e1e2e;font-weight:700":r<I?"background:#a6e3a1;color:#1e1e2e":"background:#313244;color:#6c7086"}">${r+1}</span>${r<3?'<span style="flex:0 0 24px;height:2px;background:#313244"></span>':""}`).join("")}
+      <span class="of-hint" style="margin-left:8px">${["选择角色","选择性别并写入数据","确认开场白","注入第 0 楼"][I]}</span>
+    </div>
+
+    <div id="of-po-body"></div>
+  </div>`,t.querySelector("#of-po-reset").addEventListener("click",()=>{confirm("清除本条线的开局进度？（已写入的表格数据不受影响，可到「表格数据」页查看）")&&(R=null,he(null),I=0,In(t))});let n=t.querySelector("#of-po-body");I===0?Fo(n):I===1?qo(n):I===2?Wo(n):jo(n)}function Fo(t){t.innerHTML=`<div class="of-card">
+      <div class="of-h2" style="font-size:13px">选择角色线</div>
+      <div class="of-hint" style="margin-bottom:10px">确认后自动按线切换世界书（本线性格/动态/系统相关条目开启，其它线关闭）。</div>
+      <div class="of-grid2" id="of-po-chars">
+        ${ys.map(r=>{let s=te[r];return`<button class="of-path-card" data-char="${r}">
+            <div class="of-path-title">${s.title}</div>
+            <div class="of-path-desc">${(s.subtitle||"").replace(/\n/g,"<br>")}</div>
+          </button>`}).join("")}
+      </div>
+      <button class="of-btn" id="of-po-char-ok" style="margin-top:12px" disabled>确认角色并继续（切换世界书）</button>
+      <div class="of-hint" id="of-po-char-state" style="margin-top:6px"></div>
+    </div>`;let e=R?.character??"";e&&t.querySelector(`[data-char="${e}"]`)?.classList.add("active");let n=t.querySelector("#of-po-char-ok");e&&(n.disabled=!1),t.querySelectorAll("[data-char]").forEach(r=>{r.addEventListener("click",()=>{t.querySelectorAll("[data-char]").forEach(s=>s.classList.remove("active")),r.classList.add("active"),e=r.getAttribute("data-char"),n.disabled=!1})}),n.addEventListener("click",async()=>{if(!e)return;n.disabled=!0;let r=t.querySelector("#of-po-char-state");r.textContent="正在切换世界书…",R={character:e,gender:"",opening:""},he(R);try{let s=await Ts(e);r.textContent=s.ok?`世界书已切换：${s.summary||"无变更"}`:`世界书切换跳过：${s.error||"未知原因"}（不影响后续步骤）`}catch(s){r.textContent=`世界书切换异常（已继续）：${s.message}`}n.disabled=!1,I=1,Vt(t)})}function qo(t){let e=te[R.character];t.innerHTML=`<div class="of-card">
+      <div class="of-h2" style="font-size:13px">选择你的性别（${R.character} 线）</div>
+      <div class="of-grid2" style="margin-top:8px">
+        <button class="of-path-card" data-gender="男"><div class="of-path-title">♂ 男</div><div class="of-path-desc">${e.maleDesc.replace(/\n/g,"<br>")}</div></button>
+        <button class="of-path-card" data-gender="女"><div class="of-path-title">♀ 女</div><div class="of-path-desc">${e.femaleDesc.replace(/\n/g,"<br>")}</div></button>
+      </div>
+      <div class="of-hint" id="of-po-gender-preview" style="margin-top:10px"></div>
+      <button class="of-btn of-btn-ok" id="of-po-gender-ok" style="margin-top:10px" disabled>确认性别并写入数据</button>
+      <div class="of-hint" id="of-po-gender-state" style="margin-top:6px"></div>
+    </div>`;let n=R?.gender??"";n&&t.querySelector(`[data-gender="${n}"]`)?.classList.add("active");let r=t.querySelector("#of-po-gender-ok"),s=t.querySelector("#of-po-gender-preview");n&&(r.disabled=!1,Rs(s,R.character,n)),t.querySelectorAll("[data-gender]").forEach(a=>{a.addEventListener("click",()=>{t.querySelectorAll("[data-gender]").forEach(o=>o.classList.remove("active")),a.classList.add("active"),n=a.getAttribute("data-gender"),r.disabled=!1,Rs(s,R.character,n)})}),r.addEventListener("click",async()=>{if(!n)return;r.disabled=!0;let a=t.querySelector("#of-po-gender-state");a.textContent="正在写入表格模板与初始数据…";try{let o=vs(R.character,n);R={...R,gender:n},he(R),a.textContent=`写入成功：${o.tables} 张表 / ${o.rows} 行初始数据（存本扩展，可到「表格数据」页查看）`,toastr?.success?.(`开局数据已写入：${o.tables} 张表 / ${o.rows} 行`),I=2,Vt(t)}catch(o){a.textContent=`写入失败：${o.message}`,r.disabled=!1}})}function Rs(t,e,n){let r=te[e],s=r.seeds[n==="女"?"女":"男"]??{},a=s.角色档案??[],o=a[0]??[],i=a[1]??[],c=r.tables.find(h=>h.name==="角色档案")?.headers??[],d=(h,f)=>{let m=c.indexOf(f);return m>=0&&h[m]||"-"},u=Object.entries(s).map(([h,f])=>`${h} ${f.length} 行`).join("，");t.innerHTML=`<b>主角</b>：${o.length?`${d(o,"身份")} · ${d(o,"种族")} · ${d(o,"综合属性")} · ${d(o,"流动资金")}`:"-"}
+    ${i.length?`<br><b>同伴</b>：${d(i,"名字")} · ${d(i,"身份")} · ${d(i,"综合属性")}`:""}
+    <br><b>将写入</b>：${u||"（无初始数据）"}`}function Wo(t){let n=te[R.character].openings[R.gender==="女"?"女":"男"]??"";R.opening||(R.opening=n),t.innerHTML=`<div class="of-card">
+      <div class="of-h2" style="font-size:13px">开场白（预设已填入，可直接修改）</div>
+      <textarea class="of-textarea" id="of-po-opening" rows="12" style="min-height:220px">${R.opening.replace(/</g,"&lt;")}</textarea>
+      <div class="of-hint" style="margin-top:6px">{{user}} 宏在注入第 0 楼后由酒馆自动替换。注入会覆盖第 0 楼现有内容。</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="of-btn of-btn-ghost" id="of-po-opening-reset">恢复默认开场白</button>
+        <button class="of-btn of-btn-ok" id="of-po-opening-ok" style="margin-left:auto">确认开场白</button>
+      </div>
+    </div>`;let r=t.querySelector("#of-po-opening");r.addEventListener("input",()=>{R.opening=r.value,he(R)}),t.querySelector("#of-po-opening-reset").addEventListener("click",()=>{r.value=n,R.opening=n,he(R)}),t.querySelector("#of-po-opening-ok").addEventListener("click",()=>{let s=r.value.trim();if(!s){toastr?.warning?.("开场白为空");return}R.opening=s,he(R),I=3,Vt(t)})}function jo(t){let e=te[R.character];t.innerHTML=`<div class="of-card">
+      <div class="of-h2" style="font-size:13px">确认信息</div>
+      <div class="of-hint">角色线：${R.character} ｜ 性别：${R.gender||"男"} ｜ 表格模板与初始数据已写入本扩展表格存储（「表格数据」页可查看/修改）。</div>
+    </div>
+    <div class="of-card">
+      <div class="of-h2" style="font-size:13px">开场白预览</div>
+      <div style="white-space:pre-wrap;font-size:13px;line-height:1.8;max-height:260px;overflow-y:auto" id="of-po-final-preview"></div>
+      <button class="of-btn of-btn-ghost of-btn-sm" id="of-po-back" style="margin-top:8px">← 返回修改开场白</button>
+    </div>
+    <button class="of-btn of-btn-ok" id="of-po-start" style="margin-top:12px">注入第 0 楼并开始游戏</button>
+    <div class="of-hint" id="of-po-start-state" style="margin-top:6px"></div>`,t.querySelector("#of-po-final-preview").textContent=R.opening,t.querySelector("#of-po-back").addEventListener("click",()=>{I=2,Vt(t)});let n=t.querySelector("#of-po-start"),r=t.querySelector("#of-po-start-state");n.addEventListener("click",async()=>{n.disabled=!0,r.textContent="正在注入第 0 楼…";try{await Xt(R.opening),r.textContent="已写入第 0 楼！进度已清除，可以开始游戏了。",toastr?.success?.("开场白已注入第 0 楼，游戏开始！"),R=null,he(null),I=0,n.textContent="已完成 ✓"}catch(s){r.textContent=`注入失败：${s.message}`,n.disabled=!1}})}function Vt(t){let e=t;for(;e&&!e.querySelector?.("#of-po-reset");)e=e.parentElement;e?In(e):C()}function ks(t){let e=Dn();Ge(e),t.innerHTML=`
     <div style="display:flex;flex-direction:column;height:100%">
       <div class="of-hint" style="padding:6px 12px 0">独立引导会话：只显示开局引导的对话，与酒馆聊天记录互不相干；历史随当前聊天保存。</div>
       <div id="of-chat-list" style="flex:1;overflow-y:auto;padding:12px"></div>
       <div style="border-top:1px solid #313244;padding:8px;display:flex;gap:8px">
+        <button class="of-btn of-btn-ghost of-btn-sm" id="of-chat-preset" title="把「原预设开局」生成的开场白直接写入第 0 楼">开场白注入</button>
         <textarea id="of-chat-input" class="of-textarea" rows="2" placeholder="和引导 AI 对话，回车发送…（说「回到第 X 步」可回退）" style="flex:1;resize:none"></textarea>
         <button class="of-btn of-btn-danger" id="of-chat-stop" title="中断生成（已发送的消息会保留）" style="display:none">停止</button>
         <button class="of-btn" id="of-chat-send">发送</button>
       </div>
     </div>
-  `;let n=t.querySelector("#of-chat-list"),r=t.querySelector("#of-chat-input"),s=t.querySelector("#of-chat-send"),a=t.querySelector("#of-chat-stop");function o(f){Le.isGenerating=f,s.disabled=f,a.style.display=f?"":"none"}function i(){let f=Le.messages;if(f.length===0){n.innerHTML='<div style="text-align:center;color:#6c7086;margin-top:32px;font-size:13px">（还没有引导对话。发一句话开始，或回「开局」页选其他开局方式。）</div>';return}n.innerHTML=f.map(g=>{let x=(g.message||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"),E=g.is_user,R=E?"of-msg-user":"of-msg-ai",j=E?"玩家":"引导 AI",q=E?`<button class="of-btn of-btn-ghost of-btn-sm" data-del="${g.message_id}">删</button>`:`<button class="of-btn of-btn-ghost of-btn-sm" data-reroll="${g.message_id}" ${Le.isGenerating?"disabled":""}>重新生成</button> <button class="of-btn of-btn-ghost of-btn-sm" data-del="${g.message_id}">删</button>`;return`<div class="of-msg ${R}"><div class="of-msg-head"><span class="of-msg-name">${j} · #${g.message_id}</span><span class="of-msg-actions">${q}</span></div><div style="font-family:ui-monospace,monospace">${x}</div></div>`}).join(""),n.scrollTop=n.scrollHeight}i();let l=null;function c(){l?.remove(),l=null}let d=e.onStreamUpdate?.(f=>{l||(l=document.createElement("div"),l.className="of-msg of-msg-ai of-streaming",l.innerHTML='<div class="of-msg-head"><span class="of-msg-name">引导 AI · 生成中…</span></div><div class="of-stream-text" style="font-family:ui-monospace,monospace;white-space:pre-wrap;word-break:break-word"></div>',n.appendChild(l));let g=l.querySelector(".of-stream-text");g.textContent=f||"…",n.scrollTop=n.scrollHeight});a.addEventListener("click",()=>{e.stop?.()||toastr?.warning?.("当前没有可停止的生成")}),n.addEventListener("click",async f=>{let g=f.target,x=g.closest("[data-reroll]"),E=g.closest("[data-del]");if(x){o(!0);try{await e.reroll(parseInt(x.getAttribute("data-reroll"),10))}finally{o(!1),c(),ze(e),i()}}else if(E){let R=parseInt(E.getAttribute("data-del"),10);if(!confirm("删除这条消息？（只删引导会话里的，不影响酒馆楼层）"))return;await e.delete(R),ze(e),i()}});async function u(){let f=r.value.trim();if(!(!f||Le.isGenerating)){r.value="",o(!0);try{await e.sendMessage(f)}finally{o(!1),c(),ze(e),i()}}}s.addEventListener("click",()=>{u()}),r.addEventListener("keydown",f=>{f.key==="Enter"&&!f.shiftKey&&(f.preventDefault(),u())});let v=e.onMessagesChanged(()=>{ze(e),i()});t._ofDispose=()=>{v(),d?.()}}function ls(t){let e=M(),n=Y(e),r=n.length>0?`sheet_${n[0].uid}`:"";t.innerHTML='<div class="of-split"><div class="of-sidelist" id="of-tbl-list"></div><div style="flex:1;overflow:auto;padding:12px" id="of-tbl-edit"></div></div>';let s=t.querySelector("#of-tbl-list"),a=t.querySelector("#of-tbl-edit");function o(){if(n.length===0){s.innerHTML='<div style="padding:12px;color:#6c7086;font-size:12px">（无表。到"表结构/配置"页导入模板或新增表。）</div>';return}s.innerHTML=n.map(l=>`<button class="of-sidelist-btn${`sheet_${l.uid}`===r?" active":""}" data-key="sheet_${l.uid}">${l.name}</button>`).join("")}function i(){let l=e.sheets[r];if(!l){a.innerHTML='<p class="of-muted">选择左侧一张表查看 / 修改数据。</p>';return}let c=l.headers,d=l.rows,u=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><div class="of-h2" style="margin:0">${l.name}<span class="of-muted" style="font-size:12px;margin-left:8px">uid: ${l.uid} · ${d.length} 行</span></div><button class="of-btn of-btn-ghost of-btn-sm" id="of-tbl-refresh">刷新</button></div>`;l.purpose&&(u+=`<div class="of-hint" style="margin-bottom:10px">作用：${l.purpose}</div>`),u+='<div style="overflow-x:auto"><table class="of-table"><thead><tr><th style="width:40px">#</th>',c.forEach(g=>{u+=`<th>${g}</th>`}),u+='<th style="width:50px"></th></tr></thead><tbody>',d.forEach((g,x)=>{u+=`<tr><td style="color:#6c7086">${x+1}</td>`,g.forEach((E,R)=>{u+=`<td><input data-row="${x+1}" data-col="${R}" value="${(E??"").toString().replace(/"/g,"&quot;")}"></td>`}),u+=`<td style="text-align:center"><button class="of-btn of-btn-danger of-btn-sm" data-delrow="${x+1}">删</button></td></tr>`}),u+='<tr><td style="color:#6c7086">+</td>',c.forEach((g,x)=>{u+=`<td><input data-newcol="${x}" placeholder="${g}"></td>`}),u+='<td style="text-align:center"><button class="of-btn of-btn-ok of-btn-sm" id="of-tbl-addrow">加</button></td></tr>',u+="</tbody></table></div>",a.innerHTML=u,a.querySelectorAll("[data-row]").forEach(g=>{g.addEventListener("change",()=>{let x=parseInt(g.getAttribute("data-row"),10),E=parseInt(g.getAttribute("data-col"),10);lr(r,{rowId:x,colIndex:E,value:g.value})})}),a.querySelectorAll("[data-delrow]").forEach(g=>{g.addEventListener("click",()=>{let x=parseInt(g.getAttribute("data-delrow"),10);confirm(`删除第 ${x} 行？`)&&(dr(r,x),L())})});let v=a.querySelector("#of-tbl-addrow");v&&v.addEventListener("click",()=>{let g=[];if(a.querySelectorAll("[data-newcol]").forEach(x=>{g.push(x.value)}),g.every(x=>!x)){toastr?.warning?.("行内容为空");return}cr(r,g.map(x=>x||null)),L()});let f=a.querySelector("#of-tbl-refresh");f&&f.addEventListener("click",()=>L())}s.addEventListener("click",l=>{let c=l.target.closest("[data-key]");c&&(r=c.getAttribute("data-key"),o(),i())}),o(),i()}function cs(t){let e=M(),n=Y(e),r=n.length>0?`sheet_${n[0].uid}`:"",s="meta";t.innerHTML='<div class="of-split"><div class="of-sidelist" id="of-cfg-list"></div><div style="flex:1;overflow:auto;padding:12px" id="of-cfg-edit"></div></div>';let a=t.querySelector("#of-cfg-list"),o=t.querySelector("#of-cfg-edit");function i(){let d=n.map(u=>`<button class="of-sidelist-btn${`sheet_${u.uid}`===r?" active":""}" data-key="sheet_${u.uid}">${u.name}${u.updateConfig.group?`<span style="color:#6c7086">（${u.updateConfig.group}）</span>`:""}</button>`).join("");d+='<div style="border-top:1px solid #313244;margin-top:8px;padding-top:8px"><div class="of-sidelist-add" id="of-cfg-import">导入样例模板</div></div>',a.innerHTML=d}function l(){let d=e.sheets[r];if(!d){o.innerHTML='<p class="of-muted">选择左侧一张表，或导入样例模板。</p>';return}let u=["meta","source","config"].map(v=>`<button class="of-tab${s===v?" active":""}" data-tab="${v}">${v==="meta"?"元信息":v==="source"?"源数据":"填表参数"}</button>`).join("");o.innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><div class="of-h2">${d.name}</div><div class="of-tabs">${u}</div><button class="of-btn of-btn-danger of-btn-sm" id="of-cfg-del" style="margin-left:auto">删除此表</button></div><div id="of-cfg-body"></div>`,c(d)}function c(d){let u=o.querySelector("#of-cfg-body");if(s==="meta")u.innerHTML=`<div style="max-width:520px">
+  `;let n=t.querySelector("#of-chat-list"),r=t.querySelector("#of-chat-input"),s=t.querySelector("#of-chat-send"),a=t.querySelector("#of-chat-stop");function o(f){Oe.isGenerating=f,s.disabled=f,a.style.display=f?"":"none"}function i(){let f=Oe.messages;if(f.length===0){n.innerHTML='<div style="text-align:center;color:#6c7086;margin-top:32px;font-size:13px">（还没有引导对话。发一句话开始，或回「开局」页选其他开局方式。）</div>';return}n.innerHTML=f.map(m=>{let b=(m.message||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"),T=m.is_user,k=T?"of-msg-user":"of-msg-ai",q=T?"玩家":"引导 AI",W=T?`<button class="of-btn of-btn-ghost of-btn-sm" data-del="${m.message_id}">删</button>`:`<button class="of-btn of-btn-ghost of-btn-sm" data-reroll="${m.message_id}" ${Oe.isGenerating?"disabled":""}>重新生成</button> <button class="of-btn of-btn-ghost of-btn-sm" data-del="${m.message_id}">删</button>`;return`<div class="of-msg ${k}"><div class="of-msg-head"><span class="of-msg-name">${q} · #${m.message_id}</span><span class="of-msg-actions">${W}</span></div><div style="font-family:ui-monospace,monospace">${b}</div></div>`}).join(""),n.scrollTop=n.scrollHeight}i();let l=null;function c(){l?.remove(),l=null}let d=e.onStreamUpdate?.(f=>{l||(l=document.createElement("div"),l.className="of-msg of-msg-ai of-streaming",l.innerHTML='<div class="of-msg-head"><span class="of-msg-name">引导 AI · 生成中…</span></div><div class="of-stream-text" style="font-family:ui-monospace,monospace;white-space:pre-wrap;word-break:break-word"></div>',n.appendChild(l));let m=l.querySelector(".of-stream-text");m.textContent=f||"…",n.scrollTop=n.scrollHeight});a.addEventListener("click",()=>{e.stop?.()||toastr?.warning?.("当前没有可停止的生成")}),t.querySelector("#of-chat-preset").addEventListener("click",async()=>{let f=Qt();if(!f?.opening?.trim()){toastr?.warning?.("还没有预设开场白：请先到「原预设开局」面板走一遍流程生成");return}if(confirm(`把「${f.character}」（${f.gender||"男"}）线的开场白写入第 0 楼？
+（会覆盖第 0 楼现有内容，{{user}} 宏由酒馆自动替换）`))try{await Xt(f.opening),toastr?.success?.("开场白已注入第 0 楼")}catch(m){toastr?.error?.("注入失败："+m.message)}}),n.addEventListener("click",async f=>{let m=f.target,b=m.closest("[data-reroll]"),T=m.closest("[data-del]");if(b){o(!0);try{await e.reroll(parseInt(b.getAttribute("data-reroll"),10))}finally{o(!1),c(),Ge(e),i()}}else if(T){let k=parseInt(T.getAttribute("data-del"),10);if(!confirm("删除这条消息？（只删引导会话里的，不影响酒馆楼层）"))return;await e.delete(k),Ge(e),i()}});async function u(){let f=r.value.trim();if(!(!f||Oe.isGenerating)){r.value="",o(!0);try{await e.sendMessage(f)}finally{o(!1),c(),Ge(e),i()}}}s.addEventListener("click",()=>{u()}),r.addEventListener("keydown",f=>{f.key==="Enter"&&!f.shiftKey&&(f.preventDefault(),u())});let h=e.onMessagesChanged(()=>{Ge(e),i()});t._ofDispose=()=>{h(),d?.()}}function As(t){let e=M(),n=J(e),r=n.length>0?`sheet_${n[0].uid}`:"";t.innerHTML='<div class="of-split"><div class="of-sidelist" id="of-tbl-list"></div><div style="flex:1;overflow:auto;padding:12px" id="of-tbl-edit"></div></div>';let s=t.querySelector("#of-tbl-list"),a=t.querySelector("#of-tbl-edit");function o(){if(n.length===0){s.innerHTML='<div style="padding:12px;color:#6c7086;font-size:12px">（无表。到"表结构/配置"页导入模板或新增表。）</div>';return}s.innerHTML=n.map(l=>`<button class="of-sidelist-btn${`sheet_${l.uid}`===r?" active":""}" data-key="sheet_${l.uid}">${l.name}</button>`).join("")}function i(){let l=e.sheets[r];if(!l){a.innerHTML='<p class="of-muted">选择左侧一张表查看 / 修改数据。</p>';return}let c=l.headers,d=l.rows,u=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><div class="of-h2" style="margin:0">${l.name}<span class="of-muted" style="font-size:12px;margin-left:8px">uid: ${l.uid} · ${d.length} 行</span></div><button class="of-btn of-btn-ghost of-btn-sm" id="of-tbl-refresh">刷新</button></div>`;l.purpose&&(u+=`<div class="of-hint" style="margin-bottom:10px">作用：${l.purpose}</div>`),u+='<div style="overflow-x:auto"><table class="of-table"><thead><tr><th style="width:40px">#</th>',c.forEach(m=>{u+=`<th>${m}</th>`}),u+='<th style="width:50px"></th></tr></thead><tbody>',d.forEach((m,b)=>{u+=`<tr><td style="color:#6c7086">${b+1}</td>`,m.forEach((T,k)=>{u+=`<td><input data-row="${b+1}" data-col="${k}" value="${(T??"").toString().replace(/"/g,"&quot;")}"></td>`}),u+=`<td style="text-align:center"><button class="of-btn of-btn-danger of-btn-sm" data-delrow="${b+1}">删</button></td></tr>`}),u+='<tr><td style="color:#6c7086">+</td>',c.forEach((m,b)=>{u+=`<td><input data-newcol="${b}" placeholder="${m}"></td>`}),u+='<td style="text-align:center"><button class="of-btn of-btn-ok of-btn-sm" id="of-tbl-addrow">加</button></td></tr>',u+="</tbody></table></div>",a.innerHTML=u,a.querySelectorAll("[data-row]").forEach(m=>{m.addEventListener("change",()=>{let b=parseInt(m.getAttribute("data-row"),10),T=parseInt(m.getAttribute("data-col"),10);yr(r,{rowId:b,colIndex:T,value:m.value})})}),a.querySelectorAll("[data-delrow]").forEach(m=>{m.addEventListener("click",()=>{let b=parseInt(m.getAttribute("data-delrow"),10);confirm(`删除第 ${b} 行？`)&&(Er(r,b),C())})});let h=a.querySelector("#of-tbl-addrow");h&&h.addEventListener("click",()=>{let m=[];if(a.querySelectorAll("[data-newcol]").forEach(b=>{m.push(b.value)}),m.every(b=>!b)){toastr?.warning?.("行内容为空");return}vr(r,m.map(b=>b||null)),C()});let f=a.querySelector("#of-tbl-refresh");f&&f.addEventListener("click",()=>C())}s.addEventListener("click",l=>{let c=l.target.closest("[data-key]");c&&(r=c.getAttribute("data-key"),o(),i())}),o(),i()}function Ms(t){let e=M(),n=J(e),r=n.length>0?`sheet_${n[0].uid}`:"",s="meta";t.innerHTML='<div class="of-split"><div class="of-sidelist" id="of-cfg-list"></div><div style="flex:1;overflow:auto;padding:12px" id="of-cfg-edit"></div></div>';let a=t.querySelector("#of-cfg-list"),o=t.querySelector("#of-cfg-edit");function i(){let d=n.map(u=>`<button class="of-sidelist-btn${`sheet_${u.uid}`===r?" active":""}" data-key="sheet_${u.uid}">${u.name}${u.updateConfig.group?`<span style="color:#6c7086">（${u.updateConfig.group}）</span>`:""}</button>`).join("");d+='<div style="border-top:1px solid #313244;margin-top:8px;padding-top:8px"><div class="of-sidelist-add" id="of-cfg-import">导入样例模板</div></div>',a.innerHTML=d}function l(){let d=e.sheets[r];if(!d){o.innerHTML='<p class="of-muted">选择左侧一张表，或导入样例模板。</p>';return}let u=["meta","source","config"].map(h=>`<button class="of-tab${s===h?" active":""}" data-tab="${h}">${h==="meta"?"元信息":h==="source"?"源数据":"填表参数"}</button>`).join("");o.innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><div class="of-h2">${d.name}</div><div class="of-tabs">${u}</div><button class="of-btn of-btn-danger of-btn-sm" id="of-cfg-del" style="margin-left:auto">删除此表</button></div><div id="of-cfg-body"></div>`,c(d)}function c(d){let u=o.querySelector("#of-cfg-body");if(s==="meta")u.innerHTML=`<div style="max-width:520px">
         <label class="of-label">表名</label><input class="of-input" id="of-m-name" value="${d.name}">
         <div class="of-hint">显示在左侧列表和发给 AI 的表数据里，用中文。</div>
         <label class="of-label" style="margin-top:12px">作用（注释）</label><textarea class="of-textarea" id="of-m-purpose" rows="2">${d.purpose||""}</textarea>
@@ -722,45 +2918,45 @@ ${v}`)}}return console.info(`[开局框架] 世界书读取：${n.length} 本，
         <label class="of-label" style="margin-top:12px">列名（逗号分隔）</label><input class="of-input" id="of-m-headers" value="${d.headers.join(", ")}">
         <div class="of-hint">这张表有哪些列。改列数后已有行会自动对齐（多截少补空）。</div>
         <button class="of-btn" id="of-m-save" style="margin-top:12px">保存</button>
-      </div>`,u.querySelector("#of-m-save").addEventListener("click",()=>{let v=u.querySelector("#of-m-name").value,f=u.querySelector("#of-m-headers").value.split(",").map(x=>x.trim()).filter(Boolean),g=u.querySelector("#of-m-purpose").value;ur(r,{name:v,headers:f,purpose:g}),toastr?.success?.("已保存"),L()});else if(s==="source"){let v=d.sourceData;u.innerHTML=`<div style="max-width:640px">
+      </div>`,u.querySelector("#of-m-save").addEventListener("click",()=>{let h=u.querySelector("#of-m-name").value,f=u.querySelector("#of-m-headers").value.split(",").map(b=>b.trim()).filter(Boolean),m=u.querySelector("#of-m-purpose").value;br(r,{name:h,headers:f,purpose:m}),toastr?.success?.("已保存"),C()});else if(s==="source"){let h=d.sourceData;u.innerHTML=`<div style="max-width:640px">
         <div class="of-hint" style="margin-bottom:8px">这一页全是写给填表 AI 看的说明书，每次填表都会随表数据一起发给它。</div>
-        <label class="of-label">Note（列定义 + 维护规则）</label><textarea class="of-textarea" id="of-s-note" rows="5">${v.note||""}</textarea>
+        <label class="of-label">Note（列定义 + 维护规则）</label><textarea class="of-textarea" id="of-s-note" rows="5">${h.note||""}</textarea>
         <div class="of-hint">每列填什么、格式/取值范围是什么。写清楚 AI 才不会乱填。</div>
-        <label class="of-label" style="margin-top:12px">Insert 触发（什么时候加一行）</label><textarea class="of-textarea" id="of-s-insert" rows="3">${v.insertRule||""}</textarea>
-        <label class="of-label" style="margin-top:12px">Update 触发（什么时候改一行）</label><textarea class="of-textarea" id="of-s-update" rows="3">${v.updateRule||""}</textarea>
-        <label class="of-label" style="margin-top:12px">Delete 触发（什么时候删一行）</label><textarea class="of-textarea" id="of-s-delete" rows="3">${v.deleteRule||""}</textarea>
+        <label class="of-label" style="margin-top:12px">Insert 触发（什么时候加一行）</label><textarea class="of-textarea" id="of-s-insert" rows="3">${h.insertRule||""}</textarea>
+        <label class="of-label" style="margin-top:12px">Update 触发（什么时候改一行）</label><textarea class="of-textarea" id="of-s-update" rows="3">${h.updateRule||""}</textarea>
+        <label class="of-label" style="margin-top:12px">Delete 触发（什么时候删一行）</label><textarea class="of-textarea" id="of-s-delete" rows="3">${h.deleteRule||""}</textarea>
         <div class="of-hint">不想让 AI 做某类操作就写「禁止。」</div>
         <button class="of-btn" id="of-s-save" style="margin-top:12px">保存</button>
-      </div>`,u.querySelector("#of-s-save").addEventListener("click",()=>{pr(r,{note:u.querySelector("#of-s-note").value,insertRule:u.querySelector("#of-s-insert").value,updateRule:u.querySelector("#of-s-update").value,deleteRule:u.querySelector("#of-s-delete").value}),toastr?.success?.("已保存")})}else{let v=d.updateConfig;u.innerHTML=`<div style="max-width:560px;font-size:13px">
-        <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="of-c-enabled" ${v.enabled?"checked":""}> 参与自动填表</label>
+      </div>`,u.querySelector("#of-s-save").addEventListener("click",()=>{_r(r,{note:u.querySelector("#of-s-note").value,insertRule:u.querySelector("#of-s-insert").value,updateRule:u.querySelector("#of-s-update").value,deleteRule:u.querySelector("#of-s-delete").value}),toastr?.success?.("已保存")})}else{let h=d.updateConfig;u.innerHTML=`<div style="max-width:560px;font-size:13px">
+        <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="of-c-enabled" ${h.enabled?"checked":""}> 参与自动填表</label>
         <div class="of-hint">关掉后这张表不参与自动填表（表格数据页仍可手动编辑）。</div>
 
-        <label class="of-label" style="margin-top:14px">填表分组</label><input class="of-input" id="of-c-group" value="${(v.group||"").replace(/"/g,"&quot;")}" placeholder="留空 = 默认组">
+        <label class="of-label" style="margin-top:14px">填表分组</label><input class="of-input" id="of-c-group" value="${(h.group||"").replace(/"/g,"&quot;")}" placeholder="留空 = 默认组">
         <div class="of-hint">组名相同的表会合并成<b>一次</b>请求，由同一个 AI 一起填；不同组名的表各自单独发一次请求。重要/复杂的表（如纪要表）单独起个组名，就能不和别的表混在一起。</div>
 
-        <label class="of-label" style="margin-top:14px">读取对话轮数</label><input class="of-input" type="number" id="of-c-rounds" value="${v.contextRounds}">
+        <label class="of-label" style="margin-top:14px">读取对话轮数</label><input class="of-input" type="number" id="of-c-rounds" value="${h.contextRounds}">
         <div class="of-hint">AI 填这张表时能往回看几轮对话。1 轮 = 你发一句 + AI 回一句。</div>
 
-        <label class="of-label" style="margin-top:14px">填表频率（每 N 条 AI 回复填一次）</label><input class="of-input" type="number" id="of-c-freq" value="${v.updateFrequency}">
+        <label class="of-label" style="margin-top:14px">填表频率（每 N 条 AI 回复填一次）</label><input class="of-input" type="number" id="of-c-freq" value="${h.updateFrequency}">
         <div class="of-hint">填 1 = 每条 AI 回复都填；填 2 = 隔一条填一次；填 999 = 基本不自动填。</div>
 
-        <label class="of-label" style="margin-top:14px">跳过最近楼层</label><input class="of-input" type="number" id="of-c-skip" value="${v.skipFloors}">
+        <label class="of-label" style="margin-top:14px">跳过最近楼层</label><input class="of-input" type="number" id="of-c-skip" value="${h.skipFloors}">
         <div class="of-hint">最近 N 条消息不参与本次填表（比如刚生成还没读完）。</div>
 
-        <label class="of-label" style="margin-top:14px">只发最近 N 行（-1 = 全部行）</label><input class="of-input" type="number" id="of-c-latest" value="${v.sendLatestRows}">
+        <label class="of-label" style="margin-top:14px">只发最近 N 行（-1 = 全部行）</label><input class="of-input" type="number" id="of-c-latest" value="${h.sendLatestRows}">
         <div class="of-hint">行数很多的表（如纪要表）可以只发最近 10 行，省 token。</div>
 
-        <label class="of-label" style="margin-top:14px">自定义行渲染模板（高级，可留空）</label><textarea class="of-textarea" id="of-c-tpl" rows="2">${v.sendRowsTemplate||""}</textarea>
+        <label class="of-label" style="margin-top:14px">自定义行渲染模板（高级，可留空）</label><textarea class="of-textarea" id="of-c-tpl" rows="2">${h.sendRowsTemplate||""}</textarea>
         <div class="of-hint">留空用默认格式（行号 + 逗号分隔）。可用变量：{{row_id}} {{cells}} {{col_0}} {{列名}}。</div>
 
-        <label class="of-label" style="margin-top:14px">正文提取标签</label><textarea class="of-textarea" id="of-c-ex" rows="2">${v.extractTags||""}</textarea>
+        <label class="of-label" style="margin-top:14px">正文提取标签</label><textarea class="of-textarea" id="of-c-ex" rows="2">${h.extractTags||""}</textarea>
         <div class="of-hint">只把「开始|结束」之间的正文发给这张表，一对写一行。留空 = 全部正文。例：正文被 <code>&lt;content&gt;…&lt;/content&gt;</code> 包着，就填 <code>&lt;content&gt;|&lt;/content&gt;</code>（会自动取最后一对）。</div>
 
-        <label class="of-label" style="margin-top:14px">正文排除标签</label><textarea class="of-textarea" id="of-c-exc" rows="2">${v.excludeTags||""}</textarea>
+        <label class="of-label" style="margin-top:14px">正文排除标签</label><textarea class="of-textarea" id="of-c-exc" rows="2">${h.excludeTags||""}</textarea>
         <div class="of-hint">把「开始|结束」之间的内容从正文里删掉再发（如思考过程、OOC）。</div>
 
         <button class="of-btn" id="of-c-save" style="margin-top:14px">保存</button>
-      </div>`,u.querySelector("#of-c-save").addEventListener("click",()=>{fr(r,{enabled:u.querySelector("#of-c-enabled").checked,group:u.querySelector("#of-c-group").value.trim(),contextRounds:parseInt(u.querySelector("#of-c-rounds").value,10),updateFrequency:parseInt(u.querySelector("#of-c-freq").value,10),skipFloors:parseInt(u.querySelector("#of-c-skip").value,10),sendLatestRows:parseInt(u.querySelector("#of-c-latest").value,10),sendRowsTemplate:u.querySelector("#of-c-tpl").value,extractTags:u.querySelector("#of-c-ex").value,excludeTags:u.querySelector("#of-c-exc").value}),toastr?.success?.("已保存"),i()})}}a.addEventListener("click",d=>{let u=d.target.closest("[data-key]");if(u){r=u.getAttribute("data-key"),s="meta",i(),l();return}if(d.target.id==="of-cfg-import"){if(!confirm("导入样例模板会清空当前所有表数据，继续？"))return;Ae(JSON.parse(Dt)),L(),toastr?.success?.("已导入样例模板")}}),o.addEventListener("click",d=>{let u=d.target.closest("[data-tab]");if(u){s=u.getAttribute("data-tab"),l();return}if(d.target.id==="of-cfg-del"){if(!confirm("删除整张表？数据一并清除。"))return;gr(r),L()}}),i(),l()}function ds(t){let e=I(),n=e.fillApi,r=e.dialogueApi,s=e.globalDefaults;t.innerHTML=`<div style="padding:16px;max-width:680px">
+      </div>`,u.querySelector("#of-c-save").addEventListener("click",()=>{xr(r,{enabled:u.querySelector("#of-c-enabled").checked,group:u.querySelector("#of-c-group").value.trim(),contextRounds:parseInt(u.querySelector("#of-c-rounds").value,10),updateFrequency:parseInt(u.querySelector("#of-c-freq").value,10),skipFloors:parseInt(u.querySelector("#of-c-skip").value,10),sendLatestRows:parseInt(u.querySelector("#of-c-latest").value,10),sendRowsTemplate:u.querySelector("#of-c-tpl").value,extractTags:u.querySelector("#of-c-ex").value,excludeTags:u.querySelector("#of-c-exc").value}),toastr?.success?.("已保存"),i()})}}a.addEventListener("click",d=>{let u=d.target.closest("[data-key]");if(u){r=u.getAttribute("data-key"),s="meta",i(),l();return}if(d.target.id==="of-cfg-import"){if(!confirm("导入样例模板会清空当前所有表数据，继续？"))return;ce(JSON.parse(Wt)),C(),toastr?.success?.("已导入样例模板")}}),o.addEventListener("click",d=>{let u=d.target.closest("[data-tab]");if(u){s=u.getAttribute("data-tab"),l();return}if(d.target.id==="of-cfg-del"){if(!confirm("删除整张表？数据一并清除。"))return;wr(r),C()}}),i(),l()}function Cs(t){let e=D(),n=e.fillApi,r=e.dialogueApi,s=e.globalDefaults;t.innerHTML=`<div style="padding:16px;max-width:680px">
     <div class="of-h2" style="color:#89b4fa">界面</div>
     <label style="display:flex;align-items:center;gap:8px;margin-top:8px">
       <input type="checkbox" id="of-u-toggle"> 显示悬浮按钮（🎬，可拖拽移动）
@@ -856,14 +3052,14 @@ ${v}`)}}return console.info(`[开局框架] 世界书读取：${n.length} 本，
     <div class="of-hint">开着 = 每条 AI 回复后自动按各表的频率和分组填表；关了只能在「表格数据」页手动填。</div>
     <label class="of-label" style="margin-top:12px">失败重试次数</label><input class="of-input" type="number" id="of-s-retry" value="${e.maxRetries}" style="width:120px">
     <div class="of-hint">某次请求失败时静默重试几次，填 0 = 不重试。</div>
-  </div>`;let a=t.querySelector("#of-u-toggle");a.checked=e.floatingToggleEnabled,a.addEventListener("change",()=>{Kn(a.checked),toastr?.info?.(a.checked?"已显示悬浮按钮":"已隐藏悬浮按钮（可在酒馆扩展设置里恢复）")});let o=t.querySelector("#of-a-mode");o.addEventListener("change",()=>{t.querySelector("#of-a-custom").style.display=o.value==="custom"?"":"none"}),t.querySelector("#of-a-save").addEventListener("click",()=>{let u=o.value==="tavern"?"tavern":"custom",v=t.querySelector("#of-a-stream").checked;u==="custom"?Ze({fillApi:{...n,mode:u,stream:v,proxyPreset:t.querySelector("#of-a-proxy").value,apiUrl:t.querySelector("#of-a-url").value,apiKey:t.querySelector("#of-a-key").value,model:t.querySelector("#of-a-model").value,temperature:parseFloat(t.querySelector("#of-a-temp").value)||.6,maxTokens:parseInt(t.querySelector("#of-a-max").value,10)||2048,source:t.querySelector("#of-a-src").value||"openai"}}):Ze({fillApi:{...n,mode:u,stream:v}}),toastr?.success?.(u==="tavern"?"填表已切换为跟随酒馆当前 API":"已保存发送 API 配置（自定义）")});let i=t.querySelector("#of-d-mode");i.addEventListener("change",()=>{t.querySelector("#of-d-custom").style.display=i.value==="custom"?"":"none"}),t.querySelector("#of-d-save").addEventListener("click",()=>{let u=i.value==="custom"?"custom":"tavern";u==="custom"?ln({mode:u,proxyPreset:t.querySelector("#of-d-proxy").value,apiUrl:t.querySelector("#of-d-url").value,apiKey:t.querySelector("#of-d-key").value,model:t.querySelector("#of-d-model").value,temperature:parseFloat(t.querySelector("#of-d-temp").value)||.7,maxTokens:parseInt(t.querySelector("#of-d-max").value,10)||2048,source:t.querySelector("#of-d-src").value||"openai"}):ln({mode:u}),Ce(),toastr?.success?.(u==="custom"?"已保存引导对话 API（自定义）":"引导对话已切换为跟随酒馆当前 API")}),t.querySelector("#of-g-save").addEventListener("click",()=>{Ze({globalDefaults:{...s,contextRounds:parseInt(t.querySelector("#of-g-rounds").value,10)||3,updateFrequency:parseInt(t.querySelector("#of-g-freq").value,10)||1,skipFloors:parseInt(t.querySelector("#of-g-skip").value,10)||0,extractTags:t.querySelector("#of-g-ex").value,excludeTags:t.querySelector("#of-g-exc").value}}),toastr?.success?.("已保存全局默认")});let l=t.querySelector("#of-s-auto"),c=t.querySelector("#of-s-retry"),d=()=>{A("autoFillEnabled",l.checked),A("maxRetries",parseInt(c.value,10)||0),l.checked?At():Mt(),toastr?.success?.("已保存（自动填表"+(l.checked?"已开启":"已关闭")+"）")};l.addEventListener("change",d),c.addEventListener("change",d)}function us(t){let e=B(),n=e.promptTemplate.segments.map(i=>({...i})),r=e.promptTemplate.instructions;t.innerHTML=`<div style="padding:16px">
+  </div>`;let a=t.querySelector("#of-u-toggle");a.checked=e.floatingToggleEnabled,a.addEventListener("change",()=>{lr(a.checked),toastr?.info?.(a.checked?"已显示悬浮按钮":"已隐藏悬浮按钮（可在酒馆扩展设置里恢复）")});let o=t.querySelector("#of-a-mode");o.addEventListener("change",()=>{t.querySelector("#of-a-custom").style.display=o.value==="custom"?"":"none"}),t.querySelector("#of-a-save").addEventListener("click",()=>{let u=o.value==="tavern"?"tavern":"custom",h=t.querySelector("#of-a-stream").checked;u==="custom"?Be({fillApi:{...n,mode:u,stream:h,proxyPreset:t.querySelector("#of-a-proxy").value,apiUrl:t.querySelector("#of-a-url").value,apiKey:t.querySelector("#of-a-key").value,model:t.querySelector("#of-a-model").value,temperature:parseFloat(t.querySelector("#of-a-temp").value)||.6,maxTokens:parseInt(t.querySelector("#of-a-max").value,10)||2048,source:t.querySelector("#of-a-src").value||"openai"}}):Be({fillApi:{...n,mode:u,stream:h}}),toastr?.success?.(u==="tavern"?"填表已切换为跟随酒馆当前 API":"已保存发送 API 配置（自定义）")});let i=t.querySelector("#of-d-mode");i.addEventListener("change",()=>{t.querySelector("#of-d-custom").style.display=i.value==="custom"?"":"none"}),t.querySelector("#of-d-save").addEventListener("click",()=>{let u=i.value==="custom"?"custom":"tavern";u==="custom"?yn({mode:u,proxyPreset:t.querySelector("#of-d-proxy").value,apiUrl:t.querySelector("#of-d-url").value,apiKey:t.querySelector("#of-d-key").value,model:t.querySelector("#of-d-model").value,temperature:parseFloat(t.querySelector("#of-d-temp").value)||.7,maxTokens:parseInt(t.querySelector("#of-d-max").value,10)||2048,source:t.querySelector("#of-d-src").value||"openai"}):yn({mode:u}),Ne(),toastr?.success?.(u==="custom"?"已保存引导对话 API（自定义）":"引导对话已切换为跟随酒馆当前 API")}),t.querySelector("#of-g-save").addEventListener("click",()=>{Be({globalDefaults:{...s,contextRounds:parseInt(t.querySelector("#of-g-rounds").value,10)||3,updateFrequency:parseInt(t.querySelector("#of-g-freq").value,10)||1,skipFloors:parseInt(t.querySelector("#of-g-skip").value,10)||0,extractTags:t.querySelector("#of-g-ex").value,excludeTags:t.querySelector("#of-g-exc").value}}),toastr?.success?.("已保存全局默认")});let l=t.querySelector("#of-s-auto"),c=t.querySelector("#of-s-retry"),d=()=>{A("autoFillEnabled",l.checked),A("maxRetries",parseInt(c.value,10)||0),l.checked?It():Ht(),toastr?.success?.("已保存（自动填表"+(l.checked?"已开启":"已关闭")+"）")};l.addEventListener("change",d),c.addEventListener("change",d)}function Ds(t){let e=B(),n=e.promptTemplate.segments.map(i=>({...i})),r=e.promptTemplate.instructions;t.innerHTML=`<div style="padding:16px">
     <div style="display:flex;align-items:center;margin-bottom:12px"><div class="of-h2">提示词模板</div><button class="of-btn of-btn-ghost of-btn-sm" id="of-pt-reset" style="margin-left:auto">恢复默认</button></div>
     <div class="of-hint" style="margin-bottom:12px">每次填表发给 AI 的完整提示词，由下面这些「段」按顺序拼成。每段里的占位符会被替换成实际内容；<b>ON/OFF</b> 控制这段发不发，↑↓ 调整顺序，可以随意添加、删除段。</div>
 
     <div class="of-card" style="margin-bottom:12px">
       <div class="of-h2" style="font-size:13px">可用占位符</div>
       <table class="of-table"><tbody>
-        ${qn.map(i=>`<tr><td style="width:190px"><code style="color:#a6e3a1">${i.name}</code></td><td style="color:#cdd6f4">${i.desc}</td></tr>`).join("")}
+        ${Gn.map(i=>`<tr><td style="width:190px"><code style="color:#a6e3a1">${i.name}</code></td><td style="color:#cdd6f4">${i.desc}</td></tr>`).join("")}
       </tbody></table>
       <div class="of-hint" style="margin-top:6px">写错的占位符会原样保留在提示词里，方便发现拼写错误。</div>
     </div>
@@ -890,10 +3086,10 @@ ${v}`)}}return console.info(`[开局框架] 世界书读取：${n.length} 本，
         </div>
         <textarea class="of-textarea" data-content="${l}" rows="3" placeholder="这段的内容，可用上面列表里的占位符">${(i.content||"").replace(/</g,"&lt;")}</textarea>
       </div>
-    `).join("")}a();function o(){r=t.querySelector("#of-pt-instr").value,yr({segments:n.map(i=>({...i})),instructions:r}),toastr?.success?.("已保存")}s.addEventListener("click",i=>{let l=i.target,c=l.closest("[data-up]"),d=l.closest("[data-down]"),u=l.closest("[data-toggle]"),v=l.closest("[data-delseg]");if(c){let f=parseInt(c.getAttribute("data-up"),10);f>0&&([n[f-1],n[f]]=[n[f],n[f-1]],o(),a())}if(d){let f=parseInt(d.getAttribute("data-down"),10);f<n.length-1&&([n[f+1],n[f]]=[n[f],n[f+1]],o(),a())}if(u){let f=parseInt(u.getAttribute("data-toggle"),10);n[f].enabled=!n[f].enabled,o(),a()}if(v){let f=parseInt(v.getAttribute("data-delseg"),10),g=n[f]?.note||n[f]?.role||"这一段";if(!confirm(`删除「${g}」？`))return;n.splice(f,1),o(),a()}}),s.addEventListener("change",i=>{let l=i.target,c=l.closest("[data-role]"),d=l.closest("[data-note]");c&&(n[parseInt(c.getAttribute("data-role"),10)].role=c.value,o()),d&&(n[parseInt(d.getAttribute("data-note"),10)].note=d.value,o())}),s.querySelectorAll("[data-content]").forEach(i=>{i.addEventListener("blur",()=>{let l=parseInt(i.getAttribute("data-content"),10);n[l].content=i.value,o()})}),t.querySelector("#of-pt-instr").addEventListener("blur",o),t.querySelector("#of-pt-add").addEventListener("click",()=>{n.push({role:"system",content:"",enabled:!0,note:""}),o(),a(),s.lastElementChild?.scrollIntoView({behavior:"smooth",block:"center"})}),t.querySelector("#of-pt-reset").addEventListener("click",()=>{if(!confirm("恢复默认提示词模板？当前自定义（含添加/删除的段）将丢失。"))return;vr(),toastr?.info?.("已恢复默认");let i=B();n.splice(0,n.length,...i.promptTemplate.segments.map(l=>({...l}))),r=i.promptTemplate.instructions,t.querySelector("#of-pt-instr").value=r,a()})}function ps(t){let e=I(),n=Ve();t.innerHTML=`<div style="padding:16px;max-width:680px">
+    `).join("")}a();function o(){r=t.querySelector("#of-pt-instr").value,Rr({segments:n.map(i=>({...i})),instructions:r}),toastr?.success?.("已保存")}s.addEventListener("click",i=>{let l=i.target,c=l.closest("[data-up]"),d=l.closest("[data-down]"),u=l.closest("[data-toggle]"),h=l.closest("[data-delseg]");if(c){let f=parseInt(c.getAttribute("data-up"),10);f>0&&([n[f-1],n[f]]=[n[f],n[f-1]],o(),a())}if(d){let f=parseInt(d.getAttribute("data-down"),10);f<n.length-1&&([n[f+1],n[f]]=[n[f],n[f+1]],o(),a())}if(u){let f=parseInt(u.getAttribute("data-toggle"),10);n[f].enabled=!n[f].enabled,o(),a()}if(h){let f=parseInt(h.getAttribute("data-delseg"),10),m=n[f]?.note||n[f]?.role||"这一段";if(!confirm(`删除「${m}」？`))return;n.splice(f,1),o(),a()}}),s.addEventListener("change",i=>{let l=i.target,c=l.closest("[data-role]"),d=l.closest("[data-note]");c&&(n[parseInt(c.getAttribute("data-role"),10)].role=c.value,o()),d&&(n[parseInt(d.getAttribute("data-note"),10)].note=d.value,o())}),s.querySelectorAll("[data-content]").forEach(i=>{i.addEventListener("blur",()=>{let l=parseInt(i.getAttribute("data-content"),10);n[l].content=i.value,o()})}),t.querySelector("#of-pt-instr").addEventListener("blur",o),t.querySelector("#of-pt-add").addEventListener("click",()=>{n.push({role:"system",content:"",enabled:!0,note:""}),o(),a(),s.lastElementChild?.scrollIntoView({behavior:"smooth",block:"center"})}),t.querySelector("#of-pt-reset").addEventListener("click",()=>{if(!confirm("恢复默认提示词模板？当前自定义（含添加/删除的段）将丢失。"))return;Lr(),toastr?.info?.("已恢复默认");let i=B();n.splice(0,n.length,...i.promptTemplate.segments.map(l=>({...l}))),r=i.promptTemplate.instructions,t.querySelector("#of-pt-instr").value=r,a()})}function Ps(t){let e=D(),n=ze();t.innerHTML=`<div style="padding:16px;max-width:680px">
     <div style="display:flex;align-items:center;margin-bottom:4px">
       <div class="of-h1" style="margin:0">工具</div>
-      <span class="of-badge of-badge-idle" style="margin-left:10px">开局框架 v${rt}</span>
+      <span class="of-badge of-badge-idle" style="margin-left:10px">开局框架 v${lt}</span>
     </div>
     <div class="of-hint" style="margin-bottom:16px">手动填表、楼层变量同步、清理等实用操作都在这一页。</div>
 
@@ -932,8 +3128,8 @@ ${v}`)}}return console.info(`[开局框架] 世界书读取：${n.length} 本，
       </div>
       <div class="of-hint" id="of-tool-clear-state" style="margin-top:6px"></div>
     </div>
-  </div>`;let r=t.querySelector("#of-tool-fill"),s=t.querySelector("#of-tool-fill-state");r.addEventListener("click",async()=>{if($r()){toastr?.warning?.("正在填表中，请稍候");return}r.disabled=!0,s.textContent="填表中…";try{await mn({reason:"manual"})}finally{r.disabled=!1,s.textContent=""}});let a=t.querySelector("#of-tool-autosync");a.checked=e.autoSyncEnabled,a.addEventListener("change",()=>{Ir(a.checked),toastr?.success?.(a.checked?"已开启自动同步":"已关闭自动同步")});let o=t.querySelector("#of-tool-sync"),i=t.querySelector("#of-tool-sync-state");o.addEventListener("click",async()=>{o.disabled=!0,i.textContent="同步中…";let u=await cn();o.disabled=!1,u.ok?(i.textContent=`已写入第 ${u.floor} 楼（${u.tables} 张表）`,toastr?.success?.(`已同步 ${u.tables} 张表到第 ${u.floor} 楼变量`)):(i.textContent="",toastr?.error?.("同步失败："+(u.error||"未知错误")))});let l=t.querySelector("#of-tool-marker");l.checked=e.statusPlaceholderEnabled,l.addEventListener("change",()=>{Nr(l.checked),toastr?.success?.(l.checked?"已开启状态栏标记":"已关闭状态栏标记")});let c=t.querySelector("#of-tool-clear"),d=t.querySelector("#of-tool-clear-state");c.addEventListener("click",async()=>{let u=parseInt(t.querySelector("#of-tool-clear-from").value,10),v=parseInt(t.querySelector("#of-tool-clear-to").value,10);if(isNaN(u)||isNaN(v)){toastr?.warning?.("请填写楼层范围");return}if(!confirm(`清除第 ${Math.min(u,v)}～${Math.max(u,v)} 楼的同步数据？（只删 stat_data.开局框架，不动消息内容）`))return;c.disabled=!0,d.textContent="清除中…";let f=await Ar(u,v);c.disabled=!1,d.textContent=`已扫描 ${f.scanned} 楼，清除 ${f.cleared} 楼的同步数据`,toastr?.success?.(`已清除 ${f.cleared} 楼的同步数据`)})}var Tn=[{name:"start",label:"开局",icon:"🎬",order:5,render:os},{name:"chat",label:"AI 对话",icon:"💬",order:10,render:is},{name:"tables",label:"表格数据",icon:"📋",order:20,render:ls},{name:"sheetconf",label:"表结构/配置",icon:"⚙️",order:30,render:cs},{name:"settings",label:"设置",icon:"🔌",order:40,render:ds},{name:"prompt",label:"提示词模板",icon:"📝",order:50,render:us},{name:"tools",label:"工具",icon:"🧰",order:90,render:ps}],En="start",ne=null,jt=null,Nt=!1;function fs(){let t=ne?._ofDispose;if(typeof t=="function")try{t()}catch(e){console.warn("[开局框架面板] 页面清理失败",e)}}function ms(t){t.className="of-panel",t.innerHTML=`
+  </div>`;let r=t.querySelector("#of-tool-fill"),s=t.querySelector("#of-tool-fill-state");r.addEventListener("click",async()=>{if(Wr()){toastr?.warning?.("正在填表中，请稍候");return}r.disabled=!0,s.textContent="填表中…";try{await Sn({reason:"manual"})}finally{r.disabled=!1,s.textContent=""}});let a=t.querySelector("#of-tool-autosync");a.checked=e.autoSyncEnabled,a.addEventListener("change",()=>{Ur(a.checked),toastr?.success?.(a.checked?"已开启自动同步":"已关闭自动同步")});let o=t.querySelector("#of-tool-sync"),i=t.querySelector("#of-tool-sync-state");o.addEventListener("click",async()=>{o.disabled=!0,i.textContent="同步中…";let u=await vn();o.disabled=!1,u.ok?(i.textContent=`已写入第 ${u.floor} 楼（${u.tables} 张表）`,toastr?.success?.(`已同步 ${u.tables} 张表到第 ${u.floor} 楼变量`)):(i.textContent="",toastr?.error?.("同步失败："+(u.error||"未知错误")))});let l=t.querySelector("#of-tool-marker");l.checked=e.statusPlaceholderEnabled,l.addEventListener("change",()=>{Br(l.checked),toastr?.success?.(l.checked?"已开启状态栏标记":"已关闭状态栏标记")});let c=t.querySelector("#of-tool-clear"),d=t.querySelector("#of-tool-clear-state");c.addEventListener("click",async()=>{let u=parseInt(t.querySelector("#of-tool-clear-from").value,10),h=parseInt(t.querySelector("#of-tool-clear-to").value,10);if(isNaN(u)||isNaN(h)){toastr?.warning?.("请填写楼层范围");return}if(!confirm(`清除第 ${Math.min(u,h)}～${Math.max(u,h)} 楼的同步数据？（只删 stat_data.开局框架，不动消息内容）`))return;c.disabled=!0,d.textContent="清除中…";let f=await Nr(u,h);c.disabled=!1,d.textContent=`已扫描 ${f.scanned} 楼，清除 ${f.cleared} 楼的同步数据`,toastr?.success?.(`已清除 ${f.cleared} 楼的同步数据`)})}var Hn=[{name:"preset",label:"原预设开局",icon:"📜",order:3,render:Ls},{name:"start",label:"开局",icon:"🎬",order:5,render:gs},{name:"chat",label:"AI 对话",icon:"💬",order:10,render:ks},{name:"tables",label:"表格数据",icon:"📋",order:20,render:As},{name:"sheetconf",label:"表结构/配置",icon:"⚙️",order:30,render:Ms},{name:"settings",label:"设置",icon:"🔌",order:40,render:Cs},{name:"prompt",label:"提示词模板",icon:"📝",order:50,render:Ds},{name:"tools",label:"工具",icon:"🧰",order:90,render:Ps}],On="start",de=null,Zt=null,Bt=!1;function Is(){let t=de?._ofDispose;if(typeof t=="function")try{t()}catch(e){console.warn("[开局框架面板] 页面清理失败",e)}}function Hs(t){t.className="of-panel",t.innerHTML=`
     <nav class="of-nav" id="of-nav"></nav>
     <button class="of-collapse" id="of-collapse">◀</button>
     <div class="of-content" id="of-page"></div>
-  `;let e=t.querySelector("#of-nav");ne=t.querySelector("#of-page"),jt=e;let n=t.querySelector("#of-collapse");function r(){jt&&(jt.innerHTML=Tn.map(s=>`<button class="of-nav-btn${s.name===En?" active":""}" data-page="${s.name}">${s.icon} ${s.label}</button>`).join(""))}e.addEventListener("click",s=>{let a=s.target.closest("[data-page]");a&&Ht(a.getAttribute("data-page"))}),n.addEventListener("click",()=>{Nt=!Nt,e.style.display=Nt?"none":"",n.textContent=Nt?"▶":"◀"}),r(),Ht("start")}function Ht(t){let e=Tn.find(n=>n.name===t);if(!(!e||!ne)){En=t,jt?.querySelectorAll(".of-nav-btn").forEach(n=>{n.classList.toggle("active",n.getAttribute("data-page")===t)}),fs(),ne.innerHTML="";try{e.render(ne)}catch(n){ne.innerHTML=`<div style="padding:16px;color:#f38ba8">页面渲染失败: ${n.message}</div>`,console.error(`[开局框架面板] 页面 ${t} 渲染失败`,n)}}}function L(){if(!ne)return;fs(),ne.innerHTML="";let t=Tn.find(e=>e.name===En);if(t)try{t.render(ne)}catch(e){console.error(e)}}var Zt="__OPENING_FRAMEWORK_INSTANCE__",qt=!1,Ft=!1,gs=new xt;async function fo(){nr()||(console.error("[开局框架] TavernHelper API 不可用（需先安装并启用酒馆助手/TavernHelper），变量与生成功能将不可用"),toastr?.error?.("开局框架：TavernHelper 不可用，请确认已启用酒馆助手插件"));let e=zn().querySelector("#of-content");ms(e),Gn({onToggle:()=>{nt()&&L()}}),er(),gs.addDisposer(te(Tt.CHAT_CHANGED,()=>{Pr()}).stop),B().autoFillEnabled&&At(),Lr(),jr();let r=window[Zt];r&&(r.status="ready"),console.info(`[开局框架] v${rt} 初始化完成（点 🎬 悬浮按钮或 /opening 打开窗口）`)}function mo(){qt||Ft||(qt=!0,fo().catch(t=>{console.error("[开局框架] 初始化失败：",t),qt=!1,toastr?.error?.("开局框架初始化失败："+t.message)}))}function go(){Ft||(Ft=!0,tr(),Mt(),gs.dispose(),Xn(),Jn(),delete window[Zt],Ft=!1,qt=!1)}(function(){let e=window;if(e[Zt]){console.warn("[开局框架] 已存在活跃实例，跳过重复初始化");return}e[Zt]={version:rt,source:"extension",status:"initializing",destroy:go};let n=()=>{try{mo()}catch(r){console.error("[开局框架] 启动异常：",r)}};document.readyState==="loading"?document.addEventListener("DOMContentLoaded",n,{once:!0}):setTimeout(n,100)})();
+  `;let e=t.querySelector("#of-nav");de=t.querySelector("#of-page"),Zt=e;let n=t.querySelector("#of-collapse");function r(){Zt&&(Zt.innerHTML=Hn.map(s=>`<button class="of-nav-btn${s.name===On?" active":""}" data-page="${s.name}">${s.icon} ${s.label}</button>`).join(""))}e.addEventListener("click",s=>{let a=s.target.closest("[data-page]");a&&jt(a.getAttribute("data-page"))}),n.addEventListener("click",()=>{Bt=!Bt,e.style.display=Bt?"none":"",n.textContent=Bt?"▶":"◀"}),r(),jt("start")}function jt(t){let e=Hn.find(n=>n.name===t);if(!(!e||!de)){On=t,Zt?.querySelectorAll(".of-nav-btn").forEach(n=>{n.classList.toggle("active",n.getAttribute("data-page")===t)}),Is(),de.innerHTML="";try{e.render(de)}catch(n){de.innerHTML=`<div style="padding:16px;color:#f38ba8">页面渲染失败: ${n.message}</div>`,console.error(`[开局框架面板] 页面 ${t} 渲染失败`,n)}}}function C(){if(!de)return;Is(),de.innerHTML="";let t=Hn.find(e=>e.name===On);if(t)try{t.render(de)}catch(e){console.error(e)}}var Gt="__OPENING_FRAMEWORK_INSTANCE__",zt=!1,Yt=!1,Os=new wt;async function Qo(){fr()||(console.error("[开局框架] TavernHelper API 不可用（需先安装并启用酒馆助手/TavernHelper），变量与生成功能将不可用"),toastr?.error?.("开局框架：TavernHelper 不可用，请确认已启用酒馆助手插件"));let e=rr().querySelector("#of-content");Hs(e),or({onToggle:()=>{it()&&C()}}),ur(),Os.addDisposer(le(At.CHAT_CHANGED,()=>{jr()}).stop),B().autoFillEnabled&&It(),Fr(),Zr();let r=window[Gt];r&&(r.status="ready"),console.info(`[开局框架] v${lt} 初始化完成（点 🎬 悬浮按钮或 /opening 打开窗口）`)}function Xo(){zt||Yt||(zt=!0,Qo().catch(t=>{console.error("[开局框架] 初始化失败：",t),zt=!1,toastr?.error?.("开局框架初始化失败："+t.message)}))}function Vo(){Yt||(Yt=!0,pr(),Ht(),Os.dispose(),sr(),cr(),delete window[Gt],Yt=!1,zt=!1)}(function(){let e=window;if(e[Gt]){console.warn("[开局框架] 已存在活跃实例，跳过重复初始化");return}e[Gt]={version:lt,source:"extension",status:"initializing",destroy:Vo};let n=()=>{try{Xo()}catch(r){console.error("[开局框架] 启动异常：",r)}};document.readyState==="loading"?document.addEventListener("DOMContentLoaded",n,{once:!0}):setTimeout(n,100)})();

@@ -1,5 +1,7 @@
 // ui/pages/chat.ts — AI 对话页：开局引导的独立会话（流式渲染 + 可停止）
 import { uiState, refreshMessages, getGuidedEngine } from '../state';
+import { getPresetState } from '../../preset/preset-store';
+import { injectOpeningToFloor0 } from '../../preset/preset-apply';
 
 export function renderChatPage(el: HTMLElement): void {
   const adapter = getGuidedEngine();
@@ -9,6 +11,7 @@ export function renderChatPage(el: HTMLElement): void {
       <div class="of-hint" style="padding:6px 12px 0">独立引导会话：只显示开局引导的对话，与酒馆聊天记录互不相干；历史随当前聊天保存。</div>
       <div id="of-chat-list" style="flex:1;overflow-y:auto;padding:12px"></div>
       <div style="border-top:1px solid #313244;padding:8px;display:flex;gap:8px">
+        <button class="of-btn of-btn-ghost of-btn-sm" id="of-chat-preset" title="把「原预设开局」生成的开场白直接写入第 0 楼">开场白注入</button>
         <textarea id="of-chat-input" class="of-textarea" rows="2" placeholder="和引导 AI 对话，回车发送…（说「回到第 X 步」可回退）" style="flex:1;resize:none"></textarea>
         <button class="of-btn of-btn-danger" id="of-chat-stop" title="中断生成（已发送的消息会保留）" style="display:none">停止</button>
         <button class="of-btn" id="of-chat-send">发送</button>
@@ -67,6 +70,22 @@ export function renderChatPage(el: HTMLElement): void {
   // ── 停止 ──
   stopBtn.addEventListener('click', () => {
     if (!adapter.stop?.()) toastr?.warning?.('当前没有可停止的生成');
+  });
+
+  // ── 开场白注入（原预设开局生成的开场白 → 直接写第 0 楼）──
+  el.querySelector('#of-chat-preset')!.addEventListener('click', async () => {
+    const st = getPresetState();
+    if (!st?.opening?.trim()) {
+      toastr?.warning?.('还没有预设开场白：请先到「原预设开局」面板走一遍流程生成');
+      return;
+    }
+    if (!confirm(`把「${st.character}」（${st.gender || '男'}）线的开场白写入第 0 楼？\n（会覆盖第 0 楼现有内容，{{user}} 宏由酒馆自动替换）`)) return;
+    try {
+      await injectOpeningToFloor0(st.opening);
+      toastr?.success?.('开场白已注入第 0 楼');
+    } catch (e) {
+      toastr?.error?.('注入失败：' + (e as Error).message);
+    }
   });
 
   // 事件委托
