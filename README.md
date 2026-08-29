@@ -16,7 +16,7 @@
 - **悬浮按钮**：🎬 圆钮，拖拽移动 / 点击开关窗口（5px + 300ms 阈值区分），位置持久化、可隐藏
 - **Slash 命令**：`/opening`（别名 `/开局`）开关窗口
 
-## v1.7.2 更新
+## v1.7.3 更新
 
 - **酒馆输入栏「开局面板」按钮**：和「同步变量」同款——用 TavernHelper 脚本按钮
   （`appendInexistentScriptButtons` + `getButtonEvent`）挂在消息区底部、输入栏上方居中，
