@@ -13,7 +13,7 @@ import { loadSettings as loadBusinessSettings } from './store/settings';
 import { mountApp, refreshCurrent } from './ui/app';
 
 const INSTANCE_KEY = '__OPENING_FRAMEWORK_INSTANCE__';
-const VERSION = '1.4.0';
+const VERSION = '1.5.1';
 
 let isInitialized = false;
 let isDestroying = false;

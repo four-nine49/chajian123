@@ -88,6 +88,7 @@ export type TableDef = z.infer<typeof TableDef>;
 
 export const FillApiConfig = z.object({
   mode: z.enum(['tavern', 'custom']).default('custom'), // tavern=跟随酒馆当前 API；custom=用下面的独立配置（默认，兼容老版本行为）
+  stream: z.boolean().default(true),             // 填表请求走流式（走反代建议开：非流式请求更容易被识别）
   proxyPreset: z.string().default(''),           // 酒馆代理预设名（优先）
   apiUrl: z.string().default(''),                // 自定义 API 地址（proxyPreset 为空时用）
   apiKey: z.string().default(''),

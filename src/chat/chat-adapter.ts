@@ -10,4 +10,6 @@ export interface ChatAdapter {
   reroll(messageId: number): Promise<void>;      // 重新生成（仅限最后一条 AI 回复）
   sendMessage(text: string): Promise<void>;      // 玩家发送
   onMessagesChanged(cb: () => void): () => void; // 监听会话变化
+  stop?(): boolean;                              // 停止当前生成（流式时可用）
+  onStreamUpdate?(cb: (partial: string) => void): () => void; // 订阅流式生成的当前文本
 }

@@ -95,6 +95,11 @@ export const PANEL_CSS = `
 .of-msg-name{font-size:11px;color:#89b4fa}
 .of-msg-actions{display:flex;gap:4px}
 
+/* ── 流式生成中的气泡 ── */
+.of-streaming{opacity:.92}
+.of-streaming .of-stream-text::after{content:'▌';color:#89b4fa;animation:of-blink 1s steps(2,start) infinite}
+@keyframes of-blink{to{visibility:hidden}}
+
 /* ── 对话进度步骤条 ── */
 .of-step-chip{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;margin:2px}
 .of-step-done{background:#a6e3a1;color:#1e1e2e}

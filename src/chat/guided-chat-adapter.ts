@@ -5,7 +5,7 @@
 // 上下文用 generateRaw + ordered_prompts 完全自控（规则表 100% 注入）：
 //   规则文本 + 进度注入 + 本会话最近 N 条历史，除此之外什么都不发。
 // 生成后分析：提 [台账] 行、推进七步状态机、检测结算块 → 自动落地。
-import { generateRaw } from '../bridge/tavern';
+import { generateRaw, stopGenerationById, onStreamFullText } from '../bridge/tavern';
 import type { ChatMessage } from '../bridge/tavern';
 
 import type { ChatAdapter } from './chat-adapter';
@@ -40,9 +40,23 @@ const NEXT_STEP_RE = /下一步\s*[:：]\s*第\s*(\d+)\s*步/i;
 export function guidedChatAdapter(opts: GuidedAdapterOptions): ChatAdapter {
   const maxEntries = opts.maxHistoryEntries ?? 20;
   const subscribers = new Set<() => void>();
+  const streamSubscribers = new Set<(partial: string) => void>();
+  let activeGenerationId: string | null = null; // 当前流式生成的 id（stop 用）
+  let stopRequested = false;                    // 用户主动停止标记（区别于报错）
 
   function notify(): void {
     subscribers.forEach(cb => { try { cb(); } catch { /* 忽略 */ } });
+  }
+
+  function emitStream(partial: string): void {
+    streamSubscribers.forEach(cb => { try { cb(partial); } catch { /* 忽略 */ } });
+  }
+
+  /** 停止当前生成（ChatAdapter.stop） */
+  function stop(): boolean {
+    if (!activeGenerationId) return false;
+    stopRequested = true;
+    try { return stopGenerationById(activeGenerationId); } catch { return false; }
   }
 
   function toChatMessages(history: DialogueMessage[]): ChatMessage[] {
@@ -113,7 +127,7 @@ export function guidedChatAdapter(opts: GuidedAdapterOptions): ChatAdapter {
     }
   }
 
-  /** 核心：按会话历史末尾的玩家消息生成 AI 回复并落历史 */
+  /** 核心：按会话历史末尾的玩家消息生成 AI 回复并落历史（流式：边生成边推给面板） */
   async function generateFromHistory(): Promise<void> {
     const state = loadDialogueState();
     const history = state.history;
@@ -127,21 +141,30 @@ export function guidedChatAdapter(opts: GuidedAdapterOptions): ChatAdapter {
       ...history.slice(-maxEntries).map(m => ({ role: m.role, content: m.content })),
     ];
 
-    const result = await generateRaw({
-      ordered_prompts: orderedPrompts,
-      should_stream: false,
-      should_silence: true,
-      ...(opts.customApi ? { custom_api: opts.customApi } : {}),
-    });
-    const finalText = typeof result === 'string' ? result : (result as any)?.content || '';
-    if (!finalText) throw new Error('AI 返回为空');
+    stopRequested = false;
+    activeGenerationId = `of_chat_${Date.now()}`;
+    const unsubStream = onStreamFullText(activeGenerationId, (full) => emitStream(full));
+    try {
+      const result = await generateRaw({
+        ordered_prompts: orderedPrompts,
+        should_stream: true,             // 流式：token 经 js_stream_token_received_fully 推给面板
+        should_silence: true,
+        generation_id: activeGenerationId,
+        ...(opts.customApi ? { custom_api: opts.customApi } : {}),
+      });
+      const finalText = typeof result === 'string' ? result : (result as any)?.content || '';
+      if (!finalText) throw new Error('AI 返回为空');
 
-    // AI 回复落会话历史
-    const cur = loadDialogueState();
-    cur.history.push({ role: 'assistant', content: finalText });
-    saveDialogueState(cur);
-    notify();
-    analyzeReply(finalText, cur);
+      // AI 回复落会话历史
+      const cur = loadDialogueState();
+      cur.history.push({ role: 'assistant', content: finalText });
+      saveDialogueState(cur);
+      notify();
+      analyzeReply(finalText, cur);
+    } finally {
+      unsubStream.stop();
+      activeGenerationId = null;
+    }
   }
 
   return {
@@ -164,6 +187,11 @@ export function guidedChatAdapter(opts: GuidedAdapterOptions): ChatAdapter {
       try {
         await generateFromHistory();
       } catch (e) {
+        // 用户主动停止：保留玩家消息（可继续追问或重发），不报错
+        if (stopRequested) {
+          toastr?.info?.('已停止生成（这条消息已保留，可继续补充发送）');
+          return;
+        }
         // 生成失败：回滚玩家消息（失败不落盘），提示后可重发
         const cur = loadDialogueState();
         if (cur.history.length > 0 && cur.history[cur.history.length - 1].role === 'user') {
@@ -190,6 +218,10 @@ export function guidedChatAdapter(opts: GuidedAdapterOptions): ChatAdapter {
       try {
         await generateFromHistory();
       } catch (e) {
+        if (stopRequested) {
+          toastr?.info?.('已停止生成（旧回复已移除，可再次点重新生成）');
+          return;
+        }
         console.error('[开局对话] 重新生成失败', e);
         toastr?.error?.('重新生成失败：' + (e as Error).message);
       }
@@ -206,6 +238,13 @@ export function guidedChatAdapter(opts: GuidedAdapterOptions): ChatAdapter {
     onMessagesChanged(cb: () => void): () => void {
       subscribers.add(cb);
       return () => { subscribers.delete(cb); };
+    },
+
+    stop,
+
+    onStreamUpdate(cb: (partial: string) => void): () => void {
+      streamSubscribers.add(cb);
+      return () => { streamSubscribers.delete(cb); };
     },
   };
 }

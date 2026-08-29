@@ -181,3 +181,44 @@ export function eventOn(eventType: string, listener: (...args: any[]) => void): 
   console.error('[开局框架] eventSource 不可用，无法监听 ' + eventType);
   return { stop: () => {} };
 }
+
+// ──────────────────────────────────────────────
+// 流式生成事件（酒馆助手 iframe_events 系列）
+// ──────────────────────────────────────────────
+
+/** 解析流式"当前完整文本"事件名（TavernHelper 常量缺失时用字面量兜底） */
+function streamFullyEventName(): string {
+  try {
+    const h = getHelper();
+    if (h?.iframe_events?.STREAM_TOKEN_RECEIVED_FULLY) return String(h.iframe_events.STREAM_TOKEN_RECEIVED_FULLY);
+    if ((window as any).iframe_events?.STREAM_TOKEN_RECEIVED_FULLY) return String((window as any).iframe_events.STREAM_TOKEN_RECEIVED_FULLY);
+  } catch { /* 忽略 */ }
+  return 'js_stream_token_received_fully';
+}
+
+/**
+ * 订阅流式生成的"当前完整文本"（js_stream_token_received_fully）。
+ * 事件签名 (full_text, generation_id)；按 generationId 过滤，收到的回调只带 full_text。
+ */
+export function onStreamFullText(generationId: string, cb: (fullText: string) => void): EventUnsub {
+  const eventType = streamFullyEventName();
+  const wrapper = (...args: any[]) => {
+    const text = typeof args[0] === 'string' ? args[0] : '';
+    const gid = typeof args[1] === 'string' ? args[1] : undefined;
+    if (gid && generationId && gid !== generationId) return; // 别的生成请求的 token
+    try { cb(text); } catch (e) { console.error('[开局框架] 流式回调出错', e); }
+  };
+  // 优先走酒馆助手的事件系统（js_ 事件由它发出）
+  const on = method<(t: string, l: (...args: any[]) => any) => any>('eventOn');
+  if (on) {
+    try {
+      const ret = on(eventType, wrapper);
+      const stopFn = () => {
+        try { ret?.stop?.(); } catch { /* 忽略 */ }
+        try { method<(t: string, l: (...args: any[]) => void) => void>('eventRemoveListener')?.(eventType, wrapper); } catch { /* 忽略 */ }
+      };
+      return { stop: stopFn };
+    } catch { /* 回落到原生 eventSource */ }
+  }
+  return eventOn(eventType, wrapper);
+}

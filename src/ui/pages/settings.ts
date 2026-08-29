@@ -23,6 +23,8 @@ export function renderSettingsPage(el: HTMLElement): void {
       <option value="custom" ${api_.mode === 'custom' ? 'selected' : ''}>自定义 API（独立配置）</option>
       <option value="tavern" ${api_.mode === 'tavern' ? 'selected' : ''}>跟随酒馆当前 API</option>
     </select>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input type="checkbox" id="of-a-stream" ${api_.stream !== false ? 'checked' : ''}> 填表请求使用流式传输</label>
+    <div class="of-hint">走反代建议开：非流式请求更容易被反代识别。开启不影响填表结果——解析仍用完整返回；填表的流式内容不会显示在对话页。</div>
     <div id="of-a-custom" style="display:${api_.mode === 'tavern' ? 'none' : ''};margin-top:8px">
       <label class="of-label">代理预设（优先用）</label><input class="of-input" id="of-a-proxy" value="${api_.proxyPreset || ''}" placeholder="酒馆「代理」功能里保存的预设名">
       <div class="of-hint">酒馆顶栏插头图标里配好的代理预设名。填了它，下面的 URL / Key 都不用再填。</div>
@@ -121,11 +123,13 @@ export function renderSettingsPage(el: HTMLElement): void {
   });
   el.querySelector('#of-a-save')!.addEventListener('click', () => {
     const mode = aModeSel.value === 'tavern' ? 'tavern' : 'custom';
+    const stream = (el.querySelector('#of-a-stream') as HTMLInputElement).checked;
     if (mode === 'custom') {
       saveSettingsPatch({
         fillApi: {
           ...api_,
           mode,
+          stream,
           proxyPreset: (el.querySelector('#of-a-proxy') as HTMLInputElement).value,
           apiUrl: (el.querySelector('#of-a-url') as HTMLInputElement).value,
           apiKey: (el.querySelector('#of-a-key') as HTMLInputElement).value,
@@ -136,7 +140,7 @@ export function renderSettingsPage(el: HTMLElement): void {
         },
       });
     } else {
-      saveSettingsPatch({ fillApi: { ...api_, mode } });
+      saveSettingsPatch({ fillApi: { ...api_, mode, stream } });
     }
     toastr?.success?.(mode === 'tavern' ? '填表已切换为跟随酒馆当前 API' : '已保存发送 API 配置（自定义）');
   });

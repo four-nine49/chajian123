@@ -44,7 +44,8 @@ export async function callFillApi(input: ApiCallInput): Promise<ApiCallOutput> {
   try {
     const result = await generateRaw({
       ordered_prompts: orderedPrompts,
-      should_stream: false,
+      // 流式开关由设置控制（走反代建议开：非流式请求更容易被识别）；结果仍是完整 JSON
+      should_stream: settings.fillApi.stream !== false,
       should_silence: true,            // 不打扰酒馆停止按钮
       ...(generationId ? { generation_id: generationId } : {}),
       ...(customApi ? { custom_api: customApi } : {}),
