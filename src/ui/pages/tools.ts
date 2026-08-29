@@ -5,6 +5,7 @@ import { runFill, isBusy } from '../../schedule/trigger';
 import {
   syncToLastFloor, clearSyncRange, setAutoSync,
 } from '../../sync/message-sync';
+import { setStatusPlaceholder } from '../../sync/status-placeholder';
 import { getLastMessageId } from '../../bridge/tavern';
 
 export function renderToolsPage(el: HTMLElement): void {
@@ -36,6 +37,10 @@ export function renderToolsPage(el: HTMLElement): void {
         <span class="of-hint" id="of-tool-sync-state"></span>
       </div>
       <div class="of-hint" style="margin-top:4px">最新楼当前是：${lastFloor < 0 ? '（还没有消息）' : `第 ${lastFloor} 楼`}。手动改过表格数据后，点一下手动同步即可刷新楼层变量。</div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px">
+        <input type="checkbox" id="of-tool-marker"> 对话末尾加 <code>&lt;StatusPlaceHolderImpl/&gt;</code>（状态栏渲染锚点）
+      </label>
+      <div class="of-hint">和「状态栏数据同步」脚本同款行为：收到 AI 回复后，若楼末没有标记就补一个（用户楼不处理、已有不重复）。开启时会顺手给最新 AI 楼补一次。会修改消息内容，介意慎开。</div>
     </div>
 
     <div class="of-card">
@@ -87,6 +92,14 @@ export function renderToolsPage(el: HTMLElement): void {
       syncState.textContent = '';
       toastr?.error?.('同步失败：' + (r.error || '未知错误'));
     }
+  });
+
+  // ── 状态栏标记 ──
+  const markerCb = el.querySelector('#of-tool-marker') as HTMLInputElement;
+  markerCb.checked = s.statusPlaceholderEnabled;
+  markerCb.addEventListener('change', () => {
+    void setStatusPlaceholder(markerCb.checked);
+    toastr?.success?.(markerCb.checked ? '已开启状态栏标记' : '已关闭状态栏标记');
   });
 
   // ── 清除 ──

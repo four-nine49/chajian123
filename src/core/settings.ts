@@ -39,6 +39,7 @@ export const OfSettingsSchema = z.object({
   rulePackages: z.array(z.unknown()).catch([]),
   // ── 数据同步 ──
   autoSyncEnabled: z.boolean().default(false),  // 收到 AI 回复 / 填表完成后自动同步到楼层变量
+  statusPlaceholderEnabled: z.boolean().default(false), // AI 回复末尾追加 <StatusPlaceHolderImpl/>（状态栏锚点）
 });
 
 export type OfSettings = z.infer<typeof OfSettingsSchema>;

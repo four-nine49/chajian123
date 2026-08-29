@@ -131,6 +131,13 @@ export async function deleteChatMessages(ids: number[], option?: any): Promise<v
   if (fn) { try { return await fn(ids, option); } catch (e) { console.error('[开局框架] deleteChatMessages 失败', e); return; } }
 }
 
+/** setChatMessages — 修改已有楼层（option.refresh: 'affected' 只刷新受影响楼层） */
+export async function setChatMessages(msgs: any[], option?: any): Promise<void> {
+  const fn = method<(m: any, o?: any) => Promise<any> | any>('setChatMessages');
+  if (fn) { try { return await fn(msgs, option); } catch (e) { console.error('[开局框架] setChatMessages 失败', e); return; } }
+  console.error('[开局框架] setChatMessages 不可用（TavernHelper 未注入？）');
+}
+
 export function triggerSlash(cmd: string): void {
   const fn = method<(c: string) => any>('triggerSlash');
   if (fn) { try { fn(cmd); } catch (e) { console.error('[开局框架] triggerSlash 失败', e); } }

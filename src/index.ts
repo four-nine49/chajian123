@@ -11,6 +11,7 @@ import { registerSlashCommands, unregisterSlashCommands } from './core/slash';
 import { eventOn, tavern_events, bridgeAvailable } from './bridge/tavern';
 import { startAutoFill, stopAutoFill, resetFloorCount } from './schedule/trigger';
 import { initAutoSyncIfEnabled } from './sync/message-sync';
+import { initStatusPlaceholderIfEnabled } from './sync/status-placeholder';
 import { loadSettings as loadBusinessSettings } from './store/settings';
 import { mountApp, refreshCurrent } from './ui/app';
 
@@ -47,10 +48,11 @@ async function doInitialize(): Promise<void> {
     resetFloorCount(); // 楼层计数是内存态；对话状态存 chat 变量，天然按聊天隔离
   }).stop);
 
-  // 5. 启动自动填表 / 自动数据同步（按设置）
+  // 5. 启动自动填表 / 自动数据同步 / 状态栏标记（按设置）
   const settings = loadBusinessSettings();
   if (settings.autoFillEnabled) startAutoFill();
   initAutoSyncIfEnabled();
+  initStatusPlaceholderIfEnabled();
 
   const inst = (window as any)[INSTANCE_KEY];
   if (inst) inst.status = 'ready';
