@@ -8,6 +8,7 @@
 import { importTemplate, seedInitialRows } from '../store/table-store';
 import type { TableDef } from '../store/types';
 import { getChatMessages, setChatMessages, tavernHelperCall } from '../bridge/tavern';
+import { substituteMacros } from '../utils/macros';
 import { PRESET_LINES } from './preset-data';
 
 /** 写入某条线的表格模板 + 该性别初始数据 */
@@ -17,17 +18,19 @@ export function applyPresetTables(character: string, gender: string): { tables: 
   importTemplate(line.tables as unknown as TableDef[]);
 
   const seeds = line.seeds[gender === '女' ? '女' : '男'] ?? {};
-  let rows = 0;
+  let seededRows = 0;
   for (const [tableName, rowList] of Object.entries(seeds)) {
     try {
-      seedInitialRows(tableName, rowList as (string | null)[][]);
-      rows += rowList.length;
+      // 初始数据里的 {{user}} 等宏在写入时就替换成实际名字（存储/面板/同步/填表全程所见即所得）
+      const rows = (rowList as (string | null)[][]).map(r => r.map(c => (c === null ? null : substituteMacros(c))));
+      seedInitialRows(tableName, rows);
+      seededRows += rows.length;
     } catch (e) {
       console.warn(`[原预设开局] 初始行写入失败（${tableName}）：`, e);
     }
   }
-  console.info(`[原预设开局] ${character}（${gender}）已写入 ${line.tables.length} 张表 / ${rows} 行初始数据`);
-  return { tables: line.tables.length, rows };
+  console.info(`[原预设开局] ${character}（${gender}）已写入 ${line.tables.length} 张表 / ${seededRows} 行初始数据`);
+  return { tables: line.tables.length, rows: seededRows };
 }
 
 /** 开场白直接写入第 0 楼 */

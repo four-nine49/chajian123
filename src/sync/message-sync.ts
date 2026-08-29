@@ -9,6 +9,7 @@ import type { EventUnsub } from '../bridge/tavern';
 import { loadStore, getAllSheets } from '../store/table-store';
 import type { Sheet } from '../store/types';
 import { loadSettings, saveSetting } from '../core/settings';
+import { substituteMacros } from '../utils/macros';
 
 /** 楼层变量里的挂载路径：stat_data.开局框架 */
 const STAT_KEY = 'stat_data';
@@ -18,11 +19,11 @@ const SYNCABLE_TYPES = ['normal', 'regenerate', 'continue', 'swipe'];
 let lastAutoSyncAt = 0;
 let autoSyncEvent: EventUnsub | null = null;
 
-/** 单张表 → 行对象数组（第一行表头作键，和参考脚本的形状一致） */
+/** 单张表 → 行对象数组（第一行表头作键；单元格里的 {{user}} 等宏替换成实际名字） */
 function sheetToRowObjects(sheet: Sheet): Record<string, string>[] {
   return sheet.rows.map(row => {
     const obj: Record<string, string> = {};
-    sheet.headers.forEach((h, i) => { obj[h] = row[i] ?? ''; });
+    sheet.headers.forEach((h, i) => { obj[h] = substituteMacros(row[i] ?? ''); });
     return obj;
   });
 }

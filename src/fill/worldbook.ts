@@ -12,6 +12,7 @@
 //   - 渲染失败保留原文；不做长度截断（全量发送）
 // 任何一步失败都返回已拿到的内容/空串并告警，不阻断填表。
 import { tavernHelperCall } from '../bridge/tavern';
+import { substituteMacros } from '../utils/macros';
 
 export interface WorldbookFetchOptions {
   /** 绿灯关键词的扫描文本（通常是最近几轮对话原文）；不传则只发蓝灯条目 */
@@ -29,16 +30,6 @@ interface WorldbookEntryLike {
 /** EJS 宿主（「提示词模板语法插件」ST-Prompt-Template；未安装则为 undefined） */
 function getEjsHost(): any {
   return (window as any).EjsTemplate ?? (window as any).TavernHelper?.EjsTemplate;
-}
-
-/** ST 宏替换（{{user}} {{char}} 等）；不可用时原样返回 */
-function substituteMacros(text: string): string {
-  try {
-    const ctx = SillyTavern?.getContext?.();
-    const fn = ctx?.substituteParams;
-    if (typeof fn === 'function') return fn.call(ctx, text);
-  } catch { /* 忽略 */ }
-  return text;
 }
 
 /** 单条内容渲染：EJS 编译（插件可用时）→ ST 宏替换；失败保留原文 */

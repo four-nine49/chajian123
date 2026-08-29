@@ -6,6 +6,7 @@
 // 默认渲染格式参考 ACU：[表名] + Columns(0基编号) + Note + Insert/Update/Delete触发 + 数据行
 
 import { Sheet } from '../store/types';
+import { substituteMacros } from '../utils/macros';
 
 export interface RenderOptions {
   /** 覆盖 updateConfig.sendLatestRows；调度分组时可统一传 */
@@ -43,20 +44,21 @@ export function renderSheet(sheet: Sheet, opts: RenderOptions = {}): string {
     text += `数据：\n`;
     rows.forEach((row, i) => {
       const rowId = i + 1;
+      const cells = row.map(c => substituteMacros(c ?? '')); // {{user}} 等宏 → 实际名字
       const vars: Record<string, string> = {
         row_index: String(i),
         row_id: String(rowId),
-        cells: row.map(c => c ?? '').join(', '),
-        row: row.map(c => c ?? '').join(', '),
+        cells: cells.join(', '),
+        row: cells.join(', '),
       };
-      row.forEach((c, ci) => { vars[`col_${ci}`] = c ?? ''; });
+      cells.forEach((c, ci) => { vars[`col_${ci}`] = c; });
       // 也支持 {{列名}}
-      headers.forEach((h, ci) => { vars[h] = row[ci] != null ? String(row[ci]) : ''; });
+      headers.forEach((h, ci) => { vars[h] = cells[ci] ?? ''; });
       text += renderTemplateString(sendRowsTemplate, vars) + '\n';
     });
   } else {
     rows.forEach((row, i) => {
-      text += `  [${i + 1}] ${row.map(c => c ?? '').join(', ')}\n`;
+      text += `  [${i + 1}] ${row.map(c => substituteMacros(c ?? '')).join(', ')}\n`;
     });
   }
   return text;
